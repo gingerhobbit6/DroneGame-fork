@@ -117,6 +117,8 @@ class LaydownSpec(Strict):
     attack: list[DroneTypeId] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda attack: attack is None)
     # exact numbers of each drone for every wave; without it the waves keep their own sizes
     attackCounts: dict[DroneTypeId, Annotated[int, Field(ge=1, le=MAX_PER_TYPE, strict=True)]] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda counts: counts is None)
+    # how well each drone type is flown, for those not left at trained
+    attackSkill: dict[DroneTypeId, Literal["novice", "expert"]] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda skill: skill is None)
     conditions: Literal["day", "dusk", "night", "rain"] | None = Field(default=None, exclude_if=lambda conditions: conditions is None)  # light and weather
     people: list[PlacedPeople] | None = Field(default=None, max_length=MAX_PEOPLE_GROUPS, exclude_if=lambda people: people is None)
     zone: list[Annotated[list[Coordinate], Field(min_length=2, max_length=2)]] | None = Field(default=None, min_length=3, max_length=MAX_ZONE_POINTS, exclude_if=lambda zone: zone is None)

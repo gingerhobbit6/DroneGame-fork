@@ -175,7 +175,7 @@ export const UK_SYSTEMS = {
   missile_skysabre: {
     product: 'Sky Sabre (Land Ceptor, CAMM)', variantOf: 'missile_l', size: 'L', name: 'Sky Sabre', short: 'SKS', model: 'missile', modelScale: 1.4, cost: 13000000, shotCost: 1000000, color: 0xaa00ff, role: 'effector', kind: 'missile', published: 25000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    engagePolicy: 'fixed-wing',
+    engagePolicy: 'fixed-wing', lastDitch: false, // as the large missile: only at tracks named as fixed-wing
     pk: 0.98, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: 400, magazine: 8, storage: 8, reloadTime: 600, minRange: 1000,
     desc: 'The British Army’s medium-range air defence, firing CAMM. It reaches across the whole map, and one launcher takes most of the budget. The real system brings its own Giraffe AMB radar: here you buy sensors separately.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Active radar'], scan: 'SCAN_TYPE_STEERABLE' },

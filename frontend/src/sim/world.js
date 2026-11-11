@@ -39,6 +39,18 @@ export function pickMasts({ N, cell, R, ground }, rng, minGround) {
 // Can a camera, laser, gun or eye see along a line of sight los() traced? Through a little canopy, but not much.
 export const clearSight = (r) => r.clear && r.canopy <= TERRAIN.opticalCanopyTol;
 
+// A roof lifts a sensor or jammer over the buildings round it: in a city one at street level sees almost nothing (in the London
+// run of 11 November 2026, 12% of the time a drone was in range, against 58% from the nearest roof). Small and medium ones can be
+// carried up; launchers, guns, lasers, anything large and anything on a vehicle stay on the ground. A game rule.
+export const canRoof = (def) => (def.role === 'sensor' || def.kind === 'jammer') && def.size !== 'L' && !def.vehicle && def.id !== 'perimeter';
+// How far above the ground, in metres, this system stands at a point of this world: the roof's height where it may stand on a
+// building. A real map knows each building's own height, so the system sits on the roof that is drawn, and a low roof beside a
+// taller block sees little past it. Other worlds only have the grid's height.
+export function roofOn(world, def, xm, zm) {
+  if (!canRoof(def) || !world.onBuilding(xm, zm)) return 0;
+  return world.buildingAt(xm, zm)?.h || world.bldgAt(xm, zm);
+}
+
 export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null }) {
   const at = (i, j) => j * N + i;
 

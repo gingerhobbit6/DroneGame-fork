@@ -102,6 +102,16 @@ class TestLaydowns:
         plain = client.post(f"{API}/laydowns", json=laydown()).json()
         assert "attackCounts" not in client.get(f"{API}/laydowns/{plain['id']}").json()["spec"]
 
+    def test_a_skill_for_each_drone_is_kept_with_the_laydown(self, client):
+        skill = {"fpv": "expert", "lancet3": "novice"}
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attackSkill": skill}))
+        assert made.status_code == 201
+        assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["attackSkill"] == skill
+
+    @pytest.mark.parametrize("skill", [{}, {"fpv": "trained"}, {"fpv": "ace"}, {"fpv": 2}, {"Fpv": "expert"}, ["expert"], "expert"])
+    def test_a_bad_skill_is_refused(self, client, skill):
+        assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attackSkill": skill})).status_code == 422
+
     @pytest.mark.parametrize("counts", [{}, {"fpv": 0}, {"fpv": 31}, {"fpv": 1.5}, {"fpv": "3"}, {"Fpv": 3}, {"<script>": 1}, ["fpv"], 5])
     def test_bad_drone_numbers_are_refused(self, client, counts):
         assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attackCounts": counts})).status_code == 422

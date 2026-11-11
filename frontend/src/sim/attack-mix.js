@@ -2,7 +2,7 @@
 // A wave has a slot for each of the four types (see waves.js). Each slot sends the ticked drones of its type, taking turns, or any
 // ticked strike drone if none of its type is ticked. Spotters only come if one is ticked, because they never strike.
 
-import { DRONES, DRONE_CLASSES } from './config/index.js';
+import { ADAPT, DRONES, DRONE_CLASSES } from './config/index.js';
 
 export const DEFAULT_MIX = DRONE_CLASSES.map((d) => d.id);
 const isSpotter = (id) => DRONES[id].role === 'spotter';
@@ -26,6 +26,33 @@ export function cleanCounts(counts) {
   if (!counts || typeof counts !== 'object' || Array.isArray(counts)) return null;
   const kept = Object.keys(DRONES).filter((id) => Object.hasOwn(counts, id) && Number.isFinite(counts[id]) && counts[id] >= 1);
   return hasStrike(kept) ? Object.fromEntries(kept.map((id) => [id, Math.min(Math.round(counts[id]), MAX_PER_TYPE)])) : null;
+}
+
+// How well a drone type is flown. `steps` counts like waves of the enemy adapting (ADAPT): a novice flies as the enemy did four waves
+// before the figures, an expert four waves on. `height` is the part of its height band it keeps to: an expert flies low, where
+// ground and buildings hide it, and a novice high. Game rules, not measured figures.
+export const SKILLS = {
+  novice: { name: 'Novice', steps: -4, height: [0.6, 1] },
+  trained: { name: 'Trained', steps: 0, height: [0, 1] },
+  expert: { name: 'Expert', steps: 4, height: [0, 0.4] },
+};
+
+// The skill chosen for each drone type, made safe to keep: known types at novice or expert. Trained is the default, and is left out.
+export function cleanSkill(skill) {
+  if (!skill || typeof skill !== 'object' || Array.isArray(skill)) return {};
+  return Object.fromEntries(Object.keys(DRONES).filter((id) => Object.hasOwn(skill, id) && ['novice', 'expert'].includes(skill[id])).map((id) => [id, skill[id]]));
+}
+
+// How this drone flies in a wave, at a skill: how easy it is to hit (1 is easy), how well it resists jamming, and where in its
+// height band it keeps. A drone no jammer can touch stays so at any skill.
+export function flown(def, wave, level) {
+  const skill = SKILLS[level] ?? SKILLS.trained;
+  const k = Math.max(wave - 1, 0) * (def.adapt ?? 1) + skill.steps;
+  const evade = Math.min(1, Math.max(Math.min(ADAPT.evadeFloor, def.evade), def.evade * (1 - ADAPT.evadePerWave * k)));
+  const jamResist = k < 0 && def.jamResist < 1
+    ? Math.max(0, def.jamResist + ADAPT.jamResistPerWave * k)
+    : Math.max(def.jamResist, Math.min(ADAPT.jamResistCap, def.jamResist + ADAPT.jamResistPerWave * k));
+  return { evade, jamResist, height: skill.height };
 }
 
 // The drones that fill each of the four slots.

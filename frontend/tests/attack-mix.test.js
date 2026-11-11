@@ -1,8 +1,8 @@
 // Which drones attack: the three newer real drones, an anti-radar seeker, and waves built from any ticked mix of types.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DRONES, THREAT_GROUPS, WAVES } from '../src/sim/config/index.js';
-import { DEFAULT_MIX, MAX_PER_TYPE, cleanCounts, cleanMix, isDefaultMix, slotsFor } from '../src/sim/attack-mix.js';
+import { ADAPT, DRONES, THREAT_GROUPS, WAVES } from '../src/sim/config/index.js';
+import { DEFAULT_MIX, MAX_PER_TYPE, SKILLS, cleanCounts, cleanMix, cleanSkill, flown, isDefaultMix, slotsFor } from '../src/sim/attack-mix.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { pickTarget } from '../src/sim/targeting.js';
 import { u } from '../src/sim/units.js';
@@ -187,6 +187,57 @@ describe('choosing the mix', () => {
     expect(sim.commands.loadLaydown({ ...spec, attackCounts: { ...spec.attackCounts, fpv: 500 } }, sim.state.terrainSeed)).toBeNull(); // a save is untrusted
     expect(sim.state.attackCounts).toEqual({ fpv: MAX_PER_TYPE, geran2: 1 });
   }, 120000);
+
+  it('flies a trained drone exactly as the figures say, an expert harder to hit and jam and lower, and a novice the other way', () => {
+    const { fpv, fo } = DRONES;
+    for (const wave of [1, 3, 9]) { // trained is the rule the waves always had
+      const k = Math.max(wave - 1, 0) * (fpv.adapt ?? 1);
+      expect(flown(fpv, wave, undefined)).toEqual({
+        evade: Math.max(Math.min(ADAPT.evadeFloor, fpv.evade), fpv.evade * (1 - ADAPT.evadePerWave * k)),
+        jamResist: Math.max(fpv.jamResist, Math.min(ADAPT.jamResistCap, fpv.jamResist + ADAPT.jamResistPerWave * k)),
+        height: [0, 1],
+      });
+      expect(flown(fpv, wave, 'trained')).toEqual(flown(fpv, wave, undefined));
+    }
+    const novice = flown(fpv, 1, 'novice'), trained = flown(fpv, 1, 'trained'), expert = flown(fpv, 1, 'expert');
+    expect(expert.evade).toBeLessThan(trained.evade); // 1 is easy to hit
+    expect(novice.evade).toBeGreaterThan(trained.evade);
+    expect(novice.evade).toBeLessThanOrEqual(1);
+    expect(expert.jamResist).toBeGreaterThan(trained.jamResist);
+    expect(novice.jamResist).toBe(0); // it had none to lose
+    expect(flown(DRONES.fw, 1, 'novice').jamResist).toBeLessThan(DRONES.fw.jamResist); // one that resists jamming resists it less
+    expect(flown(DRONES.fw, 1, 'novice').jamResist).toBeGreaterThanOrEqual(0);
+    expect(expert.height[1]).toBeLessThan(novice.height[0]);
+    expect(flown(fo, 1, 'novice').jamResist).toBe(1); // a fibre-optic drone has no radio to jam, however it is flown
+    expect(flown(fpv, 1, 'expert')).toEqual({ ...flown(fpv, 1 + SKILLS.expert.steps / (fpv.adapt ?? 1), 'trained'), height: SKILLS.expert.height }); // an expert is four waves ahead
+  });
+
+  it('sets a skill for each drone type, launches drones at it, and saves it with the laydown', () => {
+    expect(sim.commands.setAttackSkill('nonsense', 'expert')).toMatch(/not a drone type/);
+    expect(sim.commands.setAttackSkill('fpv', 'ace')).toMatch(/not a drone type/);
+    expect(sim.commands.setAttackSkill('fpv', 'expert')).toBeNull();
+    expect(sim.commands.setAttackSkill('fw', 'novice')).toBeNull();
+    expect(sim.commands.setAttackSkill('fw', 'trained')).toBeNull(); // the default is not kept
+    expect(sim.state.attackSkill).toEqual({ fpv: 'expert' });
+    const spec = sim.currentLaydown();
+    expect(spec.attackSkill).toEqual({ fpv: 'expert' });
+    const [lo, hi] = DRONES.fpv.alt;
+    const heightOf = (d) => (d.agl0 - lo) / (hi - lo);
+    const expert = Array.from({ length: 20 }, (_, i) => sim.spawnDrone('fpv', i, { altFrac: i / 20 }));
+    expect(expert.every((d) => d.evade === flown(DRONES.fpv, 0, 'expert').evade && d.jamResist === flown(DRONES.fpv, 0, 'expert').jamResist)).toBe(true);
+    expect(Math.max(...expert.map(heightOf))).toBeLessThanOrEqual(SKILLS.expert.height[1]);
+    setUp(sim, { seed: '1', laydown: [] });
+    expect(sim.state.attackSkill).toEqual({});
+    expect(sim.currentLaydown().attackSkill).toBeUndefined();
+    expect(sim.spawnDrone('fpv', 0, {}).evade).toBe(DRONES.fpv.evade);
+    expect(sim.commands.loadLaydown({ ...spec, attackSkill: { fpv: 'expert', fw: 'ace', nonsense: 'expert', fo: 'trained' } }, sim.state.terrainSeed)).toBeNull(); // a save is untrusted
+    expect(sim.state.attackSkill).toEqual({ fpv: 'expert' });
+    for (const bad of [null, 'expert', ['expert'], 5]) expect(cleanSkill(bad)).toEqual({});
+    sim.state.warnedWire = true;
+    sim.commands.startWave();
+    expect(sim.state.attackSkill).toEqual({ fpv: 'expert' }); // kept through the rebuild at wave 1
+    expect(sim.commands.setAttackSkill('fpv', 'novice')).toMatch(/locked/);
+  });
 
   it('runs a whole attack of real drones without error', () => {
     setUp(sim, { seed: '7', laydown: [['radar', 600, 0], ['missile', -400, 300], ['interceptor', 300, 300]] });

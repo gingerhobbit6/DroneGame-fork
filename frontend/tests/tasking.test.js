@@ -77,6 +77,35 @@ describe('sharing out the effectors', () => {
   }, 120000);
 });
 
+describe('the dearest missiles', () => {
+  // With no camera most tracks are never named, and nothing else is there to take one that gets close.
+  const quadcopters = (launcher) => {
+    setUp(sim, { seed: '3', laydown: [['rf', 600, 0], ['rf', -600, 0], ['acoustic', 0, 300], [launcher, 0, 2500]] });
+    sim.commands.setAttackCounts({ mavic3pro: 6, fpv: 6 });
+    sim.state.warnedWire = true;
+    let engaged = 0;
+    const listen = (e) => { if (e.type === 'task' && e.msg.task.command?.request === 'Engage' && sim.net.nodes.get(e.msg.destination_id)?.def.id === launcher) engaged++; };
+    sim.bus.listeners.add(listen);
+    try {
+      sim.commands.startWave();
+      for (let n = 0; sim.state.waveActive && !sim.state.over && n < 60000; n++) sim.step();
+    } finally { sim.bus.listeners.delete(listen); }
+    const close = sim.bus.entries.filter((e) => e.type === 'alert' && /inside 800 m/.test(e.msg.alert.description)).length;
+    return { engaged, close };
+  };
+
+  it('never fire at a quadcopter, named or not, even one that has got close with nothing else on it', () => {
+    const large = quadcopters('missile_l');
+    expect(large.close).toBeGreaterThan(0); // unidentified tracks did get inside the critical zone
+    expect(large.engaged).toBe(0);
+    expect(sim.ledger.consumables).toBe(0);
+  }, 120000);
+
+  it('while the medium missile still takes that last-ditch shot', () => {
+    expect(quadcopters('missile').engaged).toBeGreaterThan(0);
+  }, 120000);
+});
+
 describe('a drone flying away', () => {
   it('is left alone when only the middle of the map lies ahead of it', () => {
     // The area is 6 km east of the middle of the map, where the fusion node and the perimeter sensor are. The radar and the laser are

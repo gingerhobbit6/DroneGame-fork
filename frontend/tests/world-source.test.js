@@ -116,7 +116,8 @@ describe('a world from any source', () => {
       sim.state.started = true;
       expect(sim.canPlace(u(2200), 0, STRUCTURES.rf)).toBe(false); // sea
       expect(sim.canPlace(u(1850), 0, STRUCTURES.rf)).toBe(false); // cliff
-      expect(sim.canPlace(u(-1650), u(650), STRUCTURES.rf)).toBe(false); // village
+      expect(sim.canPlace(u(-1650), u(650), STRUCTURES.missile)).toBe(false); // village: a launcher cannot stand on a building
+      expect(sim.canPlace(u(-1650), u(650), STRUCTURES.rf)).toBe(true); // but a sensor can stand on its roof
       expect(sim.canPlace(u(0), u(1000), STRUCTURES.rf)).toBe(true);
       setUp(sim, { seed: '1', laydown: MIXED });
       sim.state.warnedWire = true;
