@@ -74,7 +74,7 @@ What the less obvious rows mean:
 
 ### Launch
 
-A drone appears at full height at a launch point, already flying ([`drones.js:23`](../frontend/src/sim/drones.js#L23)). The world is a square 54 km across ([`world.js:13`](../frontend/src/sim/config/world.js#L13)).
+A drone appears at full height at a launch point, already flying ([`drones.js:24`](../frontend/src/sim/drones.js#L24)). The world is a square 54 km across ([`world.js:13`](../frontend/src/sim/config/world.js#L13)).
 
 - **How far out.** Each kind starts somewhere in a launch band, measured from what is being defended ([`world.js:18`](../frontend/src/sim/config/world.js#L18), [`attack-area.js:26`](../frontend/src/sim/attack-area.js#L26)). A multirotor uses the short band, 12,000 to 15,000 m, standing for the range of its radio or fibre. A fixed-wing drone uses the long band, 12,000 to 26,000 m. A drone can name its own band (`launch`): the Shahed class and its kin fly in from off the map, so they appear at the map edge. A roll from the wave's seeded stream picks the share of the band.
 - **Where on the map.** The drone starts along its bearing from the centre of what is defended, at most 200 m inside the map edge. If that bearing has less than 2,000 m of room, it comes from the opposite bearing, and failing that from the direction of the map's middle ([`attack-area.js:15`](../frontend/src/sim/attack-area.js#L15) to [`attack-area.js:41`](../frontend/src/sim/attack-area.js#L41)).
@@ -92,7 +92,7 @@ A strike drone flies straight at its target every step, re-choosing the target a
 
 A spotter never strikes ([`drones.js:131`](../frontend/src/sim/drones.js#L131)).
 
-1. **Approach.** It flies straight towards the centre of what is defended until it is at its orbit radius (2,500 m for the generic spotter, 1,000 m for the Mini 4 Pro). It holds at least 30 m above the ground ([`drones.js:16`](../frontend/src/sim/drones.js#L16)).
+1. **Approach.** It flies straight towards the centre of what is defended until it is at its orbit radius (2,500 m for the generic spotter, 1,000 m for the Mini 4 Pro). It holds at least 30 m above the ground ([`drones.js:17`](../frontend/src/sim/drones.js#L17)).
 2. **On station.** It circles at that radius at its own speed for its time on station (60 s), then turns away. While circling with working video, each spotter adds its `spotBonus` (0.5) to the damage of every strike ([`drones.js:86`](../frontend/src/sim/drones.js#L86)). Two spotters on station double what each strike does.
 3. **Egress.** It flies straight away until it is more than 26 km out or off the map, and counts as escaped ([`drones.js:121`](../frontend/src/sim/drones.js#L121)). When a wave's last strike drone has gone, every spotter still flying turns away too ([`waves.js:46`](../frontend/src/sim/waves.js#L46) to [`waves.js:47`](../frontend/src/sim/waves.js#L47)).
 
@@ -141,7 +141,7 @@ flowchart TD
 - **Lost link** (`lostLink`, [`drones.js:11`](../frontend/src/sim/config/drones.js#L11)). A drone flown by hand (`crash`, the default) comes down, and the kill goes to the jammer. A drone that flies itself (`home`: the spotters and the commercial DJI and Autel drones) turns for home, counted as turned and then escaped. With its GNSS jammed as well it cannot find home and comes down. Jamming does nothing more to a drone already heading home or egressing.
 - **Video only.** A drone flown by hand is flying blind: speed falls to 1 − 0.3 × eff and jamming time builds at half the rate, so it comes down more slowly. A drone that flies itself is only blinded: a blinded spotter gives no strike bonus and cannot see a patrol.
 - **GNSS.** The drone's course drifts by a random walk of 0.08 × eff × √dt radians a step, and the drift stays. This is all that jamming can do to the generic fixed-wing strike drone and the Shahed family, which have no control or video link.
-- **Spoofing.** A spoofer drags the course round by up to 2.1 radians (120°) at 0.15 × eff radians a second, so the drone spirals away ([`drones.js:18`](../frontend/src/sim/drones.js#L18), assumptions).
+- **Spoofing.** A spoofer drags the course round by up to 2.1 radians (120°) at 0.15 × eff radians a second, so the drone spirals away ([`drones.js:19`](../frontend/src/sim/drones.js#L19), assumptions).
 - **Takeover.** A jammer that takes drones over can land a drone with a commercial link its library knows. It takes the jammer's kill time divided by eff. It counts as a kill, with no blast ([`drones.js:213`](../frontend/src/sim/drones.js#L213) to [`drones.js:216`](../frontend/src/sim/drones.js#L216), [`jamming.js:70`](../frontend/src/sim/jamming.js#L70)).
 - **Reactive jammers** break a link twice as fast ([`jamming.js:40`](../frontend/src/sim/jamming.js#L40)), but only on a link family their library knows, and never on a drone that hops frequency (`hops`, the Molniya-2). They never jam GNSS.
 - **Terminal homing.** Within `terminal` metres of its target a drone with a homing module flies itself, and jamming no longer touches it ([`drones.js:198`](../frontend/src/sim/drones.js#L198)). Only the last-mile FPV has one, at 500 m.
@@ -161,12 +161,12 @@ Weapon figures are in [EFFECTORS.md](EFFECTORS.md) and the hit-chance model in [
 
 ## How the enemy adapts
 
-Each wave after the first, new drones spawn harder to hit and harder to jam ([`drones.js:27`](../frontend/src/sim/drones.js#L27) to [`drones.js:29`](../frontend/src/sim/drones.js#L29), [`world.js:126`](../frontend/src/sim/config/world.js#L126)). With `k = (wave − 1) × adaptation rate`:
+Each wave after the first, new drones spawn harder to hit and harder to jam ([`attack-mix.js:50`](../frontend/src/sim/attack-mix.js#L50) to [`attack-mix.js:52`](../frontend/src/sim/attack-mix.js#L52), [`world.js:126`](../frontend/src/sim/config/world.js#L126)). With `k = (wave − 1) × adaptation rate`:
 
 - evasion = max(min(0.25, base), base × (1 − 0.07 k))
 - jam resistance = max(base, min(0.95, base + 0.05 k))
 
-In the sandbox the level chosen there stands in for the wave number ([`drones.js:21`](../frontend/src/sim/drones.js#L21)). The per-wave steps (0.07 and 0.05) can be changed in the Tuning panel ([`Panels.jsx:21`](../frontend/src/ui/Panels.jsx#L21)) and travel with exported figure sets. Evasion / jam resistance for the generic types:
+In the sandbox the level chosen there stands in for the wave number ([`drones.js:22`](../frontend/src/sim/drones.js#L22)). The per-wave steps (0.07 and 0.05) can be changed in the Tuning panel ([`Panels.jsx:21`](../frontend/src/ui/Panels.jsx#L21)) and travel with exported figure sets. Evasion / jam resistance for the generic types:
 
 | Wave | Fixed-wing spotter | Fibre-optic | First-person-view | Fixed-wing strike |
 |---|---|---|---|---|
@@ -229,16 +229,16 @@ A wave ends when its queue is empty and no strike drone is left; the spotters th
 
 ### Attack mix
 
-**Attack** (top right, and a step in the wizard) chooses which drones the waves send, and how many ([`attack-mix.js`](../frontend/src/sim/attack-mix.js), [`AttackChooser.jsx`](../frontend/src/ui/AttackChooser.jsx)). Exact numbers of each drone can be set, and every wave then sends exactly those (`cleanCounts`, and `counts` in `makeWave`). The default is the four generic types, which keeps the original waves exactly.
+**Attack** (top right, and a step in the wizard) chooses which drones the waves send, and how many ([`attack-mix.js`](../frontend/src/sim/attack-mix.js), [`AttackChooser.jsx`](../frontend/src/ui/AttackChooser.jsx)). Exact numbers of each drone can be set, and every wave then sends exactly those (`cleanCounts`, and `counts` in `makeWave`). Each type also has a skill, novice, trained or expert (`SKILLS` and `flown` in `attack-mix.js`): it counts like four waves of the enemy adapting, back or on, and sets which part of its height band the drone keeps to. The default is the four generic types, which keeps the original waves exactly.
 
-- Each slot sends the ticked drones whose type matches it, taking turns, starting at a different one each wave so every one is seen ([`attack-mix.js:32`](../frontend/src/sim/attack-mix.js#L32), [`waves.js:64`](../frontend/src/sim/waves.js#L64)). The Molniya-2 plays as an FPV, so it takes FPV places even though it has wings.
+- Each slot sends the ticked drones whose type matches it, taking turns, starting at a different one each wave so every one is seen ([`attack-mix.js:59`](../frontend/src/sim/attack-mix.js#L59), [`waves.js:64`](../frontend/src/sim/waves.js#L64)). The Molniya-2 plays as an FPV, so it takes FPV places even though it has wings.
 - A strike slot with none of its type ticked is filled by all the ticked strike drones in turn. The spotter slot is filled only if a spotter is ticked.
-- A mix must hold at least one strike drone ([`laydown.js:156`](../frontend/src/sim/laydown.js#L156)). A saved mix is cleaned to known drones, once each, in catalogue order ([`attack-mix.js:15`](../frontend/src/sim/attack-mix.js#L15)). It is saved with the laydown and locked when the first wave starts.
+- A mix must hold at least one strike drone ([`laydown.js:158`](../frontend/src/sim/laydown.js#L158)). A saved mix is cleaned to known drones, once each, in catalogue order ([`attack-mix.js:15`](../frontend/src/sim/attack-mix.js#L15)). It is saved with the laydown and locked when the first wave starts.
 - The mix is also what the fusion node expects to see ([Classification](#classification-the-threat-library)).
 
 ### The attack area
 
-Without a drawn area, the attack is centred on the station. A drawn area becomes the site: drones launch around its centre (the mean of its corners) and strike drones aim inside it ([`laydown.js:188`](../frontend/src/sim/laydown.js#L188), [`attack-area.js`](../frontend/src/sim/attack-area.js)). With a patrol, the centre is the lead soldier, wherever the patrol has walked to ([`patrol.js:47`](../frontend/src/sim/patrol.js#L47)). An area and a patrol cannot both be set.
+Without a drawn area, the attack is centred on the station. A drawn area becomes the site: drones launch around its centre (the mean of its corners) and strike drones aim inside it ([`laydown.js:190`](../frontend/src/sim/laydown.js#L190), [`attack-area.js`](../frontend/src/sim/attack-area.js)). With a patrol, the centre is the lead soldier, wherever the patrol has walked to ([`patrol.js:47`](../frontend/src/sim/patrol.js#L47)). An area and a patrol cannot both be set.
 
 ### Conditions
 

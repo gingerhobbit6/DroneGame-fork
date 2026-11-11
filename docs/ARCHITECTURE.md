@@ -146,7 +146,7 @@ The same scenario seed, world and laydown, with the same commands at the same st
 
 ## Reference digests
 
-`digest()` ([`simulation.js:242`](../frontend/src/sim/simulation.js#L242)) is a 32-bit FNV-1a hash, in hex, over every SAPIENT message still kept on the bus plus the headline numbers: kills, health, budget, leaks, game time, the message count and the ledger. Some ledger fields added later are left out on purpose so that older digests still match. People's casualties and the patrol's state are added only when there are people or a patrol, so runs without them hash as before.
+`digest()` ([`simulation.js:243`](../frontend/src/sim/simulation.js#L243)) is a 32-bit FNV-1a hash, in hex, over every SAPIENT message still kept on the bus plus the headline numbers: kills, health, budget, leaks, game time, the message count and the ledger. Some ledger fields added later are left out on purpose so that older digests still match. People's casualties and the patrol's state are added only when there are people or a patrol, so runs without them hash as before.
 
 Five scripted runs in [`scenarios.js:11`](../frontend/tests/support/scenarios.js#L11) play fixed laydowns for four to eight waves on seeds 1, 7 and 42. Their digests and results are pinned in [`reference-digests.json`](../frontend/tests/support/reference-digests.json), and [`reference.test.js:7`](../frontend/tests/reference.test.js#L7) fails on any difference. A second test ([`reference.test.js:13`](../frontend/tests/reference.test.js#L13)) checks that idle time before the first wave and the order systems were placed in do not change a digest. How to print, compare and re-record them is in [DEVELOPING.md](DEVELOPING.md#reference-digests).
 

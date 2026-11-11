@@ -126,7 +126,7 @@ These tests use small made-up inputs and download nothing.
 
 ### What they pin
 
-A digest is a 32-bit FNV-1a fingerprint of a run: every [SAPIENT](SAPIENT.md) message still kept, plus kills, health, budget, leaks, game time, the message count and the ledger ([`simulation.js:242`](../frontend/src/sim/simulation.js#L242)). Any change to what a sensor reports, when a message arrives, what a weapon hits or how a drone flies changes it. How this fits with determinism is in [ARCHITECTURE.md](ARCHITECTURE.md#determinism).
+A digest is a 32-bit FNV-1a fingerprint of a run: every [SAPIENT](SAPIENT.md) message still kept, plus kills, health, budget, leaks, game time, the message count and the ledger ([`simulation.js:243`](../frontend/src/sim/simulation.js#L243)). Any change to what a sensor reports, when a message arrives, what a weapon hits or how a drone flies changes it. How this fits with determinism is in [ARCHITECTURE.md](ARCHITECTURE.md#determinism).
 
 Five scripted runs are pinned ([`scenarios.js:11`](../frontend/tests/support/scenarios.js#L11)). Each places its systems with no budget checks, auto-wires them and plays the waves:
 
@@ -240,7 +240,7 @@ A new kind of system, fire mode or generic drone type reaches much further than 
 
 - **A kind of system** needs a new `TOOLBAR` row with its own hotkey, a model shape in `SYSTEM_SHAPES` ([`models.js:17`](../frontend/src/render/models.js#L17)), map symbols, and handling wherever the code branches on `def.kind`: detection and classification in [`network/sensors.js`](../frontend/src/sim/network/sensors.js#L154), [`sensor-model.js`](../frontend/src/sim/sensor-model.js), [`site-range.js`](../frontend/src/sim/site-range.js), [`unit-config.js`](../frontend/src/sim/unit-config.js), tasking, the Unit panel and the wizard. `grep -rn "kind === '" frontend/src` lists them.
 - **A fire mode** needs a handler in `FIRE` ([`effectors.js:57`](../frontend/src/sim/effectors.js#L57)) and changes wherever `def.fire` is read: magazines, tasking, statistics, the Cost tab and the HUD. `grep -rn "fire === '" frontend/src` lists them.
-- **A generic drone type** changes the waves themselves. A wave has four fixed slots, one per generic type ([`attack-mix.js:32`](../frontend/src/sim/attack-mix.js#L32), [`waves.js:63`](../frontend/src/sim/waves.js#L63)), and the default mix is every generic type ([`attack-mix.js:7`](../frontend/src/sim/attack-mix.js#L7)), so it changes every reference digest. `real-drones.test.js` also spells out the four types by name.
+- **A generic drone type** changes the waves themselves. A wave has four fixed slots, one per generic type ([`attack-mix.js:59`](../frontend/src/sim/attack-mix.js#L59), [`waves.js:63`](../frontend/src/sim/waves.js#L63)), and the default mix is every generic type ([`attack-mix.js:7`](../frontend/src/sim/attack-mix.js#L7)), so it changes every reference digest. `real-drones.test.js` also spells out the four types by name.
 
 ## Other tools
 

@@ -153,7 +153,7 @@ In rain, a radar keeps 1.0 of its range in S band, 0.95 in X band, 0.85 in Ku ba
 
 Every world, generated or real, is a square grid of 20 m cells ([`world.js:44`](../frontend/src/sim/config/world.js#L44); real map packs use the same 20 m, [`world-pack.js:10`](../frontend/src/sim/world-pack.js#L10)). Each cell holds:
 
-- ground height (32-bit float, metres above the station base), read with bilinear interpolation ([`world.js:45`](../frontend/src/sim/world.js#L45));
+- ground height (32-bit float, metres above the station base), read with bilinear interpolation ([`world.js:57`](../frontend/src/sim/world.js#L57));
 - canopy height and building height, in whole metres (0 to 255), read from the nearest cell;
 - a cover class: open, forest, built-up, power-line corridor or water.
 
@@ -193,7 +193,7 @@ The frequency used is the radar's own band, the band an RF detector hears the dr
 
 ### Optical line of sight: cameras, lasers, crews and satellite dishes
 
-`los()` ([`world.js:55`](../frontend/src/sim/world.js#L55)) walks a straight line one sample per 20 m cell. The line is blocked outright if any sample is below ground plus building height. Otherwise it counts the metres of the line inside tree canopy, ignoring trees within 50 m of the observer. `clearSight` passes a line with at most 40 m of canopy on it (`opticalCanopyTol`, [`world.js:40`](../frontend/src/sim/world.js#L40), [`world.js:60`](../frontend/src/sim/config/world.js#L60)), so a camera can see through a thin belt of trees but not a wood.
+`los()` ([`world.js:67`](../frontend/src/sim/world.js#L67)) walks a straight line one sample per 20 m cell. The line is blocked outright if any sample is below ground plus building height. Otherwise it counts the metres of the line inside tree canopy, ignoring trees within 50 m of the observer. `clearSight` passes a line with at most 40 m of canopy on it (`opticalCanopyTol`, [`world.js:40`](../frontend/src/sim/world.js#L40), [`world.js:60`](../frontend/src/sim/config/world.js#L60)), so a camera can see through a thin belt of trees but not a wood.
 
 The optical line has **no earth curvature and no refraction**. At game ranges this matters little: with the 4/3 radius the bulge at the middle of a 6.4 km line (the large camera fully zoomed) is 0.6 m.
 
@@ -381,14 +381,14 @@ Each step, every jammer that reaches a drone contributes ([`drones.js:197`](../f
 | Video link only, autonomous drone | Blinded only: a spotter with jammed video gives no strike bonus | [`drones.js:86`](../frontend/src/sim/drones.js#L86) |
 | Not jammed | The timer decays at 0.5 per second | [`drones.js:236`](../frontend/src/sim/drones.js#L236) |
 | GNSS jammed | Heading error does a random walk, σ = 0.08 x eff x √t radians (18° after 60 s at eff 0.5); the drift stays | [`drones.js:238`](../frontend/src/sim/drones.js#L238) |
-| GNSS spoofed | Heading is pulled towards 2.1 rad (120°) off course at 0.15 x eff rad/s, so it spirals away | [`drones.js:18`](../frontend/src/sim/drones.js#L18), [`drones.js:217`](../frontend/src/sim/drones.js#L217) |
+| GNSS spoofed | Heading is pulled towards 2.1 rad (120°) off course at 0.15 x eff rad/s, so it spirals away | [`drones.js:19`](../frontend/src/sim/drones.js#L19), [`drones.js:217`](../frontend/src/sim/drones.js#L217) |
 | Taken over (commercial links only) | After killTime / eff seconds the drone is landed whole, with no blast | [`drones.js:213`](../frontend/src/sim/drones.js#L213) |
 
 Heading drift only acts on strike drones; a spotter's orbit ignores it. A drone within `terminal` metres of its target flies on by its own homing and is immune ([`drones.js:198`](../frontend/src/sim/drones.js#L198)).
 
 **Fibre-optic drones** have no links, so nothing jams them. **The Shahed-class fixed-wing drone** has only GNSS. **Reactive jamming** acts only on links its receiver hears and its library knows, never on GNSS, and not on a drone that hops frequency faster than it can follow (`hops`) ([`jamming.js:70`](../frontend/src/sim/jamming.js#L70)). Your own jammers deafen your own RF detectors and degrade your own network links on the bands they fill ([`jamming.js:45`](../frontend/src/sim/jamming.js#L45), [section 8](#8-network-links-between-nodes)).
 
-Later waves are harder to jam: `jamResist` rises by 0.05 per wave per unit of `adapt`, capped at 0.95 ([`world.js:126`](../frontend/src/sim/config/world.js#L126), [`drones.js:29`](../frontend/src/sim/drones.js#L29)). An FPV goes from 0 at wave 1 to 0.45 at wave 10.
+Later waves are harder to jam: `jamResist` rises by 0.05 per wave per unit of `adapt`, capped at 0.95 ([`world.js:126`](../frontend/src/sim/config/world.js#L126), [`attack-mix.js:52`](../frontend/src/sim/attack-mix.js#L52)). An FPV goes from 0 at wave 1 to 0.45 at wave 10.
 
 | Jammer | Range (m) | Rated power (W) | Mast (m) | Bands | Beam |
 |---|---|---|---|---|---|
@@ -460,7 +460,7 @@ These are the four generic types ([`drones.js:20`](../frontend/src/sim/config/dr
 
 **Spotters** fly to their standoff radius (2.5 km), orbit at angular speed v / r for their loiter time (60 s), then leave. They hold at least 30 m above the ground ([`drones.js:131`](../frontend/src/sim/drones.js#L131)).
 
-**Evasion is not a manoeuvre.** `evade` (1 = none, lower = harder to hit) never changes a drone's path. It is a statistical factor in hit chance and laser burn time ([section 11](#11-weapons-hit-chance-time-of-flight-and-beam-dwell)). Later waves have lower `evade`: it falls by 7% per wave per unit of `adapt`, to a floor of 0.25 ([`drones.js:28`](../frontend/src/sim/drones.js#L28)). An FPV goes from 0.60 at wave 1 to 0.43 at wave 5 and 0.25 at wave 10.
+**Evasion is not a manoeuvre.** `evade` (1 = none, lower = harder to hit) never changes a drone's path. It is a statistical factor in hit chance and laser burn time ([section 11](#11-weapons-hit-chance-time-of-flight-and-beam-dwell)). Later waves have lower `evade`: it falls by 7% per wave per unit of `adapt`, to a floor of 0.25 ([`attack-mix.js:51`](../frontend/src/sim/attack-mix.js#L51)). An FPV goes from 0.60 at wave 1 to 0.43 at wave 5 and 0.25 at wave 10.
 
 **Real physics.** Real drones have limited acceleration, turn rate and climb rate, lose speed when climbing, and drift with wind. FPV pilots jink to spoil a shot. None of that is modelled; the statistical `evade` stands in for it. Times to target are right for the stated speeds, which is what matters most for engagement timing.
 

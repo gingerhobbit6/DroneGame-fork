@@ -73,7 +73,13 @@ The attack is built from four generic drone types: first-person-view (FPV) strik
 
 **Attack** (top right, and its own step in the wizard) chooses which drones come and how many. *Waves that grow* is the standard attack: wave 1 sends 5 drones, wave 2 sends 8 and wave 3 sends 12, with fixed-wing strikes from wave 2 and fibre-optic strikes and a spotter from wave 3. The drones you tick take turns in the place of their type; ticking more types does not send more drones. *Exact numbers* sends what you type, every wave: tick a drone, give a number from 1 to 30, and each type's drones launch 20 seconds apart, each from its own direction. Either way the enemy adapts each wave, and the choice locks with the laydown and is saved with it. The sandbox's *Launch that wave's attack* sends the same.
 
+Each drone you tick also has a **skill**: novice, trained or expert. Trained is the drone as its figures give it. An expert is flown as the enemy would fly it four waves later: harder to hit, harder to jam, and low in its height band, where ground and buildings hide it. A novice is the other way: easier to hit and jam, and high. A fibre-optic drone cannot be jammed at any skill. These are game rules, not measured figures.
+
 Drones launch a long way out: quadcopters 12 to 15 km from what you defend, fixed-wing drones 12 to 26 km, and the Shahed class at the edge of the map. With **Truth overlay** on they are drawn from launch. With it off you only see one once a sensor has it, and the *First seen* figure in the statistics is that distance, not where it launched.
+
+### In a town or city
+
+A sensor at street level sees almost nothing: buildings block its line of sight to everything but a drone nearly overhead. (Line of sight is traced from the top of a system's mast to where the drone really is, height included.) In one London run the sensors had a clear view of a drone for 12% of the time it was within their range; from the nearest roofs it would have been 58%. So small and medium sensors and jammers can be placed on a building: click its roof. They stand at the building's own height, the Unit panel says how high, and from there they usually have the open sky a Starlink link needs. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground.
 
 ## 2. Network it
 

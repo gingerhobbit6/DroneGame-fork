@@ -465,6 +465,10 @@ The replay cleared the launch: the five started 12.7 to 17.3 km away. What Alex 
 
 So the attack can now be set as exact numbers of each drone, sent by every wave, through one chooser that is both the Attack panel and a new wizard step in place of "Make the figures yours", which Alex did not want on the way to a wave. The rehearsal launches the chosen attack. And the button no longer starts a wave with systems it could not connect: it says how many cannot be connected where they stand, and why. The thin mobile coverage in a city is a fault in the model and is left open.
 
+Alex then asked why London had gone so badly, whether line of sight allowed for a drone's height, and whether systems could go on roofs. It did allow for height: the line runs from the mast top to where the drone is. The trouble was the other end. Measured on the saved run, a sensor had a clear view of a drone for 12% of the time one was in range, and would have had 58% from the nearest tall roof. So small and medium sensors and jammers can now stand on a building, at its own height. Moved to the nearest roofs, the same laydown lost 6 systems to a missing link in place of 14 and stopped 3 of 5 drones in place of 2. It is an improvement, not a cure: the launchers stay in the street with no link, which is the mobile-coverage fault already listed.
+
+Three smaller things went in with it. Each drone type in the attack has a skill, novice, trained or expert, which reuses the rule by which the enemy adapts wave by wave. Drones are drawn a quarter smaller when zoomed out. And Alex asked for confirmation that a missile like Sky Sabre or NASAMS would not fire at a Mavic. It could: a quadcopter no camera had named, inside 800 m with nothing else on it, drew the last-ditch shot, and a test wave drew 13 of them from one NASAMS launcher. The two largest missiles no longer take that shot.
+
 ## Numbers at the end of Phase 8
 
 | | Before | After |
