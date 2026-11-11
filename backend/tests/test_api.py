@@ -94,6 +94,18 @@ class TestLaydowns:
         made = client.post(f"{API}/laydowns", json=laydown()).json()
         assert "attack" not in client.get(f"{API}/laydowns/{made['id']}").json()["spec"]
 
+    def test_exact_drone_numbers_are_kept_with_the_laydown(self, client):
+        counts = {"fpv": 10, "lancet3": 4}
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attack": ["fpv", "lancet3"], "attackCounts": counts}))
+        assert made.status_code == 201
+        assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["attackCounts"] == counts
+        plain = client.post(f"{API}/laydowns", json=laydown()).json()
+        assert "attackCounts" not in client.get(f"{API}/laydowns/{plain['id']}").json()["spec"]
+
+    @pytest.mark.parametrize("counts", [{}, {"fpv": 0}, {"fpv": 31}, {"fpv": 1.5}, {"fpv": "3"}, {"Fpv": 3}, {"<script>": 1}, ["fpv"], 5])
+    def test_bad_drone_numbers_are_refused(self, client, counts):
+        assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attackCounts": counts})).status_code == 422
+
     @pytest.mark.parametrize("attack", [[], ["Geran2"], ["a" * 40], ["fpv"] * 65, ["<script>"], [1], "fpv"])
     def test_a_bad_attack_mix_is_refused(self, client, attack):
         assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "attack": attack})).status_code == 422

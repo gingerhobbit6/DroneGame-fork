@@ -32,7 +32,7 @@ export const SIM_STEP = 0.05; // fixed simulation step in game seconds, so a run
 // What a run starts with, and a reset goes back to. The seeds, the start, the conditions and the pack stay across a reset.
 const freshRun = () => ({
   health: SITE.maxHealth, budget: ECONOMY.budget, wave: 0, kills: 0, leaks: 0, hits: 0, casualties: 0, killed: 0, injured: 0, time: 0, warnedWire: false, over: false,
-  waveActive: false, queue: [], waveTime: 0, autoTimer: -1, zone: null, zoneCentre: SITE_POS, attack: DEFAULT_MIX,
+  waveActive: false, queue: [], waveTime: 0, autoTimer: -1, zone: null, zoneCentre: SITE_POS, attack: DEFAULT_MIX, attackCounts: null,
   sandbox: false, sbLevel: 1, sbQueue: [], sbTime: 0, sbSpent: 0, // sandbox: attacks without consequences, before the first wave
   ended: false, // the operator ended the deployment
 });
@@ -194,6 +194,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     setZone: (points) => laydown.setZone(w, points),
     setPatrol: (points, column, plan) => setPatrol(w, points, column, plan),
     setAttack: (ids) => laydown.setAttack(w, ids),
+    setAttackCounts: (counts) => laydown.setAttackCounts(w, counts),
     setConditions: (name) => laydown.setConditions(w, name),
     place: (id, x, z, settings, vehicle) => laydown.place(w, id, x, z, settings, vehicle),
     sell: (x, z) => laydown.sell(w, x, z),
@@ -262,6 +263,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     canPlacePeople: (x, z, protection) => !people.peopleProblem(w, x, z, protection),
     designLocked: () => designLocked(w),
     unwired: () => laydown.unwired(w),
+    stranded: () => laydown.stranded(w),
     spotterBonus: () => spotterBonus(w),
     report: () => deploymentReport(w),
     // for scripted experiments and tests: no budget or placement checks

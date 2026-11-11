@@ -1,8 +1,8 @@
 // Which drones attack: the three newer real drones, an anti-radar seeker, and waves built from any ticked mix of types.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DRONES, THREAT_GROUPS } from '../src/sim/config/index.js';
-import { DEFAULT_MIX, cleanMix, isDefaultMix, slotsFor } from '../src/sim/attack-mix.js';
+import { DRONES, THREAT_GROUPS, WAVES } from '../src/sim/config/index.js';
+import { DEFAULT_MIX, MAX_PER_TYPE, cleanCounts, cleanMix, isDefaultMix, slotsFor } from '../src/sim/attack-mix.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { pickTarget } from '../src/sim/targeting.js';
 import { u } from '../src/sim/units.js';
@@ -130,6 +130,63 @@ describe('choosing the mix', () => {
     expect(sim.commands.loadLaydown(spec, sim.state.terrainSeed)).toBeNull();
     expect(sim.state.attack).toEqual(spec.attack);
   });
+
+  it('sends exact numbers of each drone, the same every wave, when they are set', () => {
+    const exact = { fpv: 10, lancet3: 4, orlan10: 1 };
+    for (const n of [1, 4]) {
+      const wave = makeWave(n, stream(n), DEFAULT_MIX, exact);
+      expect(counts(wave)).toEqual(exact);
+      expect(wave.filter((q) => q.type === 'fpv').map((q) => q.t)).toEqual(Array.from({ length: 10 }, (_, i) => i * WAVES.fpvGap));
+      expect(wave.find((q) => q.type === 'orlan10').t).toBe(0); // a spotter is on station from the start
+      expect(new Set(wave.map((q) => q.bearing)).size).toBe(15); // each from its own direction
+      expect(wave.every((q) => q.dist >= 0 && q.dist < 1)).toBe(true);
+    }
+    expect(makeWave(1, stream(), DEFAULT_MIX, null)).toEqual(makeWave(1, stream(), DEFAULT_MIX)); // with none set, the waves are as they were
+  });
+
+  it('makes exact numbers safe to keep', () => {
+    expect(cleanCounts({ lancet3: 4.4, fpv: 99, nonsense: 5, fo: 0, fw: -2, orlan10: '3' })).toEqual({ fpv: MAX_PER_TYPE, lancet3: 4 });
+    for (const bad of [null, undefined, 'fpv', ['fpv'], {}, { orlan10: 2 }, { fpv: NaN }]) expect(cleanCounts(bad)).toBeNull();
+  });
+
+  it('sets, refuses and locks exact numbers like the mix, and a mix ticked afterwards puts the waves back to their own sizes', () => {
+    expect(sim.commands.setAttackCounts({ orlan10: 2 })).toMatch(/strikes/);
+    expect(sim.state.attackCounts).toBeNull();
+    expect(sim.commands.setAttackCounts({ lancet3: 2, fpv: 3 })).toBeNull();
+    expect(sim.state).toMatchObject({ attackCounts: { fpv: 3, lancet3: 2 }, attack: ['fpv', 'lancet3'] });
+    expect(sim.commands.setAttack(['fpv'])).toBeNull();
+    expect(sim.state.attackCounts).toBeNull();
+    sim.commands.setAttackCounts({ fpv: 2 });
+    expect(sim.commands.setAttackCounts(null)).toBeNull();
+    expect(sim.state.attackCounts).toBeNull();
+    sim.commands.setAttackCounts({ fpv: 2 });
+    sim.state.warnedWire = true;
+    sim.commands.startWave();
+    expect(sim.commands.setAttackCounts({ fpv: 9 })).toMatch(/locked/);
+  });
+
+  it('keeps exact numbers through the rebuild at wave 1, launches them in every wave and in the sandbox, and saves them with the laydown', () => {
+    sim.commands.setAttackCounts({ fpv: 2, geran2: 1 });
+    sim.commands.enterSandbox();
+    sim.commands.launchSandboxWave();
+    expect(counts(sim.state.sbQueue)).toEqual({ fpv: 2, geran2: 1 });
+    sim.commands.exitSandbox();
+    const spec = sim.currentLaydown();
+    expect(spec.attackCounts).toEqual({ fpv: 2, geran2: 1 });
+    sim.state.warnedWire = true;
+    for (const wave of [1, 2]) {
+      sim.commands.startWave();
+      expect(sim.state.wave).toBe(wave);
+      expect(counts(sim.state.queue)).toEqual({ fpv: 2, geran2: 1 });
+      for (let n = 0; sim.state.waveActive && !sim.state.over && n < 60000; n += 200) sim.run(200);
+    }
+    expect(sim.ledger.launched).toEqual({ fpv: 4, geran2: 2 });
+    setUp(sim, { seed: '1', laydown: [] });
+    expect(sim.state.attackCounts).toBeNull();
+    expect(sim.currentLaydown().attackCounts).toBeUndefined();
+    expect(sim.commands.loadLaydown({ ...spec, attackCounts: { ...spec.attackCounts, fpv: 500 } }, sim.state.terrainSeed)).toBeNull(); // a save is untrusted
+    expect(sim.state.attackCounts).toEqual({ fpv: MAX_PER_TYPE, geran2: 1 });
+  }, 120000);
 
   it('runs a whole attack of real drones without error', () => {
     setUp(sim, { seed: '7', laydown: [['radar', 600, 0], ['missile', -400, 300], ['interceptor', 300, 300]] });

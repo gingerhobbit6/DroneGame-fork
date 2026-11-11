@@ -18,6 +18,16 @@ export function cleanMix(ids) {
   return Object.keys(DRONES).filter((id) => want.has(id));
 }
 
+export const MAX_PER_TYPE = 30; // of one drone type in a wave, as in the sandbox
+
+// Exact numbers of each drone for every wave, made safe to keep: known types in catalogue order, whole numbers from 1 to
+// MAX_PER_TYPE, and at least one that strikes. Anything else is null: the waves keep their own sizes. A save is untrusted.
+export function cleanCounts(counts) {
+  if (!counts || typeof counts !== 'object' || Array.isArray(counts)) return null;
+  const kept = Object.keys(DRONES).filter((id) => Object.hasOwn(counts, id) && Number.isFinite(counts[id]) && counts[id] >= 1);
+  return hasStrike(kept) ? Object.fromEntries(kept.map((id) => [id, Math.min(Math.round(counts[id]), MAX_PER_TYPE)])) : null;
+}
+
 // The drones that fill each of the four slots.
 export function slotsFor(mix) {
   const of = (type) => mix.filter((id) => typeOf(id) === type);

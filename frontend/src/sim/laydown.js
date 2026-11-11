@@ -7,7 +7,7 @@ import { terrainState } from './terrain.js';
 import { SITE_POS, u, hdist, hereU } from './units.js';
 import { cleanZone, reachProblem, siteIsFree, zoneCentre } from './attack-area.js';
 import { outwardFrom } from './sensor-model.js';
-import { cleanMix, hasStrike, isDefaultMix } from './attack-mix.js';
+import { cleanCounts, cleanMix, hasStrike, isDefaultMix } from './attack-mix.js';
 import { ENV, cleanConditions } from './conditions.js';
 import { buyTerminal, money } from './economy.js';
 import { capturePeople, clearPeople, restorePeople } from './people.js';
@@ -115,6 +115,7 @@ export function captureLaydown(w) {
     ...capturePeople(w),
     ...(w.state.zone ? { zone: w.state.zone } : {}),
     ...(isDefaultMix(w.state.attack) ? {} : { attack: w.state.attack }),
+    ...(w.state.attackCounts ? { attackCounts: w.state.attackCounts } : {}),
     ...(w.state.conditions === 'day' ? {} : { conditions: w.state.conditions }),
     ...(w.patrol ? { patrol: w.patrol.route, patrolColumn: w.patrol.column, patrolPlan: planOf(w.patrol) } : {}),
   };
@@ -145,6 +146,7 @@ export function restoreLaydown(w, spec) {
   restorePeople(w, spec.people);
   applyZone(w, cleanZone(spec.zone));
   w.state.attack = cleanMix(spec.attack);
+  w.state.attackCounts = cleanCounts(spec.attackCounts);
   applyConditions(w, spec.conditions);
   const refused = spec.patrol && setPatrol(w, spec.patrol, spec.patrolColumn ?? PATROL.foot.column, spec.patrolPlan ?? DEFAULT_PLAN); // a saved route comes from outside the game, so it is checked again
   if (refused) w.emit('toast', `The saved patrol was left out: ${refused}`);
@@ -155,6 +157,17 @@ export function setAttack(w, ids) {
   if (designLocked(w)) return 'The attack is locked once the first wave starts';
   if (!hasStrike(ids)) return 'Tick at least one drone that strikes: spotters alone attack nothing';
   w.state.attack = cleanMix(ids);
+  w.state.attackCounts = null; // ticking types is how the waves of their own size are chosen
+  return null;
+}
+
+// Exact numbers of each drone, sent by every wave ({ type: how many }), or null for waves of their own size. Returns why not, or null.
+export function setAttackCounts(w, counts) {
+  if (designLocked(w)) return 'The attack is locked once the first wave starts';
+  const clean = counts == null ? null : cleanCounts(counts);
+  if (counts != null && !clean) return 'Give at least one drone that strikes: spotters alone attack nothing';
+  w.state.attackCounts = clean;
+  if (clean) w.state.attack = cleanMix(Object.keys(clean)); // what an unnamed track is judged to be follows the drones that come
   return null;
 }
 
@@ -217,6 +230,8 @@ const isNode = (s) => (s.def.role === 'sensor' || s.def.role === 'effector') && 
 const locked = (w) => { if (!designLocked(w)) return false; w.emit('toast', 'The network is locked once the first wave starts'); return true; };
 
 export const unwired = (w) => [...w.net.nodes.values()].filter((s) => isNode(s) && !s.uplink);
+// The unwired systems no link reaches where they stand: no cell tower in view on their band, and too little open sky for Starlink.
+export const stranded = (w) => unwired(w).filter((s) => !w.net.comms.linkFor(s, 'cellular', s.cellBand).up && !w.net.comms.linkFor(s, 'starlink').up);
 
 // kind: 'starlink' | 'cellular' | null (unplug)
 export function wireNode(w, s, kind) {
