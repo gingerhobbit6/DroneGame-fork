@@ -198,11 +198,11 @@ Why a system can or cannot go at a spot ([`laydown.js:43`](../frontend/src/sim/l
 - With a deployment pack deployed, only systems in its kit, and no more of each than it holds.
 - Without a pack, its price must fit the budget left.
 
-Clicking to sell removes the nearest system within 150 m and refunds its price and terminal ([`laydown.js:91`](../frontend/src/sim/laydown.js#L91)). A saved laydown is refused if it costs more than the budget at today's prices ([`laydown.js:124`](../frontend/src/sim/laydown.js#L124)).
+Clicking to sell removes the nearest system within 150 m and refunds its price and terminal ([`laydown.js:91`](../frontend/src/sim/laydown.js#L91)). A saved laydown is refused if it costs more than the budget at today's prices ([`laydown.js:125`](../frontend/src/sim/laydown.js#L125)).
 
 ## Unit settings
 
-Each placed system has settings that change how it works, each with a cost: a price, older data, a louder signature or more false alarms. One table drives the panel, the limits, the prices and what loads from a save (`UNIT_FIELDS`, [`unit-config.js:44`](../frontend/src/sim/unit-config.js#L44)). A setting can be changed only before the first wave; the difference in price is charged or refunded at once, and a change the budget cannot pay for is refused ([`laydown.js:183`](../frontend/src/sim/laydown.js#L183)). Only values that differ from standard are saved. A saved value is untrusted: only fields offered for that system are read, a choice must be one of its options, and a number is clamped to its limits and snapped to its step ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)).
+Each placed system has settings that change how it works, each with a cost: a price, older data, a louder signature or more false alarms. One table drives the panel, the limits, the prices and what loads from a save (`UNIT_FIELDS`, [`unit-config.js:44`](../frontend/src/sim/unit-config.js#L44)). A setting can be changed only before the first wave; the difference in price is charged or refunded at once, and a change the budget cannot pay for is refused ([`laydown.js:196`](../frontend/src/sim/laydown.js#L196)). Only values that differ from standard are saved. A saved value is untrusted: only fields offered for that system are read, a choice must be one of its options, and a number is clamped to its limits and snapped to its step ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)).
 
 | Setting | Offered on | Choices or limits | Effect and price |
 |---|---|---|---|
@@ -294,12 +294,12 @@ The lowest transmit power is a tenth of the rated output, rounded to a step of a
 
 Settings that can be changed at any time, wave or not:
 
-- **Jamming bands.** Which of its fitted bands a jammer jams ([`laydown.js:240`](../frontend/src/sim/laydown.js#L240)).
-- **Jam by hand.** A jammer switched by hand is on only while you switch it on ([`laydown.js:260`](../frontend/src/sim/laydown.js#L260)).
+- **Jamming bands.** Which of its fitted bands a jammer jams ([`laydown.js:255`](../frontend/src/sim/laydown.js#L255)).
+- **Jam by hand.** A jammer switched by hand is on only while you switch it on ([`laydown.js:275`](../frontend/src/sim/laydown.js#L275)).
 
 Names, callsigns and the network are also set per unit before the first wave:
 
-- **Name and callsign.** A name is up to 40 characters, with control characters removed ([`unit-config.js:313`](../frontend/src/sim/unit-config.js#L313)). A callsign is up to 12 letters, digits, spaces or dashes, starting with a letter or digit, and must not be in use ([`unit-config.js:314`](../frontend/src/sim/unit-config.js#L314), [`laydown.js:200`](../frontend/src/sim/laydown.js#L200)).
+- **Name and callsign.** A name is up to 40 characters, with control characters removed ([`unit-config.js:313`](../frontend/src/sim/unit-config.js#L313)). A callsign is up to 12 letters, digits, spaces or dashes, starting with a letter or digit, and must not be in use ([`unit-config.js:314`](../frontend/src/sim/unit-config.js#L314), [`laydown.js:213`](../frontend/src/sim/laydown.js#L213)).
 - **Network terminal.** Starlink (£262) or cellular (£450), and for cellular the band: 900 MHz, 1800 MHz or 3.5 GHz ([`comms.js:45`](../frontend/src/sim/config/comms.js#L45)). Crewed systems cannot be wired. How links work is in [SAPIENT.md](SAPIENT.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Limits and simplifications

@@ -174,6 +174,7 @@ A laydown is a saved set of placed systems, wiring, people, the area to defend a
 | `fusionUplinks` | Up to 2 of `Uplink` |
 | `fusionCell` | `CellBand` |
 | `attack` | Optional. 1 to 64 `DroneTypeId`: the drones the waves send |
+| `attackCounts` | Optional. An object of 1 to 64 `DroneTypeId` keys, each a whole number from 1 to 30: exact numbers of each drone, sent by every wave. Without it the waves keep their own sizes |
 | `conditions` | Optional. `day`, `dusk`, `night` or `rain` |
 | `people` | Optional. Up to 50 `{ x, z: Coordinate, count: 1 to 500, protection: Protection, role?: "military" }` |
 | `zone` | Optional. 3 to 32 points `[x, z]` of `Coordinate`: the area to defend |

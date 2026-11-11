@@ -205,7 +205,7 @@ When a blast hurts anyone, the run adds to its killed, injured and total casualt
 | End of run | Killed and injured of all people, broken down by protection level ([`Overlay.jsx:80`](../frontend/src/ui/Overlay.jsx#L80) to [`Overlay.jsx:95`](../frontend/src/ui/Overlay.jsx#L95)) |
 
 - **Replay.** Each snapshot, every 0.5 s of game time, stores how many in each group were down ([`recorder.js:24`](../frontend/src/sim/recorder.js#L24)). Scrubbing back redraws exactly who was down at that moment ([`people-view.js:193`](../frontend/src/render/people-view.js#L193)).
-- **Digest.** With people placed, who was hurt is part of the run's digest, so a replayed run must reproduce the same casualties ([`simulation.js:244`](../frontend/src/sim/simulation.js#L244)). With no people, the digest is unchanged.
+- **Digest.** With people placed, who was hurt is part of the run's digest, so a replayed run must reproduce the same casualties ([`simulation.js:245`](../frontend/src/sim/simulation.js#L245)). With no people, the digest is unchanged.
 - **Saved runs.** The run record sent to your history holds the laydown (with its people) and the command log, but no casualty headline ([`run-record.js:10`](../frontend/src/sim/run-record.js#L10)). Casualties come back by replaying it. The per-wave statistics do not include casualties.
 - **Sandbox.** Casualties count there too. Leaving the sandbox resets the run, and every group comes back unhurt.
 

@@ -37,7 +37,7 @@ The start screen offers generated ground or a real map. If map packs are install
 
 Real maps cover Great Britain and Estonia. Choose a spot with no map yet and the card lists what a build would use from this computer and what it would download. Everything about map types, building, importing and exporting packs, and privacy is in [MAPS.md](MAPS.md).
 
-New to the game? Press **Guide me through it** on the start screen. The wizard walks you from an empty site to the first wave: mark the area you are defending, place sensors and effectors, network them, check coverage, rehearse in the sandbox, adjust the figures if you want to, then commit. It works out where you are from the game itself, so you can skip around or close it, and **Open the wizard** brings it back. Once a wave starts it steps back. When the site falls, a debrief shows what got through and can replay the first leak.
+New to the game? Press **Guide me through it** on the start screen. The wizard walks you from an empty site to the first wave: mark the area you are defending, place sensors and effectors, network them, check coverage, choose which drones attack and how many, rehearse against that attack in the sandbox, then commit. (The figures are edited in the SAPIENT panel's Sources tab, not on the way to a wave.) It works out where you are from the game itself, so you can skip around or close it, and **Open the wizard** brings it back. Once a wave starts it steps back. When the site falls, a debrief shows what got through and can replay the first leak.
 
 ## The area you defend
 
@@ -70,6 +70,10 @@ Where a system stands changes what it really sees. The ring on the map follows t
 Rounds can miss. The Unit panel gives each weapon's chance against each drone, close in and at its limit, or for a laser the time to burn through. Sensor error grows as the signal weakens, and a poor track lowers a shot's chance. Most hit chances are labelled assumptions, because few are published.
 
 The attack is built from four generic drone types: first-person-view (FPV) strike drones, fibre-optic strike drones that fly low and emit no radio, fixed-wing strike drones, and fixed-wing spotters that make strikes hit harder. They get harder to hit and jam each wave. Press **Attack** in the top right to choose what the waves send: tick any mix of the generic types and the real Russian, Iranian, Chinese and commercial drones, which take turns in the place of their type. The choice saves with the laydown and locks when the first wave starts. Every drone and its figures are in [DRONES.md](DRONES.md).
+
+**Attack** (top right, and its own step in the wizard) chooses which drones come and how many. *Waves that grow* is the standard attack: wave 1 sends 5 drones, wave 2 sends 8 and wave 3 sends 12, with fixed-wing strikes from wave 2 and fibre-optic strikes and a spotter from wave 3. The drones you tick take turns in the place of their type; ticking more types does not send more drones. *Exact numbers* sends what you type, every wave: tick a drone, give a number from 1 to 30, and each type's drones launch 20 seconds apart, each from its own direction. Either way the enemy adapts each wave, and the choice locks with the laydown and is saved with it. The sandbox's *Launch that wave's attack* sends the same.
+
+Drones launch a long way out: quadcopters 12 to 15 km from what you defend, fixed-wing drones 12 to 26 km, and the Shahed class at the edge of the map. With **Truth overlay** on they are drawn from launch. With it off you only see one once a sensor has it, and the *First seen* figure in the statistics is that distance, not where it launched.
 
 ## 2. Network it
 

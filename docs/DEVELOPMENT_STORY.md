@@ -457,6 +457,14 @@ Alex asked for the first five to be fixed. The Run box now shows site integrity 
 
 Checking on screen changed three of the five. The lock note was first a line under the button, and at Alex's window height it pushed the Controls box into scrolling, so it moved onto the button. The PAUSED note was first a line above the timeline, where the SAPIENT panel covered it, so it moved into the timeline's row. And the first fix for Space did not work at all: it asked the browser whether the button had been focused by keyboard, and a browser answers yes for a clicked button as soon as any key goes down. The tests had passed because they stood in for that answer. The hook now remembers the button the pointer last pressed, and the test presses it.
 
+## Five drones over London, 11 November 2026
+
+Alex played the merged game in London with 33 systems and reported three things: it was hard to choose how many of which drone attacked, only five were launched and three got through, and they seemed to launch from close in. The run had been saved, so it was replayed outside the browser against the real London map, and its digest matched the saved one.
+
+The replay cleared the launch: the five started 12.7 to 17.3 km away. What Alex saw was detection. Three were never seen by any sensor and the other two were first heard at about 3 km. Five was simply wave 1, because the Attack panel chose types and never numbers. And 14 of the 33 systems were offline, including every interceptor launcher, because in central London almost nothing has a cell tower in view and street level has too little sky for Starlink. Auto-wire had left them out with a toast, and the "Auto-wire and start" button added that morning then started the wave regardless. No weapon was tasked in the whole wave.
+
+So the attack can now be set as exact numbers of each drone, sent by every wave, through one chooser that is both the Attack panel and a new wizard step in place of "Make the figures yours", which Alex did not want on the way to a wave. The rehearsal launches the chosen attack. And the button no longer starts a wave with systems it could not connect: it says how many cannot be connected where they stand, and why. The thin mobile coverage in a city is a fault in the model and is left open.
+
 ## Numbers at the end of Phase 8
 
 | | Before | After |

@@ -479,7 +479,7 @@ Add one scenario setting on the start screen and in the sandbox: clear day (defa
 | A6, left over (built) | Bands monitored and instantaneous bandwidth on RF detectors. A detector hears only the bands it monitors, from those its hardware covers, and each one monitored brings its share of false alarms. A narrow receiver costs 25% less but takes in one band at a time, so it reports once per band it monitors: 3 s for a Medium detector on all three, 1 s on one. | Tests confirm the bands heard, false alarms, revisit and price, and that a narrow detector reports less often in a run. Reference digests are unchanged, as both standards are the old behaviour. |
 | A7 (built) | Balance with `tools/balance.js`, and a sweep of the unit settings one at a time over six seeds. No setting was a free win: on the mixed laydown a 5 s radar scan lost at wave 9 against 15, P1-SUNs in place of Stings at 9.5, and the faster lens, a sector jammer, more sensitivity, faster reloads, dusk, night and rain stayed within the spread of 13 to 17. Lasers were the problem: with three panels on each Small radar, all-round cover for $180k more, two to five lasers passed wave 30 on every seed, and half the beam power did as well as full. A laser now takes 4 s to swing onto each new drone, or one it lost from view, before its beam goes on (`layTime` in `sim/hit-chance.js`); the RF weapon steers electronically and has none. The balance tool gained the all-round laydown. Later waves on non-standard bands were left out. | With full cover, five lasers lose between waves 26 and 32, two at about 20, and beam power matters: two lasers last about 15 waves at half power and 23 at one and a half times. In the balance tool, wave lost on seeds 1 / 7 / 42 went from 12 / 12 / 11 to 8 / 8 / 9 for 3 lasers, 21 / 21 / 21 to 18 / 18 / 19 for one of everything, and 13 / 16 / 12 to 13 / 13 / 11 for 5 lasers; the new all-round laydown reaches 30+ / 26 / 30+, and the rest did not move. Digests re-baselined: only the laser laydown moved, 121 kills in eight waves against 124 with the same leak. `GAME_VERSION` is 0.12.0. |
 
-**Which drones attack:** `sim/attack-mix.js` holds the ticked mix, `state.attack`, and `makeWave` fills each type's place from it. It saves in the laydown's `spec` only when changed, and the backend checks its shape alone. `ui/AttackMix.jsx` is the picker. `config/real-drones-extra.js` holds the Geran-3, ASN-301 and Wing Loong II, and `antiRadar` with `seekRange` in `targeting.js` sends the ASN-301 after radars.
+**Which drones attack:** `sim/attack-mix.js` holds the ticked mix, `state.attack`, and `makeWave` fills each type's place from it. It saves in the laydown's `spec` only when changed, and the backend checks its shape alone. `ui/AttackChooser.jsx` is the picker, in the Attack panel (`ui/AttackMix.jsx`) and the wizard. `state.attackCounts` holds exact numbers of each drone when the player sets them: `makeWave` then sends exactly those in every wave, and they save in the `spec` as `attackCounts`, which the backend checks by shape (1 to 30 of each). `config/real-drones-extra.js` holds the Geran-3, ASN-301 and Wing Loong II, and `antiRadar` with `seekRange` in `targeting.js` sends the ASN-301 after radars.
 
 **Hit chance and accuracy:** `sim/hit-chance.js` gives each guided round's chance and a beam's fall with distance, used by play and by the Unit panel. `pk` is tunable in the Sources tab, and each system's `ref` says whether it is evidence or an assumption. `errorScale` in `sim/site-range.js` widens sensor error as the signal weakens, in the reports and the tracker alike. `enoughInAir` in `sim/effectors.js` decides between waiting, a salvo and the next target.
 
@@ -747,8 +747,8 @@ A popup that guides a new player from an empty site to the first wave. Built, ap
 | 3 Effectors | Every drone type has an answer | `engages`, `jamResist`, `engagePolicy` in the config |
 | 4 Network | Nothing is unwired, and the fusion node has a terminal | `sim.unwired()`, `net.fusion.uplinks` |
 | 5 Coverage | The player moves on | `coverageGrid`, clipped to the zone |
-| 6 Rehearse | The player moves on | `state.sandbox` |
-| 7 Refine (optional) | The player moves on | The Sources tab |
+| 6 Attack | The player moves on | `state.attack`, `state.attackCounts` |
+| 7 Rehearse | The player moves on | `state.sandbox` |
 | 8 Pre-flight | The first wave starts | All of the above |
 
 **Rules:**
@@ -926,3 +926,25 @@ A review of the workflow and the SAPIENT panel, played by hand as a new player o
   - The approval card has no range, no "show me" and no countdown.
   - Refusals only toast, for 2.6 seconds, one at a time.
   - "Clear map" on the results card is one click; Remove takes the nearest system within 150 m and says nothing; an unsaved laydown is lost when the page reloads.
+
+## A London run that went wrong, and the attack chooser, 11 November 2026
+
+Alex ran wave 1 in London with 33 systems, got 5 drones where a large attack was expected, saw them appear close in, and lost 3. The saved run was replayed outside the browser with the real map, and its digest matched the one saved, so what follows is what happened.
+
+- **Five drones** is wave 1's size. Eleven drone types had been ticked in the Attack panel, which chose the types and not how many.
+- **Launches were 12.7 to 17.3 km out.** Only two of the five were ever seen by a sensor, at 2.9 and 3.7 km, by acoustic sensors. That is the "First seen" figure, and where a drone first shows with the truth overlay off.
+- **14 of the 33 systems had no network link:** all four interceptor launchers, three of four cameras, two of five jammers, four of ten RF detectors and an acoustic sensor. Auto-wire could not connect them: 30 of the 33 had no cell tower in view, and those 14 also had 42 to 100% of the sky blocked for Starlink.
+- **No weapon was ever tasked.** Both kills were jammers working by themselves. The three that "got through" came down on Alex's own systems; the site stayed at 100%.
+- Systems stood 0.6 to 10 km from the area, some far outside their own reach of it (a gun with 1.2 km of range 10 km away).
+
+Fixed on `fix/wizard-attack-2026-11-11`. The default attack is unchanged, so the reference digests stand.
+
+- [x] Exact numbers of each drone, for every wave: `state.attackCounts`, `cleanCounts` and `setAttackCounts` in `sim/`, `counts` in `makeWave`, `attackCounts` in the laydown's `spec` and the backend's `LaydownSpec`.
+- [x] One chooser for types and numbers (`ui/AttackChooser.jsx`), in the Attack panel and as the wizard's step 7, "Choose the attack". It says how big the standard waves are (5, 8, 12, then more). The Attack button shows the total.
+- [x] The wizard's "Make the figures yours" step is gone: the figures are edited in the Sources tab only. Rehearsal follows the attack step and can launch the chosen attack, and the last check names it.
+- [x] "Auto-wire and start" no longer starts with systems Auto-wire could not connect. The warning, and the wizard's network step, say how many cannot be connected where they stand and why (`stranded` in `sim/laydown.js`, `ui/wiring.js`).
+- [ ] Still open from this run:
+  - The cellular model gives central London almost no coverage: three towers a world, and a clear line of sight needed from street level. A city needs more towers, or a street-level rule.
+  - Nothing shows scale or reach while placing on a big real map, so systems end up kilometres from what they defend.
+  - The radar raised 71 tracks for 5 drones in London, nearly all ghosts, and each one inside 800 m now shows as a critical alert above the timeline.
+  - A system's panel still says "Detecting" with no link.
