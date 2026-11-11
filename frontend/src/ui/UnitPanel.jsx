@@ -12,6 +12,7 @@ import { CHANNELS, IDENTIFY_PX, RECOGNISE_PX, hasZoom } from '../sim/camera-mode
 import { LIBRARIES, covers, libraryKnows } from '../sim/rf-model.js';
 import { canFollow } from '../sim/jamming.js';
 import { terrainState } from '../sim/terrain.js';
+import { roofM } from '../sim/units.js';
 import { fmtTime, hex, km, useGame, useTick } from './hooks.js';
 import { view } from '../render/view.js';
 import { stateWord } from './dock/NetworkSide.jsx';
@@ -227,7 +228,8 @@ function NetworkRow({ s, comms }) {
 function positionOf(s) {
   const m = WORLD.metresPerUnit;
   const bearing = (((Math.atan2(s.pos.x, -s.pos.z) * 180) / Math.PI) + 360) % 360;
-  const mast = s.def.mount != null ? `, mast ${s.def.mount} m` : '';
+  const roof = roofM(s.def, s.pos.x * m, s.pos.z * m);
+  const mast = `${roof ? `, on a roof ${Math.round(roof)} m up` : ''}${s.def.mount != null ? `, mast ${s.def.mount} m` : ''}`;
   return `${Math.round(Math.hypot(s.pos.x, s.pos.z) * m)} m from the site, bearing ${String(Math.round(bearing) % 360).padStart(3, '0')}°${mast}`;
 }
 

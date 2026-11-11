@@ -101,6 +101,11 @@ describe('who answers which drone', () => {
     expect(answer(fw, STRUCTURES.interceptor_s)).toBe('No');
     expect(answer(fw, missile)).toBe('Yes');
     expect(answer(fpv, missile)).toBe('Last');
+    for (const big of [STRUCTURES.missile_l, STRUCTURES.missile_skysabre]) { // over a million dollars a round: fixed-wing only, with no last-ditch shot
+      expect(answer(fw, big)).toBe('Yes');
+      expect(answer(fpv, big)).toBe('No');
+      expect(answer(DRONES.mavic3pro, big)).toBe('No');
+    }
   });
   it('knows lasers are slow on evasive drones, and a small one cannot reach a distant spotter', () => {
     expect(answer(fpv, laser)).toBe('Slow');

@@ -6,7 +6,7 @@ import { drawnUnit } from './system-parts.js';
 import { BEARINGS, predictRange, usesPath } from '../sim/site-range.js';
 import { standingAt } from '../sim/sensor-model.js';
 import { terrainState } from '../sim/terrain.js';
-import { u, hereU } from '../sim/units.js';
+import { u, hereU, roofM } from '../sim/units.js';
 import { drapedRing } from './terrain-view.js';
 import { view } from './view.js';
 import { labelLift, ringThickness } from './structure-view.js';
@@ -70,11 +70,13 @@ export function selectionFrom(tool, tagged, pick) {
 // it dealt with the click. Otherwise it calls onGroundClick(x, z).
 // Where a ray first meets the ground inside the world, or null: step out along it, each step a little longer, then halve the last one.
 // Testing the ground mesh's 580,000 triangles instead took about 16 ms, on every mouse move.
-export function groundHit(ray, far, out) {
+// `lift(x, z)` adds to the ground's height, in scene units: the roofs, for a system that can stand on one, so the cursor lands on
+// the roof it points at and not on the street behind the building.
+export function groundHit(ray, far, out, lift = () => 0) {
   const { origin: o, direction: d } = ray, edge = terrainState.data.R / WORLD.metresPerUnit;
   const under = (t) => {
     const x = o.x + d.x * t, z = o.z + d.z * t;
-    return Math.abs(x) <= edge && Math.abs(z) <= edge && o.y + d.y * t <= hereU(x, z);
+    return Math.abs(x) <= edge && Math.abs(z) <= edge && o.y + d.y * t <= hereU(x, z) + lift(x, z);
   };
   for (let last = 0, step = u(5), t = step; t < far; last = t, step *= 1.02, t += step) {
     if (!under(t)) continue;
@@ -94,8 +96,10 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
   function updateMouse(e) {
     ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    mouseOnGround = !!(groundHit(raycaster.ray, camera.far, mouseGround) || raycaster.ray.intersectPlane(groundPlane, mouseGround));
-    if (mouseOnGround) mouseGround.y = hereU(mouseGround.x, mouseGround.z);
+    const def = STRUCTURES[getTool()] && defFor(getTool()), m = WORLD.metresPerUnit; // a system being placed, which may be one for a roof
+    const roof = (x, z) => (def ? u(roofM(def, x * m, z * m)) : 0);
+    mouseOnGround = !!(groundHit(raycaster.ray, camera.far, mouseGround, roof) || raycaster.ray.intersectPlane(groundPlane, mouseGround));
+    if (mouseOnGround) mouseGround.y = hereU(mouseGround.x, mouseGround.z) + roof(mouseGround.x, mouseGround.z);
   }
   canvas.addEventListener('pointermove', updateMouse);
   // A card dragged from a list: the preview follows it, and letting go places it there

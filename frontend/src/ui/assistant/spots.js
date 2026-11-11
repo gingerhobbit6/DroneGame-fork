@@ -7,7 +7,7 @@ import { opticalLos } from '../../sim/effectors.js';
 import { reachFor } from '../../sim/network/sensors.js';
 import { typicalAltitude } from '../../sim/site-range.js';
 import { terrainState } from '../../sim/terrain.js';
-import { hereU } from '../../sim/units.js';
+import { hereU, roofM } from '../../sim/units.js';
 import { inZone } from '../../zone.js';
 import { zoneCentre } from '../../sim/attack-area.js';
 import { standingAt } from '../../sim/sensor-model.js';
@@ -102,7 +102,7 @@ export function suggestSpot(sim, def, zone = null) {
   const judged = rows.slice(0, 2); // the weakest two: the first counts most, and it is the one the reason talks about
   const total = points.reduce((sum, p) => sum + p.weight, 0);
 
-  const placed = (x, z) => ({ def: standingAt(def, sim.state.zoneCentre, { x, z }), pos: { x, y: hereU(x, z), z } }); // facing as it would once placed
+  const placed = (x, z) => ({ def: standingAt(def, sim.state.zoneCentre, { x, z }), pos: { x, y: hereU(x, z) + roofM(def, x * WORLD.metresPerUnit, z * WORLD.metresPerUnit) / WORLD.metresPerUnit, z } }); // facing as it would once placed
 
   function score(x, z) {
     const s = placed(x, z);

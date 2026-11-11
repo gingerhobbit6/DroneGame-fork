@@ -78,6 +78,9 @@ describe('HUD', () => {
     show(<Hud />);
     const evasion = () => $('#hud-top-left').textContent.match(/first-person-view ([\d.]+)/)[1];
     const wave1 = evasion();
+    act(() => { game.sim.commands.setAttackSkill('fpv', 'expert'); game.bump(); });
+    expect(Number(evasion())).toBeLessThan(Number(wave1)); // and of the skill chosen for it
+    act(() => { game.sim.commands.setAttackSkill('fpv', 'trained'); game.bump(); });
     act(() => { game.sim.state.sandbox = true; game.sim.state.sbLevel = 6; game.bump(); });
     expect(Number(evasion())).toBeLessThan(Number(wave1));
     expect(Number(evasion())).toBe(Number(game.sim.spawnDrone('fpv', 0, {}).evade.toFixed(2)));
@@ -179,7 +182,11 @@ describe('control panel', () => {
     expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
     fireEvent.click($('#attack-mix [data-attack="fpv"]')); // the last drone that strikes cannot go
     expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
+    fireEvent.change($('#attack-mix [data-attack-skill="fpv"]'), { target: { value: 'expert' } });
+    expect(game.sim.state.attackSkill).toEqual({ fpv: 'expert' });
+    expect($('#attack-mix [data-attack-skill="fw"]')).toBeNull(); // only for the drones that come
     fireEvent.click($('#attack-standard'));
+    expect($('#attack-mix [data-attack-skill="fpv"]').value).toBe('expert'); // the skill stays, whichever way the numbers are chosen
     expect($('#attack-mix #attack-total').textContent).toBe('Wave 1: 5 drones');
     fireEvent.click($('#attack-close'));
     expect($('#attack-mix')).toBeNull();

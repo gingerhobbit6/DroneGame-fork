@@ -2,7 +2,7 @@
 // and the wizard both show this. Saved with the laydown, and locked once the first wave starts, like the laydown.
 
 import { DRONES, THREAT_GROUPS } from '../sim/config/index.js';
-import { DEFAULT_MIX, MAX_PER_TYPE, isDefaultMix } from '../sim/attack-mix.js';
+import { DEFAULT_MIX, MAX_PER_TYPE, SKILLS, isDefaultMix } from '../sim/attack-mix.js';
 import { makeWave } from '../sim/waves.js';
 import { hex, useGame, useTick } from './hooks.js';
 import { NumberInput } from './NumberInput.jsx';
@@ -19,16 +19,18 @@ function firstWave(mix) {
 }
 
 // The attack in a sentence, for the wizard's last check and the button that opens the panel.
-export function attackSummary({ attack, attackCounts }) {
-  if (attackCounts) return `${total(attackCounts)} drones every wave: ${Object.entries(attackCounts).map(([id, n]) => `${n} ${DRONES[id].label ?? DRONES[id].name}`).join(', ')}`;
-  return `waves that grow: ${[1, 2, 3].map((n) => waveSize(n, attack)).join(', ')} drones, then more`;
+export function attackSummary({ attack, attackCounts, attackSkill }) {
+  const flownAs = (id) => (attackSkill[id] ? ` (${attackSkill[id]})` : '');
+  if (attackCounts) return `${total(attackCounts)} drones every wave: ${Object.entries(attackCounts).map(([id, n]) => `${n} ${DRONES[id].label ?? DRONES[id].name}${flownAs(id)}`).join(', ')}`;
+  const skilled = attack.filter((id) => attackSkill[id]).map((id) => `${DRONES[id].label ?? DRONES[id].name}${flownAs(id)}`);
+  return `waves that grow: ${[1, 2, 3].map((n) => waveSize(n, attack)).join(', ')} drones, then more${skilled.length ? `; ${skilled.join(', ')}` : ''}`;
 }
 
 export function AttackChooser() {
   useTick();
   const game = useGame();
   const { sim, commands } = game;
-  const { attack: mix, attackCounts: counts } = sim.state, ticked = new Set(mix), locked = sim.designLocked();
+  const { attack: mix, attackCounts: counts, attackSkill: skill } = sim.state, ticked = new Set(mix), locked = sim.designLocked();
   const say = (problem) => { if (problem) game.toast(problem); };
   const setMix = (ids) => say(commands.setAttack(ids));
   const setCounts = (next) => say(commands.setAttackCounts(next));
@@ -48,6 +50,7 @@ export function AttackChooser() {
         {counts
           ? 'Tick a drone and type how many. Every wave sends exactly these, one of each type every 20 seconds, each from its own direction.'
           : 'Tick any mix. The drones you tick take turns in the place of their type: first-person-view, fibre-optic, fixed-wing or spotter. Spotters only come if you tick one.'}
+        {' '}Each has a skill: a novice flies high and is easier to hit and jam, an expert flies low and is harder.
       </p>
       {locked && <p className="note warn">Locked once the first wave starts, so the run stays comparable.</p>}
       {THREAT_GROUPS.map((group, i) => {
@@ -59,8 +62,13 @@ export function AttackChooser() {
               <div key={d.id} className="am-threat">
                 <label>
                   <input type="checkbox" data-attack={d.id} checked={ticked.has(d.id)} disabled={locked} onChange={(e) => toggle(d.id, e.target.checked)} />
-                  <i style={{ background: hex(d.color) }} />{d.name}
+                  <i style={{ background: hex(d.color) }} /><span title={d.name}>{d.label ?? d.name}</span>
                 </label>
+                {ticked.has(d.id) && (
+                  <select data-attack-skill={d.id} aria-label={`How well ${d.name} is flown`} title="Skill: how it flies, and how hard it is to hit and jam" value={skill[d.id] ?? 'trained'} disabled={locked} onChange={(e) => say(commands.setAttackSkill(d.id, e.target.value))}>
+                    {Object.entries(SKILLS).map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}
+                  </select>
+                )}
                 {counts?.[d.id] != null && <NumberInput data-attack-count={d.id} aria-label={`How many ${d.name} in every wave`} value={counts[d.id]} min={1} max={MAX_PER_TYPE} step={1} disabled={locked} onCommit={(v) => setCounts({ ...counts, [d.id]: v })} />}
               </div>
             ))}

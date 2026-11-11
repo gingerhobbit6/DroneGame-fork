@@ -1,7 +1,8 @@
 // What the run has done so far: site integrity, the budget, kills, hits on your own systems, casualties and ammunition, with the
 // spend below it. A deployment pack has no budget to run out of, so the budget then shows only in the sandbox.
 
-import { SITE, ECONOMY, DRONES, ADAPT } from '../sim/config/index.js';
+import { SITE, ECONOMY, DRONES } from '../sim/config/index.js';
+import { flown } from '../sim/attack-mix.js';
 import { enemyCost, money } from '../sim/economy.js';
 import { parseWorldId, worldLabel } from '../sim/world-pack.js';
 import { liveStats } from '../sim/stats.js';
@@ -42,10 +43,7 @@ export function Hud({ openDock }) {
   const { state, ledger } = sim;
   const spot = sim.spotterBonus();
   const next = state.sandbox ? state.sbLevel : state.waveActive ? state.wave : state.wave + 1; // the wave these numbers apply to: in the sandbox, the level chosen there
-  const adapted = (type) => {
-    const def = DRONES[type], kk = (next - 1) * (def.adapt ?? 1);
-    return Math.max(Math.min(ADAPT.evadeFloor, def.evade), def.evade * (1 - ADAPT.evadePerWave * kk)).toFixed(2);
-  };
+  const adapted = (type) => flown(DRONES[type], next, state.attackSkill[type]).evade.toFixed(2); // with the skill chosen for it
   const destroyed = enemyCost(ledger.killed), ammo = ammunition(sim.structures), stats = liveStats(sim);
   const lost = sum(Object.values(ledger.lost), (n) => n);
   return (

@@ -26,7 +26,7 @@ export function answer(drone, def) {
   if (def.fire === 'jam') return drone.jamResist >= 1 ? 'No' : drone.jamResist > 0.6 ? 'Hard' : drone.jamResist > 0 ? 'Part' : 'Yes';
   if (def.fire === 'beam') return drone.loiterDist > def.range ? 'Far' : drone.evade < 0.7 ? 'Slow' : 'Yes';
   if (def.engages && !def.engages.includes(drone.variantOf ?? drone.id)) return 'No';
-  if (def.engagePolicy === 'fixed-wing' && drone.model !== 'fw') return 'Last';
+  if (def.engagePolicy === 'fixed-wing' && drone.model !== 'fw') return def.lastDitch === false ? 'No' : 'Last';
   return 'Yes';
 }
 export const COUNTS = new Set(['Yes', 'Slow', 'Part']);

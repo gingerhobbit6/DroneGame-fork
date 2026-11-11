@@ -238,6 +238,8 @@ describe('proving it', () => {
     expect($('#wz-launch-wave').textContent).toBe('Launch your attack (15 drones)');
     goToStep(9);
     expect($('.wz-checks').textContent).toContain('Attack: 15 drones every wave: 12 First-person-view, 3 Fixed-wing strike');
+    act(() => { game.sim.commands.setAttackSkill('fw', 'expert'); game.bump(); });
+    expect($('.wz-checks').textContent).toContain('3 Fixed-wing strike (expert)');
     click('Change the attack');
     expect(title()).toBe('Choose the attack');
     fireEvent.click($('#wizard #attack-standard'));
