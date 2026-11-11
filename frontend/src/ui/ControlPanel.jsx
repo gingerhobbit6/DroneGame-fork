@@ -1,6 +1,6 @@
 // Top right: starting waves, game speed, view toggles, engagement authority, and opening the other panels.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FUSION } from '../sim/config/index.js';
 import { view } from '../render/view.js';
 import { useArmed, useGame, useTick } from './hooks.js';
@@ -9,6 +9,7 @@ import { AttackMix, mixLabel } from './AttackMix.jsx';
 import { ConditionsPicker } from './ConditionsPicker.jsx';
 import { SpeedControl } from './SpeedControl.jsx';
 import { Movable } from './Movable.jsx';
+import { strandedNote } from './wiring.js';
 
 export function ControlPanel({ onToggleDock, onToggleTuning, onSandbox }) {
   useTick();
@@ -25,6 +26,8 @@ export function ControlPanel({ onToggleDock, onToggleTuning, onSandbox }) {
   const building = state.started && state.wave === 0 && !state.sandbox;
   const loose = building && state.warnedWire ? sim.unwired().length : 0;
   const deaf = building && state.warnedWire && !sim.net.fusion.uplinks.size;
+  // those no link can reach, which Auto-wire cannot help: worked out when the unwired systems change, as each is a sight-line check
+  const stuck = useMemo(() => (loose ? sim.stranded().length : 0), [sim, loose, sim.structures.length]);
 
   const toggle = (id, key, label, title) => (
     <label title={title}><input type="checkbox" id={id} checked={view[key]} onChange={(e) => game.setViewOption(key, e.target.checked)} /> {label}</label>
@@ -40,8 +43,9 @@ export function ControlPanel({ onToggleDock, onToggleTuning, onSandbox }) {
       </button>
       {(loose > 0 || deaf) && (
         <div id="wire-warning" role="alert">
-          {loose ? `${loose} system${loose > 1 ? 's have' : ' has'} no network link and will be offline.` : 'The fusion node has no network terminal, so it will hear nothing.'}
-          <button id="btn-wire-start" className="primary" onClick={() => { commands.autoWire(); commands.startWave(); }}>Auto-wire and start</button>
+          {loose ? `${loose} system${loose > 1 ? 's have' : ' has'} no network link and will be offline. ${strandedNote(stuck)}` : 'The fusion node has no network terminal, so it will hear nothing.'}
+          {/* it starts only if every system then has a link: it used to start with those Auto-wire could not connect still offline */}
+          {(deaf || stuck < loose) && <button id="btn-wire-start" className="primary" onClick={() => { commands.autoWire(); if (!sim.unwired().length) commands.startWave(); }}>{stuck ? 'Auto-wire the rest' : 'Auto-wire and start'}</button>}
           <button id="btn-start-anyway" onClick={() => commands.startWave()}>Start anyway</button>
         </div>
       )}
@@ -63,7 +67,7 @@ export function ControlPanel({ onToggleDock, onToggleTuning, onSandbox }) {
         </select>
       </label>
       <ConditionsPicker />
-      <button id="btn-attack" title="Choose which drones the waves send. Locked once the first wave starts." aria-expanded={mixOpen} onClick={() => setMixOpen((o) => !o)}>Attack: {mixLabel(state.attack)}</button>
+      <button id="btn-attack" title="Choose which drones the waves send, and how many. Locked once the first wave starts." aria-expanded={mixOpen} onClick={() => setMixOpen((o) => !o)}>Attack: {mixLabel(state.attack, state.attackCounts)}</button>
       <button id="btn-sandbox" title="Try attacks against your laydown without risking the site" onClick={() => { if (state.sandbox) commands.exitSandbox(); else { commands.enterSandbox(); onSandbox(); } }}>
         {state.sandbox ? 'Exit sandbox' : 'Sandbox'}
       </button>

@@ -5,7 +5,7 @@ import { DRONE_CLASSES, SENSING, STRUCTURES, TOOLBAR } from '../../sim/config/in
 import { reachFor } from '../../sim/network/sensors.js';
 import { typicalAltitude } from '../../sim/site-range.js';
 
-export const STEP_IDS = ['zone', 'sensors', 'effectors', 'network', 'coverage', 'people', 'rehearse', 'refine', 'preflight'];
+export const STEP_IDS = ['zone', 'sensors', 'effectors', 'network', 'coverage', 'people', 'attack', 'rehearse', 'preflight'];
 
 const placed = (sim, role) => sim.structures.filter((s) => s.def.role === role);
 // With a deployment pack, what of it is still to place ({ id: how many }); null without a pack, when the whole catalogue is open.

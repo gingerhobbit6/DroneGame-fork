@@ -193,39 +193,61 @@ describe('proving it', () => {
     expect($('#dock').className).toContain('hidden');
   });
   it('rehearses in the sandbox without touching the run', () => {
-    stepWith(7);
+    stepWith(8);
     click('Enter the sandbox');
     expect(game.sim.state.sandbox).toBe(true);
+    expect($('#wz-launch-wave').textContent).toBe('Launch your attack (5 drones)');
+    fireEvent.click($('#wz-launch-wave'));
+    expect(game.sim.state.sbQueue.length).toBe(5);
     click('Launch 10');
-    expect(game.sim.state.sbQueue.length).toBeGreaterThan(0);
+    expect(game.sim.state.sbQueue.length).toBe(15);
     expect($('#wizard .wz-warn').textContent).toContain('waiting');
     click('Exit and go on');
     expect(game.sim.state.sandbox).toBe(false);
     expect(game.sim.structures.length).toBe(MIXED.length);
-    expect(title()).toBe('Make the figures yours');
+    expect(title()).toBe('Ready to commit?');
   });
   it('only counts a rehearsal that really happened', () => {
-    stepWith(7);
+    stepWith(8);
     click('Next');
     goToStep(9);
     expect($('.wz-checks').textContent).toContain('Not rehearsed yet');
-    goToStep(7);
+    goToStep(8);
     click('Enter the sandbox');
     click('Launch 10');
     goToStep(9);
     expect($('.wz-checks').textContent).toContain('Rehearsed in the sandbox');
   });
-  it('points at the figures with no verified source', () => {
-    const scroll = vi.fn();
-    stepWith(8);
-    expect($('[data-tab="systems"]').className).toBe('active');
-    expect($('#wizard').textContent).toContain('OPTIONAL');
-    const first = $('[data-pane="systems"] .fb.assumption');
-    first.scrollIntoView = scroll;
-    click('Show the first assumption');
-    expect(scroll).toHaveBeenCalled();
-    click('Skip');
-    expect(title()).toBe('Ready to commit?');
+  it('chooses which drones attack and how many, before the rehearsal, and no longer offers the figures', () => {
+    stepWith(7);
+    expect(title()).toBe('Choose the attack');
+    expect($('#dock').className).toContain('hidden'); // the figures are edited in the Sources tab, not on the way to a wave
+    expect([...document.querySelectorAll('.wz-progress button')].map((b) => b.title)).not.toContain('Make the figures yours');
+    expect($('#wizard #attack-total').textContent).toBe('Wave 1: 5 drones');
+    fireEvent.click($('#wizard #attack-exact'));
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 5 }); // it starts as what wave 1 would have sent
+    fireEvent.click($('#wizard [data-attack="fw"]'));
+    const box = $('#wizard [data-attack-count="fpv"]');
+    box.value = '12';
+    fireEvent.change(box);
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 12, fw: 3 });
+    expect($('#wizard #attack-total').textContent).toBe('Every wave: 15 drones');
+    click('Next');
+    expect(title()).toBe('Rehearse before it counts');
+    click('Enter the sandbox');
+    expect($('#wz-launch-wave').textContent).toBe('Launch your attack (15 drones)');
+    goToStep(9);
+    expect($('.wz-checks').textContent).toContain('Attack: 15 drones every wave: 12 First-person-view, 3 Fixed-wing strike');
+    click('Change the attack');
+    expect(title()).toBe('Choose the attack');
+    fireEvent.click($('#wizard #attack-standard'));
+    expect(game.sim.state.attackCounts).toBeNull();
+  });
+  it('says when Auto-wire has nothing left it can connect', () => {
+    stepWith(4);
+    act(() => { game.sim.commands.wireNode(game.sim.structures[0], null); game.sim.net.comms.linkFor = () => ({ up: false, reason: 'test' }); game.bump(); });
+    expect($('#wizard .wz-warn').textContent).toContain('1 cannot be connected where it stands');
+    expect(button('Auto-wire for me').disabled).toBe(true);
   });
 });
 

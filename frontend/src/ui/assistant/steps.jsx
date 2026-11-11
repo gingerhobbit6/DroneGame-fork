@@ -7,10 +7,12 @@ import { BUILD, DRONES, DRONE_CLASSES, ECONOMY, FUSION, STRUCTURES } from '../..
 import { money } from '../../sim/economy.js';
 import { view } from '../../render/view.js';
 import { closeZone, ringZone, undoZonePoint } from '../../zone.js';
+import { AttackChooser, attackSummary, waveSize } from '../AttackChooser.jsx';
 import { zoneScores } from '../coverage.js';
 import { ThreatOptions } from '../ThreatOptions.jsx';
 import { ATTACK_NOTE, CoverageBars } from '../ZonePanel.jsx';
 import { km as kmOf, useGame } from '../hooks.js';
+import { strandedNote } from '../wiring.js';
 import { PeopleStep } from './PeopleStep.jsx';
 import { Spotlight } from './Spotlight.jsx';
 import { answer, effectorColumns, effectorFor, kindName, kitLeft, sensorChecklist, unanswered, warningAgainst } from './guide.js';
@@ -185,17 +187,17 @@ function EffectorsStep({ next }) {
 function NetworkStep({ next }) {
   const { sim, commands } = useGame();
   const total = sim.structures.length, loose = sim.unwired().length, fusion = sim.net.fusion.uplinks.size > 0;
-  const ready = total > 0 && !loose && fusion;
+  const ready = total > 0 && !loose && fusion, stuck = loose ? sim.stranded().length : 0;
   return (
     <>
       {!ready && <Spotlight selector="#net-auto" />}
       <p>Every system is a SAPIENT node. Without a link it cannot report or be tasked.</p>
       {ready
         ? <p>All {total} systems are connected, and the fusion node has its terminals.</p>
-        : <p className="wz-warn">{loose} of {total} systems are offline{fusion ? '' : ', and the fusion node has no terminal'}.</p>}
+        : <p className="wz-warn">{loose} of {total} systems are offline{fusion ? '' : ', and the fusion node has no terminal'}. {strandedNote(stuck)}</p>}
       <p>Auto-wire uses cellular where a tower reaches well, otherwise Starlink, and gives the fusion node both. You can change any link by hand.</p>
       <div className="wz-actions">
-        {ready ? <button className="wz-go" onClick={next}>Next</button> : <button className="wz-go" onClick={() => commands.autoWire()}>Auto-wire for me</button>}
+        {ready ? <button className="wz-go" onClick={next}>Next</button> : <button className="wz-go" disabled={fusion && stuck === loose} onClick={() => commands.autoWire()}>Auto-wire for me</button>}
         {!ready && <button className="wz-narrow" onClick={next}>Next</button>}
       </div>
     </>
@@ -230,13 +232,14 @@ function RehearseStep({ next, passed }) {
   return (
     <>
       {!state.sandbox && <Spotlight selector="#btn-sandbox" />}
-      <p>Nothing in the sandbox can hurt the site, and shots are free. You can still move systems. Try the drone you are {view.threat ? 'planning against' : 'weakest against'}.</p>
+      <p>Nothing in the sandbox can hurt the site, and shots are free. You can still move systems. Try the attack you chose, or the drone you are {view.threat ? 'planning against' : 'weakest against'}.</p>
       {state.sandbox && <p className="wz-warn">In the air {drones.length} · waiting {state.sbQueue.length} · reached the site {state.leaks}</p>}
       <p className="wz-small wz-muted">Leaving the sandbox resets the run and keeps your systems.</p>
       <div className="wz-actions">
         {state.sandbox
           ? <>
-              <button className="wz-go" onClick={() => { passed.rehearsed = true; commands.launchSandboxAttack({ type: weakest.id, bearingDeg: 'rand', count: 10, gap: 4 }); }}>Launch 10 {weakest.name}</button>
+              <button className="wz-go" id="wz-launch-wave" onClick={() => { passed.rehearsed = true; commands.launchSandboxWave(); }}>Launch your attack ({waveSize(state.sbLevel, state.attack, state.attackCounts)} drones)</button>
+              <button onClick={() => { passed.rehearsed = true; commands.launchSandboxAttack({ type: weakest.id, bearingDeg: 'rand', count: 10, gap: 4 }); }}>Launch 10 {weakest.name}</button>
               <button onClick={() => { commands.exitSandbox(); next(); }}>Exit and go on</button>
             </>
           : <>
@@ -248,23 +251,12 @@ function RehearseStep({ next, passed }) {
   );
 }
 
-const ASSUMPTION = '[data-pane="systems"] .fb.assumption';
-
-function RefineStep({ next }) {
+function AttackStep({ next }) {
   return (
     <>
-      <Spotlight selector={ASSUMPTION} />
-      <p>Most figures are vendor claims. If you have a better number, use it. It applies at once, to every unit of that type.</p>
-      <ol className="wz-steps">
-        <li>Start with anything marked ASSUMPTION: it has no verified source.</li>
-        <li>Type your figure. The arrow puts the original back.</li>
-        <li>Save it as a named set, so you can repeat the run.</li>
-      </ol>
-      <p className="wz-warn">Runs on different figures are not comparable.</p>
-      <div className="wz-actions">
-        <button className="wz-go" onClick={() => document.querySelector(ASSUMPTION)?.scrollIntoView?.({ block: 'center' })}>Show the first assumption</button>
-        <button className="wz-narrow" onClick={next}>Skip</button>
-      </div>
+      <p>Choose which drones come, and how many. The sandbox and the real waves both send what you set here.</p>
+      <AttackChooser />
+      <div className="wz-actions"><button className="wz-go" onClick={next}>Next</button></div>
     </>
   );
 }
@@ -287,6 +279,7 @@ function PreflightStep({ goTo, openDock, passed, status }) {
         <Check ok={status.network}>Network: {sim.unwired().length ? `${sim.unwired().length} offline` : 'all connected'}</Check>
         <Check ok={!!passed.rehearsed}>{passed.rehearsed ? 'Rehearsed in the sandbox' : 'Not rehearsed yet'}</Check>
         <Check ok={!weak}>{weak ? `Coverage is weak against ${weakest.name}` : 'Coverage looks reasonable'}</Check>
+        <Check ok>Attack: {attackSummary(state)}</Check>
       </div>
       <fieldset className="wz-radio">
         <legend>Who decides to fire?</legend>
@@ -294,7 +287,7 @@ function PreflightStep({ goTo, openDock, passed, status }) {
           <label key={value}><input type="radio" name="wizard-authority" checked={FUSION.authority === value} onChange={() => commands.setAuthority(value)} /> {label}</label>
         ))}
       </fieldset>
-      <div className="wz-actions wz-quiet"><button onClick={() => openDock('saved')}>Save this laydown first</button></div>
+      <div className="wz-actions wz-quiet"><button onClick={() => openDock('saved')}>Save this laydown first</button><button onClick={() => goTo('attack')}>Change the attack</button></div>
       <p className="wz-warn">Starting locks your systems and wiring for the whole run. Jam bands stay live, and Reset run starts again.</p>
       <div className="wz-actions">
         <button className="wz-go" disabled={state.sandbox} onClick={() => commands.startWave()}>{state.sandbox ? 'Exit the sandbox first' : 'Start wave 1'}</button>
@@ -332,12 +325,13 @@ export const STEPS = {
     ['Do I need to do this?', 'No. Outside a drawn area people change nothing about the attack: they only show what a blast near them would do. Inside one, a strike may aim at them.'],
     ['Where do the casualty numbers come from?', 'Assumed round figures, marked ASSUMPTION in the Sources tab. They are not weapons-effects data.'],
   ] },
+  attack: { title: 'Choose the attack', Body: AttackStep, why: [
+    ['How many drones come?', 'Waves that grow send 5 drones in wave 1, with more and new types from waves 2 and 3. Exact numbers send what you set, every wave.'],
+    ['Does the enemy still adapt?', 'Yes. Each wave is harder to hit and to jam than the last, whichever you choose.'],
+    ['Where do they launch from?', 'Quadcopters start 12 to 15 km out and fixed-wing drones 12 to 26 km. With Truth overlay off you only see one once a sensor has it, which can be close in.'],
+  ] },
   rehearse: { title: 'Rehearse before it counts', Body: RehearseStep, why: [
     ['Why rehearse?', 'The laydown locks at the first wave. Here you can still fix what you find.'],
-  ] },
-  refine: { title: 'Make the figures yours', optional: true, Body: RefineStep, why: [
-    ['Do I need to do this?', 'No. The figures work as they are, and you can come back to them at any time.'],
-    ['Can I trust these numbers?', 'They are mostly vendor claims and labelled assumptions. This is a teaching tool, not a basis for real decisions.'],
   ] },
   preflight: { title: 'Ready to commit?', Body: PreflightStep, why: [
     ['What does engagement authority change?', 'Whether the fusion node fires by itself or asks you first. SAPIENT has no weapon-release message, so this is a C2 policy.'],

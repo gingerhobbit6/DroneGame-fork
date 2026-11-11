@@ -150,6 +150,40 @@ describe('control panel', () => {
     expect($('#wire-warning')).toBeNull();
     expect($('#btn-wave').dataset.note).toBeUndefined();
   });
+  it('does not start with systems Auto-wire could not connect, and says why', () => {
+    armed();
+    panel();
+    act(() => { for (const s of game.sim.structures.slice(0, 2)) game.sim.commands.wireNode(s, null); });
+    const real = game.sim.net.comms.linkFor, first = game.sim.structures[0];
+    game.sim.net.comms.linkFor = (s, ...rest) => (s === first ? { up: false, reason: 'sky 80% blocked' } : real(s, ...rest)); // one stands where nothing reaches
+    fireEvent.click($('#btn-wave'));
+    expect($('#wire-warning').textContent).toContain('2 systems have no network link and will be offline. 1 cannot be connected where it stands');
+    expect($('#btn-wire-start').textContent).toBe('Auto-wire the rest');
+    fireEvent.click($('#btn-wire-start'));
+    expect(game.sim.unwired()).toEqual([first]);
+    expect(game.sim.state.wave).toBe(0); // it used to start here, with that system offline and nothing said
+    refresh();
+    expect($('#btn-wire-start')).toBeNull(); // nothing more Auto-wire can do
+    fireEvent.click($('#btn-start-anyway'));
+    expect(game.sim.state.wave).toBe(1);
+  });
+  it('shows on the Attack button what the waves send', () => {
+    armed();
+    panel();
+    expect($('#btn-attack').textContent).toBe('Attack: generic types');
+    act(() => { game.sim.commands.setAttackCounts({ fpv: 10, fw: 4 }); game.bump(); });
+    expect($('#btn-attack').textContent).toBe('Attack: 14 a wave');
+    fireEvent.click($('#btn-attack'));
+    expect($('#attack-mix #attack-total').textContent).toBe('Every wave: 14 drones');
+    fireEvent.click($('#attack-mix [data-attack="fw"]')); // unticking a type takes it out
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
+    fireEvent.click($('#attack-mix [data-attack="fpv"]')); // the last drone that strikes cannot go
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
+    fireEvent.click($('#attack-standard'));
+    expect($('#attack-mix #attack-total').textContent).toBe('Wave 1: 5 drones');
+    fireEvent.click($('#attack-close'));
+    expect($('#attack-mix')).toBeNull();
+  });
   it('can start with a system left unwired, when told to', () => {
     armed();
     panel();
