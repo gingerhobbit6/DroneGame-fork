@@ -469,6 +469,8 @@ Alex then asked why London had gone so badly, whether line of sight allowed for 
 
 Three smaller things went in with it. Each drone type in the attack has a skill, novice, trained or expert, which reuses the rule by which the enemy adapts wave by wave. Drones are drawn a quarter smaller when zoomed out. And Alex asked for confirmation that a missile like Sky Sabre or NASAMS would not fire at a Mavic. It could: a quadcopter no camera had named, inside 800 m with nothing else on it, drew the last-ditch shot, and a test wave drew 13 of them from one NASAMS launcher. The two largest missiles no longer take that shot.
 
+The next day Alex said the drones were still a bit big, that their colours kept changing, and that some showed as chevrons. The chevrons were the fused tracks, which were always drawn as map symbols whatever the Map symbols filter said. The colours were two cues for one thing: a grey model and a white ring while no sensor had a drone, its paint and a ring in its type's colour once one did, flipping each time a sensor gained or lost it. Now a drone is its painted model and nothing else, a fifth smaller again, and the symbols wait for the filter.
+
 ## Numbers at the end of Phase 8
 
 | | Before | After |

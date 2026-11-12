@@ -948,6 +948,7 @@ Fixed on `fix/wizard-attack-2026-11-11`. The default attack is unchanged, so the
 - [x] A skill for each drone type in the attack: novice, trained or expert (`SKILLS`, `flown`, `state.attackSkill`, `attackSkill` in the `spec` and the backend). Trained is the figures as they were, so the reference digests stand.
 - [x] NASAMS and Sky Sabre no longer take the last-ditch shot at an unnamed track inside 800 m (`lastDitch: false`). Before, a test wave of Mavics and first-person-view drones with no camera drew 13 engagements from a NASAMS launcher; now none. The medium missiles keep the exception.
 - [x] Drones are drawn a quarter smaller when zoomed out (`droneOnScreen` 0.09, `droneVisualScale` 3). Close up they were, and are, true size.
+- [x] 12 Nov: still too big, and the picture kept changing. `droneOnScreen` is 0.07. A drone is its painted model whether a sensor has it or not: the grey copy and the ring round it (white, then the type's colour) are gone, as both flipped each time a sensor gained or lost it. A track's symbol shows only with Map symbols ticked, or with the truth overlay off (`styleTrack` in `render/symbols.js`); before, every track had one whatever the filter said.
 - [ ] Still open from this run:
   - Launchers, guns and lasers cannot go on roofs, and in central London they still cannot get a link from the street.
   - The cellular model gives central London almost no coverage: three towers a world, and a clear line of sight needed from street level. A city needs more towers, or a street-level rule.

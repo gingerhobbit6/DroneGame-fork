@@ -238,7 +238,7 @@ SAPIENT has no kill message. When an effector's target dies, the effector report
 
 The fusion node works only from reports. The game keeps the truth separately and shows the gap:
 
-- **Truth overlay** (key T): every drone drawn where it really is, grey if no sensor has it; each track drawn where the fusion node believes it is, with a ring for its error, and a line from track to drone when a real drone is within 300 m of the track. A ghost has no line ([`belief-view.js`](../frontend/src/render/belief-view.js)).
+- **Truth overlay** (key T): every drone drawn where it really is, in its own paint, its name tag fainter while no sensor has it; each track drawn where the fusion node believes it is, with a ring for its error (and its map symbol if **Map symbols** is ticked), and a line from track to drone when a real drone is within 300 m of the track. A ghost has no line ([`belief-view.js`](../frontend/src/render/belief-view.js)).
 - With the overlay off the player sees only the fusion node's picture.
 
 Where the truth is used, and where it is not:
