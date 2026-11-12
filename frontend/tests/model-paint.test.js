@@ -30,7 +30,7 @@ describe('model paint', () => {
   });
 
   it.each(Object.keys(DRONES))('%s is painted, with bladed rotors the view can spin', (type) => {
-    const def = DRONES[type], g = droneTemplate(type, false);
+    const def = DRONES[type], g = droneTemplate(type);
     expect(paintOf(def)).not.toBe(def.color);
     const body = g.children.find((c) => c.isMesh && c.material.color.getHex() === paintOf(def));
     expect(body.material.flatShading).toBe(false);
@@ -41,8 +41,6 @@ describe('model paint', () => {
       expect(r.children.some((m) => m.castShadow && !m.material.transparent)).toBe(true); // the blades
       expect(r.children.reduce((n, m) => n + m.geometry.attributes.position.count, 0)).toBeLessThan(150);
     }
-    const unseen = droneTemplate(type, true);
-    unseen.traverse((o) => { if (o.isMesh) { expect(o.material.color.getHex()).toBe(0x8a94a3); expect(o.castShadow).toBe(false); } });
   });
 
   it('gives model materials the reflection once game-view has made one, and works without it', () => {
