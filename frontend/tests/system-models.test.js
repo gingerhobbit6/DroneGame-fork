@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { MOUNTS, PATROL_VEHICLES, STRUCTURES, STRUCT_SCALE, WORLD } from '../src/sim/config/index.js';
+import { MOUNTS, ON_FOOT, PATROL_VEHICLES, STRUCTURES, STRUCT_SCALE, WORLD } from '../src/sim/config/index.js';
 import { buildModel } from '../src/render/models.js';
 import { TRUE_UNIT, drawnUnit } from '../src/render/system-parts.js';
 import { view } from '../src/render/view.js';
@@ -23,6 +23,16 @@ describe('system models', () => {
     expect(meshes).toBeLessThanOrEqual(12);
     expect(tris).toBeLessThan(3000);
     expect(!!parts.spin).toBe(def.kind === 'radar' && def.arc == null); // only a radar that turns all round spins
+  });
+
+  it('leaves out its own soldier when a patrol’s soldier carries it, so the soldier is not drawn twice', () => {
+    const figures = (def) => { let n = 0, parts = 0; buildModel(def).group.traverse((o) => { if (o.isMesh) { parts++; if (o.material.name === 'figure') n++; } }); return { n, parts }; };
+    for (const id of ON_FOOT.foot.takes) {
+      expect(figures(STRUCTURES[id]).n, `${id} on its own`).toBeGreaterThan(0); // set down by itself, someone holds it
+      const carried = figures({ ...STRUCTURES[id], vehicle: 'foot' });
+      expect(carried.n, `${id} carried`).toBe(0);
+      expect(carried.parts, `${id} carried`).toBeGreaterThan(1); // what they hold, and its ring
+    }
   });
 
   it('draws one panel per fixed radar panel', () => {

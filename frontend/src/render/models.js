@@ -9,7 +9,7 @@ import { radar, rf, camera, acoustic, jammer } from './sensor-models.js';
 import { interceptor, missile, laser } from './effector-models.js';
 import { gun } from './gun-models.js';
 import { VEHICLES } from './vehicle-models.js';
-import { SYSTEM_UNIT_M } from '../sim/config/index.js';
+import { ON_FOOT, SYSTEM_UNIT_M } from '../sim/config/index.js';
 
 // A system's model: what it stands on, a head that the view turns to aim (or spins, for a rotating radar), and for a sensor
 // or jammer the mast or legs it is raised on. parts.raise(k) sets those for a system drawn k times larger than life. One riding
@@ -26,6 +26,7 @@ export function buildModel(def) {
   const g = base.finish(mats), h = head.finish(mats), r = riser.finish(mats);
   h.position.set(0, headY, headZ); r.position.set(0, rise?.y0 ?? 0, headZ);
   g.add(h, r);
+  if (Object.hasOwn(ON_FOOT, def.vehicle ?? '')) dropFigures(g); // a patrol's soldier carries it, and is drawn walking with the rest (people-view.js)
   const raise = (k) => {
     if (!rise) return;
     const m = Math.max(rise.min, rise.height / Math.sqrt(k));
@@ -35,6 +36,14 @@ export function buildModel(def) {
   g.add(foot(g, def.color));
   g.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; }); // a see-through part would cast a solid shadow
   return { group: g, parts: { head: h, spin: spin ? h : null, raise } };
+}
+
+// Takes out the soldier a hand-held system is modelled with, leaving what they hold: drawn as large as the system, it would stand
+// over the patrol's own soldier, who is drawn at true size.
+function dropFigures(g) {
+  const figures = [];
+  g.traverse((o) => { if (o.isMesh && o.material.name === 'figure') figures.push(o); });
+  for (const o of figures) { o.removeFromParent(); o.geometry.dispose(); }
 }
 
 // A thin ring in the system's map colour round the foot of its model, so its kind still shows now the model wears real paint.
