@@ -79,6 +79,7 @@ button.mini { padding: 0 6px; font-size: 10px; margin-left: 6px; }
 #right-col > .panel { position: static; width: auto; }
 #right-col #hud-top-right { flex: 0 0 auto; min-height: 0; max-height: calc(100vh - 210px); } /* Controls keeps its height, view buttons included */
 #right-col #toolbar { flex: 1 1 0; min-height: 120px; } /* Place systems takes what is left, and scrolls */
+#right-col #toolbar.minimised { flex: none; } /* shrunk to its title bar, it gives the space back */
 #left-col #hud-top-left { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; } /* a long run scrolls inside, keeping the map on screen */
 #left-col #minimap { flex: none; width: auto; height: auto; margin-top: auto; } /* at the bottom left */
 #left-col #minimap-canvas { width: 100%; height: auto; aspect-ratio: 1; }
