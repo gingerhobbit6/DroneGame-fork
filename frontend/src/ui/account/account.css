@@ -150,6 +150,19 @@
 .acct-sum { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 10px; }
 .acct-sum dl { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 0; font-size: 13px; }
 .acct-sum dd { margin: 0; font: 600 13px var(--a-mono); text-align: right; }
+.acct-filters { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 4px; border-radius: 10px; border: 1px solid var(--a-line); background: rgba(7, 13, 24, 0.6); }
+.acct-filter-rows { display: flex; flex-direction: column; gap: 8px; }
+.acct-filter-fold { display: none; } /* a phone's only */
+.acct-filter { display: flex; flex-direction: column; gap: 4px; }
+.acct-filter > span { font: 600 10px var(--a-mono); letter-spacing: 0.14em; color: var(--a-faint); text-transform: uppercase; }
+.acct-filter > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.acct-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--a-line-hi); background: #0b1526; color: var(--a-muted); font-size: 12px; cursor: pointer; }
+.acct-chip:hover { border-color: var(--a-accent); color: var(--a-text); }
+.acct-chip.on { border-color: var(--a-accent); background: #17325a; color: #fff; box-shadow: 0 0 0 1px rgba(79, 149, 255, 0.35) inset; }
+.acct-filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 0; font-size: 12px; color: var(--a-muted); }
+.acct-filter-foot .acct-link { font-size: 12px; }
+.acct-link:disabled { color: var(--a-faint); text-decoration: none; cursor: default; }
+.acct-editor .acct-empty { margin: 12px 0 0; padding: 18px; }
 .acct-people { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 6px; }
 .acct-people input, .acct-people select { padding: 6px 8px; font-size: 13px; }
 
@@ -162,6 +175,13 @@
 @media (max-width: 560px) {
   .acct-stats { grid-template-columns: 1fr 1fr; }
   .acct-three { grid-template-columns: 1fr; }
+  .acct-chip { padding: 6px 12px; } /* bigger to tap */
+  /* the choices fold away behind a button, so the list starts near the top */
+  .acct-filter-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 2px; border: 0; background: none; cursor: pointer;
+    font: 600 11px var(--a-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--a-text); }
+  .acct-filter-fold:hover { background: none; color: #fff; } /* not the game's button:hover */
+  .acct-filter-fold i { font-style: normal; color: var(--a-accent); }
+  .acct-filters:not(.open) .acct-filter-rows { display: none; }
   .acct-card { padding: 20px; }
   .acct-logo h1 { font-size: 26px; }
   .acct-bar .acct-clock { display: none; }

@@ -9,6 +9,7 @@ import { UnitField } from '../UnitEditor.jsx';
 import { fieldsFor, setSetting, settingValue, unitCost, unitDef } from '../../sim/unit-config.js';
 import { TextField, useRequest } from './parts.jsx';
 import { bump, describeTotals, packTotals, withSettings } from './pack.js';
+import { CARRIERS, NO_FILTER, PRICE_BANDS, SIZES, TYPES, chosen, isFiltered, matches, toggle } from './pack-filter.js';
 
 const CALLSIGN = /^[A-Za-z0-9][A-Za-z0-9 -]{0,11}$/; // Callsign in backend/app/schemas.py
 const km = (m) => kmOf(m, true);
@@ -49,6 +50,46 @@ function LineSettings({ id, settings = {}, onChange }) {
   );
 }
 
+const ALL_SYSTEMS = TOOLBAR.flatMap((g) => g.classes);
+
+function Chips({ label, options, isOn, onToggle }) {
+  return (
+    <div className="acct-filter" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div>
+        {options.map((o) => (
+          <button type="button" key={o.id} className={`acct-chip${isOn(o.id) ? ' on' : ''}`} aria-pressed={isOn(o.id)} title={o.desc} onClick={() => onToggle(o.id)}>{o.name}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Narrow the catalogue by a system's type, the patrol that can carry it, its size and its price. On a phone the choices fold away
+// behind a button (account.css), so the list is not pushed a screen down; the count and Clear stay in sight.
+function Filters({ filter, onChange, shown }) {
+  const [open, setOpen] = useState(false);
+  const set = (key) => (value) => onChange(toggle(filter, key, value));
+  const on = chosen(filter);
+  return (
+    <div className={`acct-filters${open ? ' open' : ''}`}>
+      <button type="button" className="acct-filter-fold" aria-expanded={open} aria-controls="acct-filter-rows" onClick={() => setOpen(!open)}>
+        Filters{on ? ` · ${on} on` : ''}<i aria-hidden="true">{open ? '▴' : '▾'}</i>
+      </button>
+      <div className="acct-filter-rows" id="acct-filter-rows">
+        <Chips label="Type" options={TYPES} isOn={(id) => filter.types.includes(id)} onToggle={set('types')} />
+        <Chips label="Carried by" options={CARRIERS} isOn={(id) => filter.carrier === id} onToggle={set('carrier')} />
+        <Chips label="System size" options={SIZES} isOn={(id) => filter.sizes.includes(id)} onToggle={set('sizes')} />
+        <Chips label="Price" options={PRICE_BANDS} isOn={(id) => filter.bands.includes(id)} onToggle={set('bands')} />
+      </div>
+      <p className="acct-filter-foot">
+        <output aria-live="polite">{shown === ALL_SYSTEMS.length ? `All ${shown} systems` : `${shown} of ${ALL_SYSTEMS.length} systems match`}</output>
+        <button type="button" className="acct-link" disabled={!isFiltered(filter)} onClick={() => onChange(NO_FILTER)}>Clear filters</button>
+      </p>
+    </div>
+  );
+}
+
 function People({ groups, onChange }) {
   const set = (i, change) => onChange(groups.map((g, j) => (j === i ? { ...g, ...change } : g)));
   return (
@@ -71,9 +112,13 @@ function People({ groups, onChange }) {
 
 export function PackEditor({ api, pack, onSaved, onCancel }) {
   const [draft, setDraft] = useState(() => structuredClone(pack));
+  const [filter, setFilter] = useState(NO_FILTER);
   const { busy, error, setError, run } = useRequest();
   const assets = draft.assets, totals = packTotals(assets);
   const count = (lines, id) => lines.find((l) => l.id === id)?.count ?? 0;
+  const shown = (id) => matches(id, filter, unitCost(id, assets.systems.find((l) => l.id === id)?.settings)); // at the price it shows
+  const groups = TOOLBAR.map((g) => ({ ...g, classes: g.classes.filter(shown) })).filter((g) => g.classes.length);
+  const matching = groups.reduce((n, g) => n + g.classes.length, 0);
   const setAssets = (change) => setDraft((d) => ({ ...d, assets: { ...d.assets, ...change } }));
   const save = (e) => {
     e.preventDefault();
@@ -99,7 +144,9 @@ export function PackEditor({ api, pack, onSaved, onCancel }) {
         <div>
           <fieldset>
             <legend>Sensors and effectors: real systems, from the game&apos;s catalogue</legend>
-            {TOOLBAR.map((group) => (
+            <Filters filter={filter} onChange={setFilter} shown={matching} />
+            {!matching && <p className="acct-empty">No system matches these filters.</p>}
+            {groups.map((group) => (
               <div key={group.kind}>
                 <p className="acct-kind">{group.name}</p>
                 <div className="acct-lines">

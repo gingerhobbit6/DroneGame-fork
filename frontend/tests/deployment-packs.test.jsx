@@ -101,6 +101,44 @@ describe('the profile hub', { timeout: 30000 }, () => {
     expect($('[data-pack]:not([data-pack="none"])').textContent).toContain('2 sensors · 1 vehicle · 12 people');
   });
 
+  it('filters the catalogue by type, the patrol that carries a system, its size and price, and clears', async () => {
+    hub();
+    await settle();
+    press('New pack');
+    const lines = () => [...document.querySelectorAll('.acct-editor fieldset:first-of-type .acct-line b')].map((b) => b.textContent);
+    const all = lines().length;
+    expect(screen.getByText(`All ${all} systems`)).not.toBeNull();
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+    expect(clear.disabled).toBe(true);
+    const carrier = within(screen.getByRole('group', { name: 'Carried by' }));
+    fireEvent.click(carrier.getByRole('button', { name: 'Mounted patrol' }));
+    expect(lines()).not.toContain(STRUCTURES.gun_shotgun.product); // fired on foot
+    const dismounted = carrier.getByRole('button', { name: 'Dismounted patrol' });
+    fireEvent.click(dismounted); // one patrol at a time
+    expect(dismounted.getAttribute('aria-pressed')).toBe('true');
+    expect(dismounted.className).toContain('on');
+    expect(carrier.getByRole('button', { name: 'Mounted patrol' }).getAttribute('aria-pressed')).toBe('false');
+    expect(lines()).toContain(STRUCTURES.gun_shotgun.product);
+    expect(lines()).not.toContain('Blighter A800');
+    press('Under £10k', within(screen.getByRole('group', { name: 'Price' })));
+    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product, STRUCTURES.gun_shotgun.product, STRUCTURES.gun_droneround.product]);
+    expect(screen.getByText(`4 of ${all} systems match`)).not.toBeNull();
+    press('RF detector', within(screen.getByRole('group', { name: 'Type' })));
+    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product]);
+    press('Large', within(screen.getByRole('group', { name: 'System size' })));
+    expect(screen.getByText('No system matches these filters.')).not.toBeNull();
+    const fold = screen.getByRole('button', { name: /^Filters/ }); // shown on a phone only (account.css)
+    expect(fold.textContent).toMatch(/Filters · 4 on/);
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(fold);
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+    expect($('.acct-filters').classList.contains('open')).toBe(true);
+    fireEvent.click(clear);
+    expect(lines()).toHaveLength(all);
+    expect(clear.disabled).toBe(true);
+    expect(fold.textContent).toBe('Filters▴'); // none on, still open
+  });
+
   it('refuses a bad callsign before saving', async () => {
     hub();
     await settle();
