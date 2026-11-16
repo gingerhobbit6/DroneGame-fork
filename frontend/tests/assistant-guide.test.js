@@ -101,6 +101,11 @@ describe('who answers which drone', () => {
     expect(answer(fw, STRUCTURES.interceptor_s)).toBe('No');
     expect(answer(fw, missile)).toBe('Yes');
     expect(answer(fpv, missile)).toBe('Last');
+    for (const big of [STRUCTURES.missile_l, STRUCTURES.missile_skysabre]) { // over a million dollars a round: fixed-wing only, with no last-ditch shot
+      expect(answer(fw, big)).toBe('Yes');
+      expect(answer(fpv, big)).toBe('No');
+      expect(answer(DRONES.mavic3pro, big)).toBe('No');
+    }
   });
   it('knows lasers are slow on evasive drones, and a small one cannot reach a distant spotter', () => {
     expect(answer(fpv, laser)).toBe('Slow');
@@ -139,7 +144,7 @@ describe('progress', () => {
   it('goes to the first step not done or passed', () => {
     expect(firstOpen({}, {})).toBe(0);
     expect(firstOpen({ zone: true }, { sensors: true })).toBe(2);
-    expect(firstOpen({ zone: true, sensors: true, effectors: true, network: true }, { coverage: true, people: true, rehearse: true, refine: true })).toBe(STEP_IDS.indexOf('preflight'));
+    expect(firstOpen({ zone: true, sensors: true, effectors: true, network: true }, { coverage: true, people: true, attack: true, rehearse: true })).toBe(STEP_IDS.indexOf('preflight'));
     expect(firstOpen({}, Object.fromEntries(STEP_IDS.map((id) => [id, true])))).toBe(STEP_IDS.length - 1);
   });
   it('notices when something finished comes undone', () => {

@@ -1,12 +1,13 @@
 // Top right: starting waves, game speed, view toggles, engagement authority, and opening the other panels.
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { FUSION } from '../sim/config/index.js';
 import { view } from '../render/view.js';
 import { useArmed, useGame, useTick } from './hooks.js';
 import { ResupplyButton } from './ResupplyButton.jsx';
 import { SpeedControl } from './SpeedControl.jsx';
 import { Movable } from './Movable.jsx';
+import { strandedNote } from './wiring.js';
 import { VIEWS } from './dock/Dock.jsx';
 import { ICONS, Icon } from './icons.jsx';
 
@@ -23,6 +24,8 @@ export function ControlPanel({ onView, shownView, menuOpen }) {
   const building = state.started && state.wave === 0 && !state.sandbox;
   const loose = building && state.warnedWire ? sim.unwired().length : 0;
   const deaf = building && state.warnedWire && !sim.net.fusion.uplinks.size;
+  // those no link can reach, which Auto-wire cannot help: worked out when the unwired systems change, as each is a sight-line check
+  const stuck = useMemo(() => (loose ? sim.stranded().length : 0), [sim, loose, sim.structures.length]);
 
   const toggle = (id, key, label, title) => (
     <label title={title}><input type="checkbox" id={id} checked={view[key]} onChange={(e) => game.setViewOption(key, e.target.checked)} /> {label}</label>
@@ -38,8 +41,9 @@ export function ControlPanel({ onView, shownView, menuOpen }) {
       </button>
       {(loose > 0 || deaf) && (
         <div id="wire-warning" role="alert">
-          {loose ? `${loose} system${loose > 1 ? 's have' : ' has'} no network link and will be offline.` : 'The fusion node has no network terminal, so it will hear nothing.'}
-          <button id="btn-wire-start" className="primary" onClick={() => { commands.autoWire(); commands.startWave(); }}>Auto-wire and start</button>
+          {loose ? `${loose} system${loose > 1 ? 's have' : ' has'} no network link and will be offline. ${strandedNote(stuck)}` : 'The fusion node has no network terminal, so it will hear nothing.'}
+          {/* it starts only if every system then has a link: it used to start with those Auto-wire could not connect still offline */}
+          {(deaf || stuck < loose) && <button id="btn-wire-start" className="primary" onClick={() => { commands.autoWire(); if (!sim.unwired().length) commands.startWave(); }}>{stuck ? 'Auto-wire the rest' : 'Auto-wire and start'}</button>}
           <button id="btn-start-anyway" onClick={() => commands.startWave()}>Start anyway</button>
         </div>
       )}
@@ -51,9 +55,9 @@ export function ControlPanel({ onView, shownView, menuOpen }) {
       <label><input type="checkbox" id="auto" checked={state.autoStart} onChange={(e) => commands.setAutoStart(e.target.checked)} /> Auto-start next wave</label>
       {toggle('rings', 'rings', 'Show ranges (R)')}
       {toggle('placing-toggle', 'placing', 'Where it can stand', 'While you place a system, the ground round the cursor in squares: green where it can stand, red where it cannot. Zoom in for finer squares. A roof a sensor can stand on shows green up on the roof.')}
-      {toggle('truth', 'truth', 'Truth overlay (T)', "On: every drone is drawn where it really is (grey if no sensor has it). Off: you only see what the fusion node believes.")}
+      {toggle('truth', 'truth', 'Truth overlay (T)', "On: every drone is drawn where it really is, its name tag fainter while no sensor has it. Off: you only see what the fusion node believes.")}
       {toggle('labels-toggle', 'labels', 'Labels (L)', 'Name tags on every system and drone')}
-      {toggle('symbols-toggle', 'symbols', 'Map symbols', 'NATO symbols in place of the drone and system models when zoomed out')}
+      {toggle('symbols-toggle', 'symbols', 'Map symbols', 'NATO symbols on every track, and in place of the drone and system models when zoomed out')}
       {toggle('track-hi', 'trackHi', 'Highlight tracks', "Tracks are drawn faint grey so they don't crowd the view. Tick to colour them by classification.")}
       {toggle('trails', 'trails', 'Drone trails', 'A line behind every drone of where it has flown. With the truth overlay, where it really flew; without it, the path of its track.')}
       <label title="Who decides to engage. SAPIENT has no weapon-release message, so this is a C2 policy."> Engagement authority

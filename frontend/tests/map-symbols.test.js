@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // With map symbols on, zoomed out, systems and drones are drawn as NATO map symbols instead of models far larger than life; tracks
-// always are. With them off (the default), the models stay, and a drone has a ring round it.
+// are too. With them off (the default), the models stay at every zoom and a track is its error ring and name tag, unless the
+// truth overlay is off and its symbol is all there is to show.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
@@ -78,28 +79,27 @@ describe('map symbols', () => {
     const [group] = scene.children;
     expect(sprite(group).visible).toBe(true);
     expect(sprite(group).userData.symbol).toBe('hostile:rotary');
-    expect(group.children[1].visible).toBe(false); // the model
+    expect(group.children[0].visible).toBe(false); // the model
     d.detected = false; views.sync(0);
     expect(sprite(group).userData.symbol).toBe('unseen:rotary');
     view.zoom = u(50); d.detected = true; views.sync(0);
     expect(sprite(group).visible).toBe(false);
-    expect(group.children[1].visible).toBe(true);
+    expect(group.children[0].visible).toBe(true);
   });
 
-  it('with map symbols off, a drone keeps its model zoomed out, with a ring round it in its colour once tracked', () => {
+  it('with map symbols off, a drone is its painted model at every zoom, tracked or not, with nothing round it', () => {
     view.symbols = false;
     const d = { type: 'fpv', def: DRONES.fpv, detected: false, hp: 20, uid: 1, heading: 0, bank: 0, pos: new THREE.Vector3(0, 5, 0), launch: new THREE.Vector3() };
     const scene = new THREE.Scene();
     const views = createDroneViews(scene, { drones: [d] }, labels, camera);
     view.zoom = u(3000); views.sync(0);
-    const [group] = scene.children, [ring] = group.children;
+    const [group] = scene.children, [model] = group.children;
     expect(sprite(group).visible).toBe(false);
-    expect(group.children[2].visible).toBe(true); // the grey model of a drone no sensor has
-    expect(ring.visible).toBe(true);
+    expect(model.visible).toBe(true); // no sensor has it, and it is drawn the same
+    expect(group.children.filter((o) => o.isSprite)).toHaveLength(1); // its hidden symbol only: no ring
     d.detected = true; views.sync(0);
-    expect(ring.material.color.getHex()).toBe(DRONES.fpv.color);
-    view.zoom = u(50); views.sync(0);
-    expect(ring.visible).toBe(false); // close in, the model is enough
+    expect(model.visible).toBe(true);
+    expect(sprite(group).visible).toBe(false);
   });
 
   it('a track takes the hostile frame once classified, sharing one texture per symbol', () => {
@@ -119,6 +119,12 @@ describe('map symbols', () => {
     net.tracks.get(2).status = 'tentative';
     beliefs.update();
     expect(b.userData.symbol).toBe('pending:uav');
+    expect(a.visible).toBe(true);
+    view.symbols = false; beliefs.update();
+    expect(a.visible).toBe(false); // the real drone is drawn, so the track is its ring and name tag
+    view.truth = false; beliefs.update();
+    expect(a.visible).toBe(true); // nothing else would show it
+    view.truth = true;
   });
 
   it('draws every symbol with a frame and an icon', async () => {

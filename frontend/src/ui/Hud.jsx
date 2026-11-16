@@ -1,7 +1,8 @@
 // What the run has done so far: site integrity, the budget, kills, hits on your own systems, casualties and ammunition, with the
 // spend below it. A deployment pack has no budget to run out of, so the budget then shows only in the sandbox.
 
-import { SITE, ECONOMY, DRONES, ADAPT } from '../sim/config/index.js';
+import { SITE, ECONOMY, DRONES } from '../sim/config/index.js';
+import { flown } from '../sim/attack-mix.js';
 import { enemyCost, money } from '../sim/economy.js';
 import { parseWorldId, worldLabel } from '../sim/world-pack.js';
 import { liveStats } from '../sim/stats.js';
@@ -69,7 +70,7 @@ function RunActions({ onView, shownView, onSandbox }) {
         <button id="btn-defend-patrol" className={`with-icon choice${defend === 'patrol' ? ' on' : ''}`} aria-pressed={defend === 'patrol'} title="Draw a patrol route and plan who carries what" onClick={() => defendIn('patrol')}><Icon path={ICONS.patrol} size={16} />Patrol defence</button>
         {view('plan', 'Plan', 'Top-down map: every system, its range and links, engagements and tracks')}
         {view('stats', 'Statistics', 'Hit rate, kill ranges, costs and more')}
-        <button id="btn-attack" className={`with-icon${mixOpen ? ' on' : ''}`} title={`The enemy: which drones the waves send (${mixLabel(state.attack)}). Locked once the first wave starts.`} aria-expanded={mixOpen} onClick={() => { closeOthers('enemy'); setMixOpen((o) => !o); }}><Icon path={ICONS.attack} size={16} />Enemy</button>
+        <button id="btn-attack" className={`with-icon${mixOpen ? ' on' : ''}`} title={`The enemy: which drones the waves send, and how many (${mixLabel(state.attack, state.attackCounts)}). Locked once the first wave starts.`} aria-expanded={mixOpen} onClick={() => { closeOthers('enemy'); setMixOpen((o) => !o); }}><Icon path={ICONS.attack} size={16} />Enemy</button>
         {account && <button id="btn-pack" className="with-icon" title={`Choose another deployment pack, or none, from your profile${pack ? `. Now: ${pack.name}` : ''}`} onClick={account.openProfile}><Icon path={ICONS.pack} size={16} />Change pack</button>}
         <button id="btn-sandbox" className={`with-icon${state.sandbox ? ' on' : ''}`} aria-pressed={state.sandbox} title={state.sandbox ? 'In the sandbox: press again to leave it, which resets the run' : 'Try attacks against your laydown without risking the site'} onClick={() => { if (state.sandbox) commands.exitSandbox(); else { closeOthers('sandbox'); commands.enterSandbox(); onSandbox?.(); } }}>
           <Icon path={ICONS.sandbox} size={16} />Sandbox
@@ -88,10 +89,7 @@ export function Hud({ openDock, onView = openDock, shownView, onSandbox }) {
   const { state, ledger } = sim;
   const spot = sim.spotterBonus();
   const next = state.sandbox ? state.sbLevel : state.waveActive ? state.wave : state.wave + 1; // the wave these numbers apply to: in the sandbox, the level chosen there
-  const adapted = (type) => {
-    const def = DRONES[type], kk = (next - 1) * (def.adapt ?? 1);
-    return Math.max(Math.min(ADAPT.evadeFloor, def.evade), def.evade * (1 - ADAPT.evadePerWave * kk)).toFixed(2);
-  };
+  const adapted = (type) => flown(DRONES[type], next, state.attackSkill[type]).evade.toFixed(2); // with the skill chosen for it
   const destroyed = enemyCost(ledger.killed), ammo = ammunition(sim.structures), stats = liveStats(sim);
   const lost = sum(Object.values(ledger.lost), (n) => n);
   return (

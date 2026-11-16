@@ -52,7 +52,7 @@ The simulation moves in fixed steps of 0.05 s ([`simulation.js:29`](../frontend/
 3. The tracker drops stale tracks and updates coasting flags ([`tracker.js:245`](../frontend/src/sim/tracker.js#L245)).
 4. Track estimates, speed, closing rate, airframe and loitering are refreshed ([`fusion.js:21`](../frontend/src/sim/network/fusion.js#L21)).
 5. Engagement requests that have lapsed are cancelled, kill reports are checked, track alerts are raised and, once a second, fused reports go to the C2 GUI.
-6. Once a second ([`world.js:87`](../frontend/src/sim/config/world.js#L87)) the fusion node checks contact with every node and runs the tasking pass.
+6. Once a second ([`world.js:90`](../frontend/src/sim/config/world.js#L90)) the fusion node checks contact with every node and runs the tasking pass.
 
 ## How detections arrive
 
@@ -158,18 +158,18 @@ The fusion node judges a track from what its sensors have named, never from the 
 - **Breakable** is true only if every drone it could be has a radio control link with jam resistance below 1 ([`threats.js:9`](../frontend/src/sim/network/threats.js#L9)). This decides whether the fusion node may hold fire for a jammer.
 - **Bands** are every link band it could use: control, video and satellite navigation. This decides which jammers are switched on.
 
-**Urgency** orders tracks: distance to the defended area / max(speed, 10 m/s) / max(harm, 1) ([`tasking.js:36`](../frontend/src/sim/network/tasking.js#L36)). The lower, the sooner it must be dealt with. The distance is to the outline of a drawn area if there is one, otherwise to the station ([`core.js:76`](../frontend/src/sim/network/core.js#L76)). The code ranks by speed rather than closing speed on purpose: a velocity built from bearings can point anywhere, and emitter-seeking drones head for systems further out, so ranking by closing speed lost the radar sooner in testing (the comment in the code records 4 of 6 mixed runs letting strikes through).
+**Urgency** orders tracks: distance to the defended area / max(speed, 10 m/s) / max(harm, 1) ([`tasking.js:37`](../frontend/src/sim/network/tasking.js#L37)). The lower, the sooner it must be dealt with. The distance is to the outline of a drawn area if there is one, otherwise to the station ([`core.js:76`](../frontend/src/sim/network/core.js#L76)). The code ranks by speed rather than closing speed on purpose: a velocity built from bearings can point anywhere, and emitter-seeking drones head for systems further out, so ranking by closing speed lost the radar sooner in testing (the comment in the code records 4 of 6 mixed runs letting strikes through).
 
 Other judgements:
 
 | Judgement | Rule | Value |
 |---|---|---|
-| Leaving | closing on the site faster than −10 m/s and not heading for the site or any of your systems at more than 10 m/s ([`tasking.js:50`](../frontend/src/sim/network/tasking.js#L50)) | `minClosing` 10 m/s |
+| Leaving | closing on the site faster than −10 m/s and not heading for the site or any of your systems at more than 10 m/s ([`tasking.js:51`](../frontend/src/sim/network/tasking.js#L51)) | `minClosing` 10 m/s |
 | Loitering, "probable spotter" | moving at 8 m/s or more, with less than 0.3 of its speed towards or away from the site, for 10 s, outside any drawn area ([`fusion.js:56`](../frontend/src/sim/network/fusion.js#L56)) | `loiterAfter` 10 s |
 | Warning alert | track within 2,500 m of the site | `warnZone` |
 | Critical alert | track within 800 m | `critZone` |
 
-The values are in [`world.js:85`](../frontend/src/sim/config/world.js#L85).
+The values are in [`world.js:88`](../frontend/src/sim/config/world.js#L88).
 
 ## Camera cueing
 
@@ -183,62 +183,62 @@ Radar and RF find things; a camera has a narrow view and must be told where to l
 
 ## Jammers
 
-A networked jammer is switched to `Jam` by a SAPIENT `mode_change` task when any confirmed or coasting track it reaches and faces could use a band it jams, and back to `Standby` when none does ([`tasking.js:212`](../frontend/src/sim/network/tasking.js#L212)). Tentative tracks and tracks on kill watch do not count. A coasting track counts so that a track that has missed a scan or two does not switch the jammer off and on again. The mode changes when the task arrives. A jammer with `trigger: 'receiver'` switches itself on what its own receiver hears, and stops to listen after 2.5 s of hearing nothing (`LOOK`, an assumption, [`tasking.js:17`](../frontend/src/sim/network/tasking.js#L17)); one with `trigger: 'manual'` follows the player. A sector jammer on a pan-and-tilt head is turned onto the most urgent track it could jam, at once and without a SAPIENT task (a recorded shortcut at [`tasking.js:221`](../frontend/src/sim/network/tasking.js#L221)).
+A networked jammer is switched to `Jam` by a SAPIENT `mode_change` task when any confirmed or coasting track it reaches and faces could use a band it jams, and back to `Standby` when none does ([`tasking.js:214`](../frontend/src/sim/network/tasking.js#L214)). Tentative tracks and tracks on kill watch do not count. A coasting track counts so that a track that has missed a scan or two does not switch the jammer off and on again. The mode changes when the task arrives. A jammer with `trigger: 'receiver'` switches itself on what its own receiver hears, and stops to listen after 2.5 s of hearing nothing (`LOOK`, an assumption, [`tasking.js:18`](../frontend/src/sim/network/tasking.js#L18)); one with `trigger: 'manual'` follows the player. A sector jammer on a pan-and-tilt head is turned onto the most urgent track it could jam, at once and without a SAPIENT task (a recorded shortcut at [`tasking.js:223`](../frontend/src/sim/network/tasking.js#L223)).
 
-**Soft kill first.** An interceptor or missile launcher is not offered a track that a jammer should be left to deal with ([`tasking.js:93`](../frontend/src/sim/network/tasking.js#L93)). The track is left to the jammers when all of these hold:
+**Soft kill first.** An interceptor or missile launcher is not offered a track that a jammer should be left to deal with ([`tasking.js:94`](../frontend/src/sim/network/tasking.js#L94)). The track is left to the jammers when all of these hold:
 
 - the track is named to its model (by a camera or an RF library), that model has a radio control link jamming can break, and a networked jammer that jams that band and can follow that link is available (one switched by its own receiver must already be jamming);
 - it is not yet inside the 800 m critical zone;
 - its path to the site spends at least `softKillWait` (10 s) inside a jammer's reach before reaching the critical zone, judged over the real ground between them;
 - a jammer has not already had it for more than 10 s;
-- that model has not outlasted the jammers in more than half of at least 3 holds this run (the fusion node learns, as a crew would, [`tasking.js:89`](../frontend/src/sim/network/tasking.js#L89)).
+- that model has not outlasted the jammers in more than half of at least 3 holds this run (the fusion node learns, as a crew would, [`tasking.js:90`](../frontend/src/sim/network/tasking.js#L90)).
 
 ## Weapon-target assignment
 
-Once a second the tasking pass decides what every networked effector does ([`tasking.js:237`](../frontend/src/sim/network/tasking.js#L237)). Systems with `networked: false` are worked by their crews and are never tasked ([`crew.js`](../frontend/src/sim/crew.js)).
+Once a second the tasking pass decides what every networked effector does ([`tasking.js:239`](../frontend/src/sim/network/tasking.js#L239)). Systems with `networked: false` are worked by their crews and are never tasked ([`crew.js`](../frontend/src/sim/crew.js)).
 
-**An effector already engaged** first checks its task. It reports and drops the task if it can no longer fire, if its target is dead (and starts a kill watch), if the track has gone, if the track has left its envelope or if the track is leaving. Otherwise it looks for the most urgent track it could take, passing over any track another effector already holds outside the 800 m critical zone (the same one-effector-a-track rule as pairing); it switches only if that track's urgency score is at most 75% of its current target's (`retaskGain` 0.25), or freely if the rounds already in the air are enough for the current one ([`tasking.js:285`](../frontend/src/sim/network/tasking.js#L285)). A switch sends `CONTROL_STOP` for the old task, then a new `Engage`.
+**An effector already engaged** first checks its task. It reports and drops the task if it can no longer fire, if its target is dead (and starts a kill watch), if the track has gone, if the track has left its envelope or if the track is leaving. Otherwise it looks for the most urgent track it could take, passing over any track another effector already holds outside the 800 m critical zone (the same one-effector-a-track rule as pairing); it switches only if that track's urgency score is at most 75% of its current target's (`retaskGain` 0.25), or freely if the rounds already in the air are enough for the current one ([`tasking.js:287`](../frontend/src/sim/network/tasking.js#L287)). A switch sends `CONTROL_STOP` for the old task, then a new `Engage`.
 
-**Free effectors** are paired with tracks in order of urgency ([`tasking.js:303`](../frontend/src/sim/network/tasking.js#L303)):
+**Free effectors** are paired with tracks in order of urgency ([`tasking.js:305`](../frontend/src/sim/network/tasking.js#L305)):
 
 1. A track already being engaged is skipped unless it is inside the 800 m critical zone, where every effector that can takes it on.
 2. Of the free effectors that can take the track, those with at least half the best chance of a kill (`FAIR` 0.5) are kept.
-3. The one with the lowest expected cost per kill wins: shot cost / chance of a hit, or for a beam, shot cost × seconds to burn a drone of the model's hit points (20 if unknown) ([`tasking.js:294`](../frontend/src/sim/network/tasking.js#L294)). This is why a gun or laser takes a quadcopter before a missile does.
+3. The one with the lowest expected cost per kill wins: shot cost / chance of a hit, or for a beam, shot cost × seconds to burn a drone of the model's hit points (20 if unknown) ([`tasking.js:296`](../frontend/src/sim/network/tasking.js#L296)). This is why a gun or laser takes a quadcopter before a missile does.
 4. If that effector refuses the task, or the task is lost on the network, the track stays open to the other free effectors and the refused effector may be paired with another track in the same pass.
 5. Repeat until no pairing is made.
 
 The chance used is the game's own hit chance with the target's evasion unknown (taken as 1), at the distance to the track's estimate, including the penalty for the track's error ([`hit-chance.js:34`](../frontend/src/sim/hit-chance.js#L34)).
 
-**What an effector can take** ([`tasking.js:291`](../frontend/src/sim/network/tasking.js#L291), [`tasking.js:186`](../frontend/src/sim/network/tasking.js#L186)):
+**What an effector can take** ([`tasking.js:293`](../frontend/src/sim/network/tasking.js#L293), [`tasking.js:187`](../frontend/src/sim/network/tasking.js#L187)):
 
 - the track's estimate is between its minimum range and its range, and the track is not leaving;
 - the track is not on kill watch (a kill has been reported and the sensors have not yet had their say);
-- a flying round (interceptor or missile) could meet the track at its estimated speed within the round's range ([`tasking.js:175`](../frontend/src/sim/network/tasking.js#L175));
+- a flying round (interceptor or missile) could meet the track at its estimated speed within the round's range ([`tasking.js:176`](../frontend/src/sim/network/tasking.js#L176));
 - the effector has not been refused that track by the operator, has no approval request waiting, is not in its 3 s back-off after a rejection for that track (`rejectBackoff`), and the track is not on a 10 s hold after an effector found nothing there (`emptyHold`);
 - the airframe is one it engages (an unnamed track is always offered, and the effector can refuse it);
 - for an interceptor or missile, the track is not being left to the jammers;
-- for a launcher with `engagePolicy: 'fixed-wing'` (the missile in these laydowns): a fixed-wing track, or an unnamed track inside the critical zone that nothing else is engaging. A known multirotor is never worth the round ([`tasking.js:194`](../frontend/src/sim/network/tasking.js#L194));
+- for a launcher with `engagePolicy: 'fixed-wing'` (the missile in these laydowns): a fixed-wing track, or an unnamed track inside the critical zone that nothing else is engaging. A known multirotor is never worth the round ([`tasking.js:196`](../frontend/src/sim/network/tasking.js#L196)); The large missile and Sky Sabre (`lastDitch: false`) take fixed-wing tracks only, with no close-in exception.
 - rounds already in the air at the target are not enough on their own.
 
-**Engagement authority.** With authority `auto` the fusion node engages by itself. With `costly` it asks the operator first for a shot costing at least $50,000 (£37,500), and with `all` for every engagement. The request is a SAPIENT alert and the answer an alert acknowledgement; it lapses after 20 s, after which that effector may ask again about that track 10 s later. An operator's rejection rules that effector out for that track for good ([`authority.js:33`](../frontend/src/sim/network/authority.js#L33)). An approval is acted on only if the engagement still makes sense ([`tasking.js:326`](../frontend/src/sim/network/tasking.js#L326)). How this sits outside the standard is in [SAPIENT.md](SAPIENT.md#where-the-game-departs-from-the-standard).
+**Engagement authority.** With authority `auto` the fusion node engages by itself. With `costly` it asks the operator first for a shot costing at least $50,000 (£37,500), and with `all` for every engagement. The request is a SAPIENT alert and the answer an alert acknowledgement; it lapses after 20 s, after which that effector may ask again about that track 10 s later. An operator's rejection rules that effector out for that track for good ([`authority.js:33`](../frontend/src/sim/network/authority.js#L33)). An approval is acted on only if the engagement still makes sense ([`tasking.js:328`](../frontend/src/sim/network/tasking.js#L328)). How this sits outside the standard is in [SAPIENT.md](SAPIENT.md#where-the-game-departs-from-the-standard).
 
-**The effector's answer.** The `Engage` task names the track. The effector looks for a real drone within 300 m of the track's estimate (`acquireRadius`); with none it rejects the task with "nothing found at the cued position" and the track goes on its 10 s hold ([`tasking.js:142`](../frontend/src/sim/network/tasking.js#L142)). It also rejects a target out of range or out of sight (measured to the real drone), a type it cannot engage (permanently), and a shot the budget cannot pay for or a launcher that is reloading ([`simulation.js:70`](../frontend/src/sim/simulation.js#L70)). Once it accepts, it acts when the task arrives over the network, and it then fires at the real drone it found.
+**The effector's answer.** The `Engage` task names the track. The effector looks for a real drone within 300 m of the track's estimate (`acquireRadius`); with none it rejects the task with "nothing found at the cued position" and the track goes on its 10 s hold ([`tasking.js:143`](../frontend/src/sim/network/tasking.js#L143)). It also rejects a target out of range or out of sight (measured to the real drone), a type it cannot engage (permanently), and a shot the budget cannot pay for or a launcher that is reloading ([`simulation.js:71`](../frontend/src/sim/simulation.js#L71)). Once it accepts, it acts when the task arrives over the network, and it then fires at the real drone it found.
 
 ## Reloads, salvoes and deconfliction
 
-- **Reloads.** A launcher that cannot fire (reloading, or out of rounds) gives up its task with `TASK_STATUS_FAILED` and is offered nothing until it can fire again. The fusion node reads the magazine directly rather than from a status report (a recorded shortcut at [`tasking.js:253`](../frontend/src/sim/network/tasking.js#L253)). Large systems reload only after the wave ([`magazine.js:11`](../frontend/src/sim/magazine.js#L11)); magazines are in [EFFECTORS.md](EFFECTORS.md).
+- **Reloads.** A launcher that cannot fire (reloading, or out of rounds) gives up its task with `TASK_STATUS_FAILED` and is offered nothing until it can fire again. The fusion node reads the magazine directly rather than from a status report (a recorded shortcut at [`tasking.js:255`](../frontend/src/sim/network/tasking.js#L255)). Large systems reload only after the wave ([`magazine.js:11`](../frontend/src/sim/magazine.js#L11)); magazines are in [EFFECTORS.md](EFFECTORS.md).
 - **Salvoes.** A guided launcher holds fire while the rounds already flying at its target could kill it and there is time to see the result and fire again (the drone needs more than twice the round's flight time plus the launcher's cooldown to reach the site). When there is not, it keeps firing until the rounds in the air have an 80% chance that one works (`SALVO_ASSURANCE`, an assumption, [`effectors.js:48`](../frontend/src/sim/effectors.js#L48)). While enough rounds are on their way, the launcher may look for another target.
-- **Deconfliction.** One effector per track outside the critical zone, for a free effector being paired and for an engaged one switching target alike; all comers inside it. One approval request per effector at a time. An effector that gave up a task while its rounds may still be flying is credited with a kill they make for 30 s (`RELEASED_FOR`, [`tasking.js:22`](../frontend/src/sim/network/tasking.js#L22)), so the fusion node waits for the sensors instead of cueing another effector at a dead track.
+- **Deconfliction.** One effector per track outside the critical zone, for a free effector being paired and for an engaged one switching target alike; all comers inside it. One approval request per effector at a time. An effector that gave up a task while its rounds may still be flying is credited with a kill they make for 30 s (`RELEASED_FOR`, [`tasking.js:23`](../frontend/src/sim/network/tasking.js#L23)), so the fusion node waits for the sensors instead of cueing another effector at a dead track.
 
 ## Kill reports and kill confirmation
 
-SAPIENT has no kill message. When an effector's target dies, the effector reports its task `COMPLETED` with "target destroyed or removed", the fusion node raises a "Kill reported" alert and puts the track on a kill watch, which takes it out of tasking ([`tasking.js:126`](../frontend/src/sim/network/tasking.js#L126)). No effector is offered a track on kill watch, even when the kill was reported earlier in the same tasking pass (`eligible()` refuses it); cameras and jammers leave it out from the next pass. After 2.5 s (`killConfirmDelay`) times the slowest sensor's stretch, the fusion node checks whether any sensor has updated the track since. If none has, it raises "Kill confirmed" and deletes the track; if one has, it warns "Kill NOT confirmed" and the track returns to play ([`fusion.js:79`](../frontend/src/sim/network/fusion.js#L79)). A drone brought down by jamming produces no kill report: its track simply goes quiet and drops.
+SAPIENT has no kill message. When an effector's target dies, the effector reports its task `COMPLETED` with "target destroyed or removed", the fusion node raises a "Kill reported" alert and puts the track on a kill watch, which takes it out of tasking ([`tasking.js:127`](../frontend/src/sim/network/tasking.js#L127)). No effector is offered a track on kill watch, even when the kill was reported earlier in the same tasking pass (`eligible()` refuses it); cameras and jammers leave it out from the next pass. After 2.5 s (`killConfirmDelay`) times the slowest sensor's stretch, the fusion node checks whether any sensor has updated the track since. If none has, it raises "Kill confirmed" and deletes the track; if one has, it warns "Kill NOT confirmed" and the track returns to play ([`fusion.js:79`](../frontend/src/sim/network/fusion.js#L79)). A drone brought down by jamming produces no kill report: its track simply goes quiet and drops.
 
 ## Truth and belief
 
 The fusion node works only from reports. The game keeps the truth separately and shows the gap:
 
-- **Truth overlay** (key T): every drone drawn where it really is, grey if no sensor has it; each track drawn where the fusion node believes it is, with a ring for its error, and a line from track to drone when a real drone is within 300 m of the track. A ghost has no line ([`belief-view.js`](../frontend/src/render/belief-view.js)).
+- **Truth overlay** (key T): every drone drawn where it really is, in its own paint, its name tag fainter while no sensor has it; each track drawn where the fusion node believes it is, with a ring for its error (and its map symbol if **Map symbols** is ticked), and a line from track to drone when a real drone is within 300 m of the track. A ghost has no line ([`belief-view.js`](../frontend/src/render/belief-view.js)).
 - With the overlay off the player sees only the fusion node's picture.
 
 Where the truth is used, and where it is not:
@@ -351,7 +351,7 @@ JAMMERS (jammers-seed1): 31 of 32 first-person-view drones were brought down by 
 
 "A false alarm among their latest reports" checks the last report the track kept from each sensor, so it is a lower bound. The sensors that fed the 253 ghosts across all runs: radar, RF and camera 89; radar and RF 86; radar alone 38; camera and RF (bearings only) 36; radar and camera 4.
 
-Engage tasks across all runs: 2,299 were sent. 301 were lost on the network and drew no answer (the fusion node then backs that effector off the track for 3 s, [`tasking.js:154`](../frontend/src/sim/network/tasking.js#L154)). The other 1,998 were answered: rejected, nothing found at the cued position 880; accepted 794; rejected, no line of sight (lasers) 310; rejected, out of range 14. Accepted tasks later ended as: completed on re-tasking 461, completed with the target destroyed 215, failed as the track was lost 62, failed while reloading 40, failed out of rounds 15, completed as the target was leaving 1.
+Engage tasks across all runs: 2,299 were sent. 301 were lost on the network and drew no answer (the fusion node then backs that effector off the track for 3 s, [`tasking.js:155`](../frontend/src/sim/network/tasking.js#L155)). The other 1,998 were answered: rejected, nothing found at the cued position 880; accepted 794; rejected, no line of sight (lasers) 310; rejected, out of range 14. Accepted tasks later ended as: completed on re-tasking 461, completed with the target destroyed 215, failed as the track was lost 62, failed while reloading 40, failed out of rounds 15, completed as the target was leaving 1.
 
 ### What the numbers say
 

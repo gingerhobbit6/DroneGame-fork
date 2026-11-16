@@ -78,6 +78,9 @@ describe('HUD', () => {
     show(<Hud />);
     const evasion = () => $('#hud-top-left').textContent.match(/first-person-view ([\d.]+)/)[1];
     const wave1 = evasion();
+    act(() => { game.sim.commands.setAttackSkill('fpv', 'expert'); game.bump(); });
+    expect(Number(evasion())).toBeLessThan(Number(wave1)); // and of the skill chosen for it
+    act(() => { game.sim.commands.setAttackSkill('fpv', 'trained'); game.bump(); });
     act(() => { game.sim.state.sandbox = true; game.sim.state.sbLevel = 6; game.bump(); });
     expect(Number(evasion())).toBeLessThan(Number(wave1));
     expect(Number(evasion())).toBe(Number(game.sim.spawnDrone('fpv', 0, {}).evade.toFixed(2)));
@@ -150,6 +153,44 @@ describe('control panel', () => {
     expect(game.sim.state.wave).toBe(1);
     expect($('#wire-warning')).toBeNull();
     expect($('#btn-wave').dataset.note).toBeUndefined();
+  });
+  it('does not start with systems Auto-wire could not connect, and says why', () => {
+    armed();
+    panel();
+    act(() => { for (const s of game.sim.structures.slice(0, 2)) game.sim.commands.wireNode(s, null); });
+    const real = game.sim.net.comms.linkFor, first = game.sim.structures[0];
+    game.sim.net.comms.linkFor = (s, ...rest) => (s === first ? { up: false, reason: 'sky 80% blocked' } : real(s, ...rest)); // one stands where nothing reaches
+    fireEvent.click($('#btn-wave'));
+    expect($('#wire-warning').textContent).toContain('2 systems have no network link and will be offline. 1 cannot be connected where it stands');
+    expect($('#btn-wire-start').textContent).toBe('Auto-wire the rest');
+    fireEvent.click($('#btn-wire-start'));
+    expect(game.sim.unwired()).toEqual([first]);
+    expect(game.sim.state.wave).toBe(0); // it used to start here, with that system offline and nothing said
+    refresh();
+    expect($('#btn-wire-start')).toBeNull(); // nothing more Auto-wire can do
+    fireEvent.click($('#btn-start-anyway'));
+    expect(game.sim.state.wave).toBe(1);
+  });
+  it('says on the Enemy button what the waves send', () => {
+    armed();
+    panel();
+    expect($('#btn-attack').title).toContain('(generic types)'); // the button is an icon and a word now, so its tip says it
+    act(() => { game.sim.commands.setAttackCounts({ fpv: 10, fw: 4 }); game.bump(); });
+    expect($('#btn-attack').title).toContain('and how many (14 a wave)');
+    fireEvent.click($('#btn-attack'));
+    expect($('#attack-mix #attack-total').textContent).toBe('Every wave: 14 drones');
+    fireEvent.click($('#attack-mix [data-attack="fw"]')); // unticking a type takes it out
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
+    fireEvent.click($('#attack-mix [data-attack="fpv"]')); // the last drone that strikes cannot go
+    expect(game.sim.state.attackCounts).toEqual({ fpv: 10 });
+    fireEvent.change($('#attack-mix [data-attack-skill="fpv"]'), { target: { value: 'expert' } });
+    expect(game.sim.state.attackSkill).toEqual({ fpv: 'expert' });
+    expect($('#attack-mix [data-attack-skill="fw"]')).toBeNull(); // only for the drones that come
+    fireEvent.click($('#attack-standard'));
+    expect($('#attack-mix [data-attack-skill="fpv"]').value).toBe('expert'); // the skill stays, whichever way the numbers are chosen
+    expect($('#attack-mix #attack-total').textContent).toBe('Wave 1: 5 drones');
+    fireEvent.click($('#attack-close'));
+    expect($('#attack-mix')).toBeNull();
   });
   it('can start with a system left unwired, when told to', () => {
     armed();

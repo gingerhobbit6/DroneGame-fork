@@ -8,7 +8,7 @@ import { SITE_POS, u, hdist, hereU, roofM } from './units.js';
 import { groundProblem, spotProblem } from './spot.js';
 import { cleanZone, zoneCentre } from './attack-area.js';
 import { outwardFrom } from './sensor-model.js';
-import { cleanMix, hasStrike, isDefaultMix } from './attack-mix.js';
+import { cleanCounts, cleanMix, cleanSkill, isDefaultMix } from './attack-mix.js';
 import { ENV, cleanConditions } from './conditions.js';
 import { cleanRules } from './engage-rules.js';
 import { buyTerminal, money } from './economy.js';
@@ -167,6 +167,8 @@ export function captureLaydown(w) {
     ...capturePeople(w),
     ...(w.state.zone ? { zone: w.state.zone } : {}),
     ...(isDefaultMix(w.state.attack) ? {} : { attack: w.state.attack }),
+    ...(w.state.attackCounts ? { attackCounts: w.state.attackCounts } : {}),
+    ...(Object.keys(w.state.attackSkill).length ? { attackSkill: { ...w.state.attackSkill } } : {}),
     ...(w.state.conditions === 'day' ? {} : { conditions: w.state.conditions }),
     ...(w.patrol ? { patrol: w.patrol.route, patrolColumn: w.patrol.column, patrolPlan: planOf(w.patrol) } : {}),
   };
@@ -199,20 +201,14 @@ export function restoreLaydown(w, spec, here = false) {
   restorePeople(w, spec.people);
   applyZone(w, cleanZone(spec.zone));
   w.state.attack = cleanMix(spec.attack);
+  w.state.attackCounts = cleanCounts(spec.attackCounts);
+  w.state.attackSkill = cleanSkill(spec.attackSkill);
   applyConditions(w, spec.conditions);
   w.engageRules = cleanRules(spec.engageRules); // the laydown's own: one saved without any allows everything
   w.emit('engageRules');
   const refused = spec.patrol && setPatrol(w, spec.patrol, spec.patrolColumn?.map((e) => ({ ...e, vehicle: vehicleId(e.vehicle) })) ?? PATROL.foot.column, spec.patrolPlan ?? DEFAULT_PLAN); // a saved route comes from outside the game, so it is checked again
   if (refused) w.emit('toast', `The saved patrol was left out: ${refused}`);
   return left;
-}
-
-// Which drone types the waves send. Like the laydown, it is locked once the first wave starts. Returns why not, or null.
-export function setAttack(w, ids) {
-  if (designLocked(w)) return 'The attack is locked once the first wave starts';
-  if (!hasStrike(ids)) return 'Tick at least one drone that strikes: spotters alone attack nothing';
-  w.state.attack = cleanMix(ids);
-  return null;
 }
 
 // The light and weather the run is fought in. Like the laydown, it is locked once the first wave starts. Returns why not, or null.
@@ -274,6 +270,8 @@ const isNode = (s) => (s.def.role === 'sensor' || s.def.role === 'effector') && 
 const locked = (w) => { if (!designLocked(w)) return false; w.emit('toast', 'The network is locked once the first wave starts'); return true; };
 
 export const unwired = (w) => [...w.net.nodes.values()].filter((s) => isNode(s) && !s.uplink);
+// The unwired systems no link reaches where they stand: no cell tower in view on their band, and too little open sky for Starlink.
+export const stranded = (w) => unwired(w).filter((s) => !w.net.comms.linkFor(s, 'cellular', s.cellBand).up && !w.net.comms.linkFor(s, 'starlink').up);
 
 // kind: 'starlink' | 'cellular' | null (unplug)
 export function wireNode(w, s, kind) {

@@ -194,7 +194,7 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
     if (barsTrack(ctx.engageRules?.(), def.id, tr, ctx.expected?.() ?? [])) return false; // the player's rules keep it for other drones
     if (flies(def) && leaveToJammer(tr)) return false; // soft kill first
     if (def.engagePolicy === 'fixed-wing' && tr.airframe !== 'Fixed wing') {
-      if (tr.airframe === 'Multirotor') return false; // a known quadcopter is never worth the round
+      if (tr.airframe === 'Multirotor' || def.lastDitch === false) return false; // a known quadcopter is never worth the round, and the dearest missiles wait for a name
       // last ditch only: something unidentified that has got close and that nothing else is on
       if (siteDist(tr) >= FUSION.critZone || heldElsewhere(s, tr)) return false;
     }

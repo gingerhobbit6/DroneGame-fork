@@ -19,6 +19,7 @@ JamBand = Literal["control900", "control24", "video58", "gnss"]
 # A drone type the waves may send. The game keeps only the ids it knows, so this checks the shape alone.
 DroneTypeId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
 MAX_ATTACK_TYPES = 64
+MAX_PER_TYPE = 30  # of one drone type in a wave: MAX_PER_TYPE in frontend/src/sim/attack-mix.js
 Protection = Literal["open", "building", "bunker"]
 VehicleName = Literal["patria", "hilux", "themis"]  # PATROL_VEHICLES in frontend/src/sim/config/patrol.js
 # A laydown file or an offline run written before the THeMIS got its own id still loads (RENAMED_VEHICLES in patrol.js)
@@ -148,6 +149,10 @@ class LaydownSpec(Strict):
     fusionUplinks: list[Uplink] = Field(max_length=2)
     fusionCell: CellBand
     attack: list[DroneTypeId] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda attack: attack is None)
+    # exact numbers of each drone for every wave; without it the waves keep their own sizes
+    attackCounts: dict[DroneTypeId, Annotated[int, Field(ge=1, le=MAX_PER_TYPE, strict=True)]] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda counts: counts is None)
+    # how well each drone type is flown, for those not left at trained
+    attackSkill: dict[DroneTypeId, Literal["novice", "expert"]] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda skill: skill is None)
     conditions: Literal["day", "dusk", "night", "rain"] | None = Field(default=None, exclude_if=lambda conditions: conditions is None)  # light and weather
     people: list[PlacedPeople] | None = Field(default=None, max_length=MAX_PEOPLE_GROUPS, exclude_if=lambda people: people is None)
     zone: list[Annotated[list[Coordinate], Field(min_length=2, max_length=2)]] | None = Field(default=None, min_length=3, max_length=MAX_ZONE_POINTS, exclude_if=lambda zone: zone is None)

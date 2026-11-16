@@ -31,8 +31,8 @@ const LEGEND = [
   [hex(DRONES.fpv.color), 'First-person-view strike drone: a pilot flies it by live video over radio. Fast, agile, can be jammed'],
   [hex(DRONES.fw.color), 'Fixed-wing strike drone: fast, high, flies itself with no radio link, partly jammable'],
   ['#5f7596', 'Real drones (sandbox) take the colour of their type'],
-  ['#8a94a3', 'Grey ghost: real drone no sensor has (truth overlay)'],
-  ['#ff8080', 'Air track symbol: a fused track (yellow clover frame = unclassified, red peaked frame = named by a camera, with a rotor over a multirotor; dashed = tentative, dimmer = coasting). Faint unless Highlight tracks is ticked'],
+  ['#8a94a3', 'Grey: real drone no sensor has (map symbols and the small maps)'],
+  ['#ff8080', 'Air track symbol: a fused track (yellow clover frame = unclassified, red peaked frame = named by a camera, with a rotor over a multirotor; dashed = tentative, dimmer = coasting). Shown with Map symbols ticked or the truth overlay off; faint unless Highlight tracks is ticked'],
 ];
 export function Legend({ onClose }) {
   return (
