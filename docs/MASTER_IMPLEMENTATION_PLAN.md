@@ -926,3 +926,31 @@ A review of the workflow and the SAPIENT panel, played by hand as a new player o
   - The approval card has no range, no "show me" and no countdown.
   - Refusals only toast, for 2.6 seconds, one at a time.
   - "Clear map" on the results card is one click; Remove takes the nearest system within 150 m and says nothing; an unsaved laydown is lost when the page reloads.
+
+## Real buildings on real maps, agreed 16 November 2026
+
+Alex asked for London to stand as it really does, as boxes on a 20 m grid made realistic placing hard. Research found no open 3D model of London to use, so the work is to stop discarding the shape in the data already downloaded. Three stages; Alex said yes to the first.
+
+- [x] **Stage 1: true outlines with a height each.** Pack format version 2 adds an `outlines` section (`tools/mapbuild/mapbuild/outlines.py`, `frontend/src/sim/outlines.js`). The game draws outlined buildings as walls and a roof with courtyards open (`render/outline-view.js`) and places against the outline (`buildingAt` in `sim/world.js`). A build with lidar gives each building the 90th percentile of the 1 m lidar inside its outline (`roofs.py`). `python -m mapbuild.reshape` gives an existing British pack its outlines with no downloads, keeping its ground. No reference digest moved: line of sight and the grids are untouched.
+  - [ ] Blocked: a fresh London build, for heights from the 1 m lidar. The Environment Agency service refused this machine (HTTP 429) on 16 November. Try again another day, or put Survey Data Catalogue tiles in `os/lidar_tiles`. Until then London is the reshaped pack, with heights from its 20 m grid, capped at 255 m.
+  - [ ] The reshaped London pack is version 2, which a game without this change refuses. Move it into `packs/` once this is merged everywhere it is played.
+  - [ ] Frame rate on London was not measured: the browser pane was hidden. Triangles went from about 6.0 to about 6.3 million, now in 3 km tiles the view can skip.
+- [x] **Stage 2: split the blocks, with OpenStreetMap.** Alex said "Yes, use OSM" on 16 November. `--osm` on a build or a reshape (`tools/mapbuild/mapbuild/osm.py`) draws OpenStreetMap's buildings and parts where it maps them: a building gives way to its parts, an OS block to OpenStreetMap buildings covering half of it. Heights from `height` or storeys, parts lifted by `min_height`, pointed roofs, and landmark names (named, with Wikidata or Wikipedia) labelled in the game (`render/landmark-view.js`). Rows of eight carry base and roof in the version 2 format, which nothing has shipped yet. The ODbL credit travels in the header. Grids untouched, so no digest moves.
+  - [x] Download Geofabrik's Greater London extract (130 MB, 16 Nov) and reshape London with it, then look at Westminster on screen. Done 16 Nov: the pack is at `~/site-guard-maps/osm-outlines/packs/london.sgmap`, with the stage-one pack left as it was. Labels were thinned after the first look (MAPS.md).
+  - [ ] Some landmarks are statues, memorials or pubs that OpenStreetMap tags as buildings (for example The Women of WWII). Ranking by footprint keeps most of them out; filter by tag if they still get in the way.
+  - [ ] Buildings with no height tag take the 20 m grid's height, not the lidar's, even in a fresh build. Count lidar roofs inside the OpenStreetMap outlines to fix (`roofs.py` already does it for OS ones).
+  - [ ] More buildings means the 500,000 the game draws reach less far from the middle, and the frame rate is still unmeasured.
+  - [ ] Colours (`building:colour`, `roof:colour`) and gabled or hipped roofs are drawn plain and flat.
+- [ ] **Stage 3: a finer grid for sight lines.** A 2 to 4 m building grid over the middle few km, so streets, squares and courtyards are open to line of sight (51% of the open ground in the middle of London is solid on the 20 m grid). The building grid is 8-bit, so 11 London posts sit at 255 m: widen it here. This changes results on real maps: bump GAME_VERSION and re-record.
+
+### Placing on real buildings, 16 November 2026
+
+Alex asked to see where a system can stand, in green and red, with the range still shown; to put sensors on roofs; and to see the height of a sensor where it is placed, mast and roof together.
+
+- [x] The squares round the cursor (`render/placing-view.js`), asked of `spotProblem` (`sim/spot.js`), which is the part of placing that depends only on the spot. Controls has a switch, **Where it can stand**.
+- [x] Roofs: `canRoof`, `roofOn` and `roofM`, carried over from PR 16 under the same names, as that branch and PR 17 conflict in 12 files. Added here: `roofAt` measures to the roof that is drawn, a system may not stand in the metre beside a wall, and in a pack with outlines a drawn building is solid wherever it stands.
+- [x] The read-out at the cursor in the system list (`heightAt` in `ui/ToolPicker.jsx`): can it stand, why not, and the antenna height.
+- [x] Fixed: `usePack` in `game.js` left the outlines behind, so the running game drew boxes. `tests/outlines-game.test.js` loads a pack as the game does.
+- [ ] Not carried over from PR 16: the wizard counting roofs among its suggested spots. When PR 16 and PR 17 are merged, take either side for the roof rule: the names are the same.
+- [ ] Which systems may stand on a roof was my choice on 11 November (small and medium sensors and jammers). Alex has asked for sensors on roofs; effectors other than jammers stay on the ground until he says otherwise.
+- [ ] Frame rate on London with outlines is still not measured.

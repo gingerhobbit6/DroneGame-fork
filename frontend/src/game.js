@@ -63,7 +63,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
 
   // ---------- real map packs ----------
   const packs = createPackStore({ api, pinned: () => parseWorldId(state.terrainSeed)?.hash });
-  const usePack = ({ pack }) => sim.registerPack({ hash: pack.hash, header: pack.header, grids: pack.grids, features: pack.features });
+  const usePack = ({ pack }) => sim.registerPack({ hash: pack.hash, header: pack.header, grids: pack.grids, features: pack.features, outlines: pack.outlines });
   let latestPackLoad = 0;
   async function loadPack(entry, required = false) {
     const ticket = ++latestPackLoad;

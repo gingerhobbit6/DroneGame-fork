@@ -9,6 +9,7 @@ export const view = {
   labels: true, // name tags on every system and drone
   symbols: false, // NATO map symbols in place of the models of drones and systems zoomed out. Off: the models stay at every zoom
   rings: true, // range rings on every system
+  placing: true, // while placing a system, the ground round the cursor in green and red squares: where it can stand
   trackHi: false, // colour tracks by classification instead of drawing them faint and grey
   trails: false, // a line behind each drone of where it has flown: the real drone with the truth overlay, its track without
   baseMap: 'os', // a real world's picture: 'os', 'light', 'dark', 'satellite', 'hybrid', 'topo', 'relief' or 'live'

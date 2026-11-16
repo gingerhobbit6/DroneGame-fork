@@ -66,7 +66,7 @@ function Breakdown({ r, def, unbroken }) {
       {r.free != null && <><span>Free-space loss</span><span>{db(r.free)}</span></>}
       {r.loss && <><span>Over the ground</span><span>+{db(r.loss.diffraction)}</span></>}
       {r.loss && <><span>Trees{r.loss.canopy ? `, ${Math.round(r.loss.canopy)} m deep` : ''}</span><span>+{db(r.loss.foliage)}</span></>}
-      <span>Mast, drone height</span><span>{r.mast} m, {Math.round(r.alt)} m</span>
+      <span>{r.roof ? 'Roof and mast' : 'Mast'}, drone height</span><span>{r.roof ? `${Math.round(r.roof)} + ` : ''}{r.mast} m, {Math.round(r.alt)} m</span>
       <span>Blocked by</span><span>{r.blocker ? `${r.blocker.what} at ${km(r.blocker.d)}, ${Math.round(r.blocker.above)} m above the path` : 'nothing'}</span>
       <span>Unbroken cover</span><b>{km(unbroken)} of {km(r.open)}</b>
       {bearing != null && <><span>Bearing error</span><span>±{bearing}° close in, ±{(bearing * ERROR_AT_LIMIT).toFixed(1)}° at its limit</span></>}

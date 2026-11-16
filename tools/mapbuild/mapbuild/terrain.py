@@ -19,6 +19,7 @@ from rasterio.transform import from_origin
 from shapely import STRtree, box
 from shapely.geometry import mapping
 
+from . import roofs
 from .grid import CELL, Window, square_letters
 from .source_limits import check_raster_blocks, read_capped
 
@@ -158,14 +159,22 @@ def _cache_path(folder: str, east: int, north: int) -> str:
 
 
 def cached_square(folder: str, east: int, north: int) -> dict[str, np.ndarray] | None:
-    """A square's 20 m results kept from an earlier build, or None. Anything not the right shape is ignored and fetched again."""
+    """A square's 20 m results kept from an earlier build, or None. Anything not the right shape is ignored and fetched again.
+
+    A square kept before buildings had their own heights has no roof counts: its buildings take their height from the 20 m grid."""
     try:
         with np.load(_cache_path(folder, east, north)) as saved:
             found = {k: saved[k] for k in CACHE_KEYS}
+            kept = {k: saved[k] for k in roofs.ROOF_KEYS if k in saved}
     except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
         return None
     shape = (POSTS_PER_SQUARE, POSTS_PER_SQUARE)
-    return found if all(v.shape == shape and v.dtype == np.float32 for v in found.values()) else None
+    if not all(v.shape == shape and v.dtype == np.float32 for v in found.values()):
+        return None
+    codes, counts = kept.get("roofs"), kept.get("roof_counts")
+    if codes is not None and counts is not None and codes.dtype == np.int64 and counts.dtype == np.uint32 and codes.ndim == 1 and codes.shape == counts.shape:
+        found.update(kept)
+    return found
 
 
 def keep_square(folder: str, east: int, north: int, reduced: dict[str, np.ndarray]) -> None:
@@ -176,22 +185,27 @@ def keep_square(folder: str, east: int, north: int, reduced: dict[str, np.ndarra
     os.replace(part, _cache_path(folder, east, north))
 
 
-def reduce_with_buildings(east: int, north: int, dtm: np.ndarray, dsm: np.ndarray, tree: STRtree, buildings) -> dict[str, np.ndarray]:
-    """A 1 km square's 1 m heights to its 20 m results, with the OS buildings in it marking which tall cover is a building."""
-    near = buildings[tree.query(box(east, north, east + SQUARE_M, north + SQUARE_M))]
-    houses = np.zeros((SQUARE_M, SQUARE_M), "uint8")
-    if len(near):
-        rasterize(((mapping(s), 1) for s in near), out=houses, transform=from_origin(east, north + SQUARE_M, 1, 1))
-    return reduce_square(dtm, dsm, houses.astype(bool))
+def reduce_with_buildings(east: int, north: int, dtm: np.ndarray, dsm: np.ndarray, tree: STRtree, buildings, keys: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    """A 1 km square's 1 m heights to its 20 m results, with the OS buildings in it marking which tall cover is a building.
+
+    With `keys`, roofs.building_keys of the buildings, the results also count the heights inside each building, for its own height."""
+    found = tree.query(box(east, north, east + SQUARE_M, north + SQUARE_M))
+    ids = np.zeros((SQUARE_M, SQUARE_M), "int32")
+    if len(found):
+        rasterize(((mapping(s), k) for k, s in enumerate(buildings[found], 1)), out=ids, transform=from_origin(east, north + SQUARE_M, 1, 1))
+    reduced = reduce_square(dtm, dsm, ids > 0)
+    if keys is not None:
+        reduced.update(roofs.count_roofs(dtm, dsm, ids, keys[found]))
+    return reduced
 
 
-def lidar_square(east: int, north: int, tree: STRtree, buildings, cache: str | None = None) -> dict[str, np.ndarray]:
+def lidar_square(east: int, north: int, tree: STRtree, buildings, cache: str | None = None, keys: np.ndarray | None = None) -> dict[str, np.ndarray]:
     saved = cached_square(cache, east, north) if cache else None
     if saved:
         return saved
     dtm = fetch_square(SERVICES["dtm"], east, north)
     dsm = fetch_square(SERVICES["dsm"], east, north) if np.isfinite(dtm).any() else dtm  # reduce_square reads no surface where there is no ground, and an empty answer costs seconds of waiting
-    reduced = reduce_with_buildings(east, north, dtm, dsm, tree, buildings)
+    reduced = reduce_with_buildings(east, north, dtm, dsm, tree, buildings, keys)
     # a square the service gave up on (all sea, or a fault that outlasted the retries) is not kept, so it is asked for again next time
     if cache and not (np.isnan(dtm).all() or np.isnan(dsm).all()):
         keep_square(cache, east, north, reduced)
@@ -200,6 +214,7 @@ def lidar_square(east: int, north: int, tree: STRtree, buildings, cache: str | N
 
 def lidar(window: Window, half: int, buildings, say, cache: str | None = None, fetch: bool = True, tiles: str | None = None) -> dict[str, np.ndarray]:
     """20 m results across the window's posts, for the central part reaching `half` metres from the middle. NaN elsewhere.
+    Beside them, under "heights", a height for each of `buildings` from the lidar inside its own outline, NaN where there is none.
 
     With `cache`, a folder, each finished square is kept there, so a build that stops carries on where it was, and a later pack that
     overlaps this one does not fetch the shared squares again. A kept square holds its building heights, so clear the folder if the
@@ -207,7 +222,26 @@ def lidar(window: Window, half: int, buildings, say, cache: str | None = None, f
     so they get Terrain 50 and assumed heights, as ground outside the lidar does. With `tiles`, a folder of LiDAR tile files from the
     Environment Agency's Survey Data Catalogue, any square they cover is taken from them first (lidar_tiles.py), and kept in `cache`."""
     grids = {k: np.full((window.side, window.side), np.nan, "float32") for k in CACHE_KEYS}
-    tree = STRtree(buildings)
+    tree, keys, counted, uncounted = STRtree(buildings), roofs.building_keys(buildings), [], []
+
+    def place(east: int, north: int, reduced: dict[str, np.ndarray]) -> None:
+        r0, c0 = (window.top - (north + SQUARE_M)) // CELL, (east - window.west) // CELL
+        for name in CACHE_KEYS:
+            target = grids[name][r0:r0 + POSTS_PER_SQUARE, c0:c0 + POSTS_PER_SQUARE]
+            target[np.isnan(target)] = reduced[name][np.isnan(target)]  # the first square to reach a shared edge post keeps it
+        if "roofs" in reduced:
+            counted.append((reduced["roofs"], reduced["roof_counts"]))
+        elif np.isfinite(reduced["ground"]).any():
+            uncounted.append((east, north))
+
+    def heights() -> np.ndarray:
+        found = roofs.roof_heights(keys, counted)
+        for east, north in uncounted:  # a building partly on such a square would be measured from the rest of it alone
+            found[tree.query(box(east, north, east + SQUARE_M, north + SQUARE_M))] = np.nan
+        if uncounted:
+            say(f"lidar: {len(uncounted)} squares were kept before buildings had their own heights, so the buildings on them take theirs from the 20 m grid")
+        return found
+
     west, top = window.east - half, window.north + half
     count = 2 * half // SQUARE_M
     corners = [(west + col * SQUARE_M, top - (row + 1) * SQUARE_M) for row in range(count) for col in range(count)]
@@ -215,7 +249,7 @@ def lidar(window: Window, half: int, buildings, say, cache: str | None = None, f
         os.makedirs(cache, exist_ok=True)
         if tiles and os.path.isdir(tiles):
             from .lidar_tiles import import_tiles  # here, as it needs rasterio's file reader only when there are tiles
-            import_tiles(tiles, cache, set(corners), lambda e, n, dtm, dsm: reduce_with_buildings(e, n, dtm, dsm, tree, buildings), say)
+            import_tiles(tiles, cache, set(corners), lambda e, n, dtm, dsm: reduce_with_buildings(e, n, dtm, dsm, tree, buildings, keys), say)
         here = sum(os.path.exists(_cache_path(cache, east, north)) for east, north in corners)
         if here or not fetch:
             say(f"lidar: {here} of {len(corners)} squares are already here from an earlier build")
@@ -223,26 +257,20 @@ def lidar(window: Window, half: int, buildings, say, cache: str | None = None, f
         for east, north in corners:
             saved = cached_square(cache, east, north) if cache else None
             if saved:
-                r0, c0 = (window.top - (north + SQUARE_M)) // CELL, (east - window.west) // CELL
-                for name, values in saved.items():
-                    target = grids[name][r0:r0 + POSTS_PER_SQUARE, c0:c0 + POSTS_PER_SQUARE]
-                    target[np.isnan(target)] = values[np.isnan(target)]
+                place(east, north, saved)
         say("lidar: only the squares already here are used; the rest of the ground has Terrain 50 heights")
-        return grids
+        return {**grids, "heights": heights()}
     began, empty = time.time(), 0
     with ThreadPoolExecutor(SQUARES_AT_ONCE) as pool:
-        squares = pool.map(lambda corner: lidar_square(*corner, tree, buildings, cache), corners)  # answers come back in order; a failure cancels the rest
+        squares = pool.map(lambda corner: lidar_square(*corner, tree, buildings, cache, keys), corners)  # answers come back in order; a failure cancels the rest
         for done, ((east, north), reduced) in enumerate(zip(corners, squares), 1):
-            r0, c0 = (window.top - (north + SQUARE_M)) // CELL, (east - window.west) // CELL
             empty += not np.isfinite(reduced["ground"]).any()
-            for name, values in reduced.items():
-                target = grids[name][r0:r0 + POSTS_PER_SQUARE, c0:c0 + POSTS_PER_SQUARE]
-                target[np.isnan(target)] = values[np.isnan(target)]  # the first square to reach a shared edge post keeps it
+            place(east, north, reduced)
             if done % 20 == 0:
                 say(f"lidar {done}/{count * count} squares, {(time.time() - began) / done:.1f} s each")
     if empty:  # said because a service fault otherwise looks like a finished lidar pack
         say(f"lidar: {empty} of {count * count} squares had no data and use Terrain 50 heights")
-    return grids
+    return {**grids, "heights": heights()}
 
 
 def combine(window: Window, t50: np.ndarray, lidar_grids: dict[str, np.ndarray] | None, cover: np.ndarray, assumed_wood: np.ndarray, assumed_built: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

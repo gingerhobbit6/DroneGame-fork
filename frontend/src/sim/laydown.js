@@ -4,9 +4,9 @@
 import { Vector3 } from 'three';
 import { WORLD, BUILD, COMMS, ECONOMY, PATROL, PATROL_VEHICLES, STRUCTURES, carries, vehicleId } from './config/index.js';
 import { MAST_SIDE, RIDER_STEP, hostFor, nextPlatform, platformOf, regroupVehicles } from './sharing.js';
-import { terrainState } from './terrain.js';
-import { SITE_POS, u, hdist, hereU } from './units.js';
-import { cleanZone, reachProblem, siteIsFree, zoneCentre } from './attack-area.js';
+import { SITE_POS, u, hdist, hereU, roofM } from './units.js';
+import { groundProblem, spotProblem } from './spot.js';
+import { cleanZone, zoneCentre } from './attack-area.js';
 import { outwardFrom } from './sensor-model.js';
 import { cleanMix, hasStrike, isDefaultMix } from './attack-mix.js';
 import { ENV, cleanConditions } from './conditions.js';
@@ -16,7 +16,6 @@ import { capturePeople, clearPeople, removePeople, restorePeople } from './peopl
 import { fillMagazine } from './magazine.js';
 import { LAYDOWN_LOCKED, designLocked } from './lock.js';
 import { DEFAULT_PLAN, planOf, setPatrol } from './patrol.js';
-import { inCorridor } from './route.js';
 import { cleanCallsign, cleanName, cleanSettings, fieldsFor, setSetting, unitCost, unitDef } from './unit-config.js';
 
 // saved holds a unit's settings and custom names, and reserved the callsigns other saved units will need.
@@ -24,7 +23,7 @@ export function addStructure(w, id, x, z, saved = {}, reserved) {
   const def = unitDef(id, cleanSettings(id, saved.settings));
   if (carries(saved.vehicle, id)) def.vehicle = saved.vehicle; // parked on a vehicle from a pack, and drawn on it
   if (def.vehicle && saved.rider) def.rider = true; // a second or third system on that vehicle, which is drawn once
-  const y = hereU(x, z);
+  const y = hereU(x, z) + u(roofM(def, x * WORLD.metresPerUnit, z * WORLD.metresPerUnit)); // on the roof, where it may stand on one
   const s = { def, health: def.health || 30, pos: new Vector3(x, y, z), cd: 0, aim: 0, beamTarget: null };
   // unless it is told otherwise, it faces away from what is defended, so it follows a drawn area or a walking patrol
   // a jammer on a pan-and-tilt head faces where the fusion node last turned it (s.slewTo, tasking.js)
@@ -42,28 +41,12 @@ export function removeStructure(w, s) {
   w.structures.splice(w.structures.indexOf(s), 1);
 }
 
-// Why a system can't stand here on this ground, or null: off the map, in water, on a building or on ground too steep. A laydown made
-// for other ground leaves out what fails this.
-function groundProblem(w, x, z) {
-  const xm = x * WORLD.metresPerUnit, zm = z * WORLD.metresPerUnit;
-  return reachProblem(w, x, z) || (terrainState.data.onBuilding(xm, zm) && 'There is a building here')
-    || (terrainState.data.coverAt(xm, zm) === 4 && 'You cannot build in water') || (terrainState.data.slope(xm, zm) > 0.4 && 'The ground is too steep') || null;
-}
-
 export function placementProblem(w, x, z, def, cost = def.cost) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return 'Choose a spot on the map';
-  const r = Math.hypot(x, z);
-  const xm = x * WORLD.metresPerUnit, zm = z * WORLD.metresPerUnit;
   if (designLocked(w)) return LAYDOWN_LOCKED;
   if (w.structures.length >= BUILD.maxSystems) return `No more than ${BUILD.maxSystems} systems, so the laydown can still be saved`;
-  if (!siteIsFree(w) && r < u(BUILD.minDist)) return `Too close to the station (minimum ${BUILD.minDist} m)`;
-  const far = reachProblem(w, x, z);
-  if (far) return far;
-  if (w.patrol && !inCorridor(w.patrol, x, z)) return 'With a patrol, systems stand inside its corridor';
-  if (terrainState.data.onBuilding(xm, zm)) return 'There is a building here';
-  if (terrainState.data.coverAt(xm, zm) === 4) return 'You cannot build in water';
-  if (terrainState.data.slope(xm, zm) > 0.4) return 'The ground is too steep';
-  if (w.structures.some((s) => hdist(s.pos, { x, z }) < u(BUILD.spacing)) && !hostFor(w, x, z, def)) return 'Too close to another structure';
+  const here = spotProblem(w, x, z, def); // what the ground and what stands round it allow (spot.js)
+  if (here) return here;
   const kit = w.state.kit;
   if (kit) {
     const held = kit[def.id] ?? 0, placed = w.structures.filter((s) => s.def.id === def.id).length;

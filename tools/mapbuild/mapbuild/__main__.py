@@ -10,7 +10,7 @@ from datetime import date
 
 import numpy as np
 
-from . import beyond, download, estonia, features, fit, packfile, pictures, terrain
+from . import beyond, download, estonia, features, fit, osm, packfile, pictures, terrain
 from .estonia import Inputs
 from .grid import Window, parse_grid_ref
 from .source_limits import HttpsRedirects
@@ -59,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fetch", action="store_true", help="download any files that are missing from --data")
     parser.add_argument("--no-satellite", action="store_true", help="leave out the satellite picture")
     parser.add_argument("--saved-lidar-only", action="store_true", help="in Great Britain, use only the lidar squares an earlier build kept, and fetch none: the rest gets Terrain 50 heights")
+    parser.add_argument("--osm", help="in Great Britain, an OpenStreetMap extract (.osm.pbf, such as Geofabrik's greater-london-latest) whose buildings, "
+                        "building parts and landmark names replace OS blocks where it maps them. The pack then carries the ODbL credit")
     args = parser.parse_args(argv)
     if size_problem(args.size, args.lidar_km):
         parser.error(size_problem(args.size, args.lidar_km))
@@ -68,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     east, north = map(int, args.centre.split(",")) if re.fullmatch(r"\d{1,6},\d{1,7}", args.centre) else parse_grid_ref(args.centre)
     window = Window(east // 1000 * 1000, north // 1000 * 1000, args.size * 500)
     estonian = north >= estonia.FIRST_NORTH
+    if estonian and args.osm:
+        parser.error("--osm is for British packs: Estonia's buildings come from ETAK")
     crs = estonia.CRS if estonian else pictures.BRITISH_CRS
     position = fit.geo_fit(window, crs)  # first, so a refusal does not waste an hour of downloads
     if args.fetch:
@@ -82,9 +86,18 @@ def main(argv: list[str] | None = None) -> int:
     grids = packfile.Grids(ground, canopy, bldg, cover)
     packfile.check(grids)
 
-    feature_lists = features.feature_lists(window, source.houses, source.power, source.roads, source.road_fields, source.names, source.name_fields, bldg)
-    if len(feature_lists["buildings"]) < len(source.houses):
-        say(f"buildings: the {len(feature_lists['buildings'])} nearest the middle are drawn; line of sight has all {len(source.houses)}")
+    heights = source.lidar.get("heights") if source.lidar else None
+    if heights is not None:
+        say(f"buildings: {int(np.isfinite(heights).sum())} of {len(heights)} have a height from the lidar inside their own outline")
+    houses, parts = source.houses, None
+    if args.osm:  # shortcut: OpenStreetMap buildings with no height tag take the 20 m grid's, not the lidar's. Count roofs inside them to fix
+        parts = osm.buildings(args.osm, window, source.houses, heights, features.MAX_NAMES - len(source.names), say)
+        houses, heights = parts["shapes"], parts["heights"]
+    feature_lists = features.feature_lists(window, houses, source.power, source.roads, source.road_fields, source.names, source.name_fields, bldg, heights,
+                                           parts, parts and parts["landmarks"])
+    shapes = feature_lists.pop("shapes")
+    if len(feature_lists["buildings"]) < len(houses):
+        say(f"buildings: the {len(feature_lists['buildings'])} nearest the middle are drawn, of {len(houses)}; line of sight has every building")
     map_pictures = estonia.base_map(window, say) if estonian else pictures.os_map(args.data, window, say)
     if estonian and source.past.any():  # the basic map is blank past the border, so the game shades that ground from its heights
         feature_lists["beyond"] = beyond.rings(window, beyond.reaching(window, beyond.blank_posts(window, map_pictures), source.past))
@@ -98,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         credits = {"osmap": f"{SOURCES['osmap']} {this_year}"}
         if args.lidar_km:
             credits["lidar"] = f"{SOURCES['lidar']} {this_year}"
+        if args.osm:
+            credits["osm"] = osm.CREDIT
     if sat_year:
         credits["satellite"] = f"Contains modified Copernicus Sentinel data {sat_year}"
     header = {
@@ -105,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         "tier": "lidar" if args.lidar_km else "terrain50", "lidarHalf": args.lidar_km * 500, "built": date.today().isoformat(), "credits": credits,
         **position,
     }
-    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say)
+    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say, shapes)
     say(f"wrote {args.out}: {os.path.getsize(args.out) / 1e6:.1f} MB, hash {written['gridsSha256'][:16]}, fit error {written['fitErrorM']} m")
     return 0
 
