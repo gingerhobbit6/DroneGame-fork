@@ -171,12 +171,12 @@ describe('control panel', () => {
     fireEvent.click($('#btn-start-anyway'));
     expect(game.sim.state.wave).toBe(1);
   });
-  it('shows on the Enemy button what the waves send', () => {
+  it('says on the Enemy button what the waves send', () => {
     armed();
     panel();
-    expect($('#btn-attack').title).toContain('(generic types)');
+    expect($('#btn-attack').title).toContain('(generic types)'); // the button is an icon and a word now, so its tip says it
     act(() => { game.sim.commands.setAttackCounts({ fpv: 10, fw: 4 }); game.bump(); });
-    expect($('#btn-attack').title).toContain('(14 a wave)');
+    expect($('#btn-attack').title).toContain('and how many (14 a wave)');
     fireEvent.click($('#btn-attack'));
     expect($('#attack-mix #attack-total').textContent).toBe('Every wave: 14 drones');
     fireEvent.click($('#attack-mix [data-attack="fw"]')); // unticking a type takes it out

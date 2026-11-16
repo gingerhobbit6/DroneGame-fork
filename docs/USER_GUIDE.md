@@ -41,7 +41,7 @@ New to the game? Press **Guide me through it** on the start screen. The wizard w
 
 ## The area you defend
 
-By default you defend a power station, and systems must stand between 250 m and 2.5 km from it ([`world.js:39`](../frontend/src/sim/config/world.js#L39)). Draw an **area to defend** instead and it becomes the site: the enemy attacks spots inside it, spotters circle it, and you can build anywhere on the map ([`attack-area.js:9-13`](../frontend/src/sim/attack-area.js#L9)). Systems always stand at least 60 m apart, and a laydown holds up to 200 systems. The area saves with the laydown and locks when the first wave starts.
+By default you defend a power station, and systems must stand between 250 m and 2.5 km from it ([`world.js:42`](../frontend/src/sim/config/world.js#L42)). Draw an **area to defend** instead and it becomes the site: the enemy attacks spots inside it, spotters circle it, and you can build anywhere on the map ([`attack-area.js:9-13`](../frontend/src/sim/attack-area.js#L9)). Systems always stand at least 60 m apart, and a laydown holds up to 200 systems. The area saves with the laydown and locks when the first wave starts.
 
 ## 1. Build a laydown
 
@@ -85,13 +85,14 @@ Each drone you tick also has a **skill**: novice, trained or expert. Trained is 
 
 Drones launch a long way out: quadcopters 12 to 15 km from what you defend, fixed-wing drones 12 to 26 km, and the Shahed class at the edge of the map. With **Truth overlay** on they are drawn from launch. With it off you only see one once a sensor has it, and the *First seen* figure in the statistics is that distance, not where it launched.
 
+To move a system, click it and press **Move** in its panel, then click where it should go: it keeps its settings, wiring and name, and costs nothing. A vehicle moves with everything on it. The **Sell** tool, or **Remove** in a system's panel, takes a system away; the Sell tool also takes away a group of people you click, as does the × beside each group in the People list. Until the first wave starts, all of this can be changed.
+
+A vehicle parked from a deployment pack can carry up to three systems: place another system beside it and it goes on board, if the vehicle can carry it, one heavy system at most. A camera placed beside a radar goes on the radar's mast, as on Roke's CORTEXA GUARDIAN.
+
 ### In a town or city
 
 A sensor at street level sees almost nothing: buildings block its line of sight to everything but a drone nearly overhead. (Line of sight is traced from the top of a system's mast to where the drone really is, height included.) In one London run the sensors had a clear view of a drone for 12% of the time it was within their range; from the nearest roofs it would have been 58%. So small and medium sensors and jammers can be placed on a building: click its roof. They stand at the building's own height, the Unit panel says how high, and from there they usually have the open sky a Starlink link needs. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground.
 
-To move a system, click it and press **Move** in its panel, then click where it should go: it keeps its settings, wiring and name, and costs nothing. A vehicle moves with everything on it. The **Sell** tool, or **Remove** in a system's panel, takes a system away; the Sell tool also takes away a group of people you click, as does the × beside each group in the People list. Until the first wave starts, all of this can be changed.
-
-A vehicle parked from a deployment pack can carry up to three systems: place another system beside it and it goes on board, if the vehicle can carry it, one heavy system at most. A camera placed beside a radar goes on the radar's mast, as on Roke's CORTEXA GUARDIAN.
 ## 2. Network it
 
 Every system is a SAPIENT node, and an unwired one cannot report or be tasked. Open **SAPIENT > Network > Auto-wire**, or wire each one to Starlink or cellular by hand. Links depend on the sky, the terrain, cell towers and your own jammers. Click a system or a wire to see its link and the packets on it, or step through the simulation one packet at a time. See [SAPIENT.md](SAPIENT.md).

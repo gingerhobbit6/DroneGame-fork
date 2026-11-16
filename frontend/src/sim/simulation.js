@@ -12,7 +12,7 @@ import { createNetwork } from './network/index.js';
 import { createRecorder, takeSnapshot, SNAPSHOT_EVERY } from './recorder.js';
 import { runRecord } from './run-record.js';
 import { SITE_POS, u } from './units.js';
-import { DEFAULT_MIX } from './attack-mix.js';
+import { DEFAULT_MIX, setAttack, setAttackCounts, setAttackSkill } from './attack-mix.js';
 import { affordable, createLedger, resetLedger, tally } from './economy.js';
 import * as laydown from './laydown.js';
 import { spotProblem } from './spot.js';
@@ -207,9 +207,9 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     leave,
     setZone: (points) => laydown.setZone(w, points),
     setPatrol: (points, column, plan) => setPatrol(w, points, column, plan),
-    setAttack: (ids) => laydown.setAttack(w, ids),
-    setAttackCounts: (counts) => laydown.setAttackCounts(w, counts),
-    setAttackSkill: (type, level) => laydown.setAttackSkill(w, type, level),
+    setAttack: (ids) => setAttack(w, ids),
+    setAttackCounts: (counts) => setAttackCounts(w, counts),
+    setAttackSkill: (type, level) => setAttackSkill(w, type, level),
     setConditions: (name) => laydown.setConditions(w, name),
     place: (id, x, z, settings, vehicle) => laydown.place(w, id, x, z, settings, vehicle),
     move: (s, x, z) => laydown.move(w, s, x, z),

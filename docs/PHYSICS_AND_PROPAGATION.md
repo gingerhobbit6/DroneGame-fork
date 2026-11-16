@@ -23,11 +23,11 @@ Every number below comes from the code or config (linked with line numbers), or 
 15. [Limits and simplifications](#limits-and-simplifications)
 16. [Where this lives in the code](#where-this-lives-in-the-code)
 
-Units throughout are metres, metres per second, seconds and gigahertz. The 3D scene uses 1 unit = 20 m ([`world.js:12`](../frontend/src/sim/config/world.js#L12)), and the simulation advances in fixed steps of 0.05 game seconds ([`simulation.js:29`](../frontend/src/sim/simulation.js#L29)).
+Units throughout are metres, metres per second, seconds and gigahertz. The 3D scene uses 1 unit = 20 m ([`world.js:15`](../frontend/src/sim/config/world.js#L15)), and the simulation advances in fixed steps of 0.05 game seconds ([`simulation.js:29`](../frontend/src/sim/simulation.js#L29)).
 
 ## 1. The common shape: from a published range to a roll per scan
 
-Every sensor and effector has one **catalogue range**: its published range multiplied by `WORLD.rangeScale`, which is 1 ([`world.js:24`](../frontend/src/sim/config/world.js#L24), [`systems.js:28`](../frontend/src/sim/config/systems.js#L28)). For a sensor that range means *an open field*: flat, clear ground, on the standard mast, against a small reference drone ([ADR 0003](adr/0003-range-from-a-terrain-path-model.md)). Everything else is a multiplier on it.
+Every sensor and effector has one **catalogue range**: its published range multiplied by `WORLD.rangeScale`, which is 1 ([`world.js:27`](../frontend/src/sim/config/world.js#L27), [`systems.js:28`](../frontend/src/sim/config/systems.js#L28)). For a sensor that range means *an open field*: flat, clear ground, on the standard mast, against a small reference drone ([ADR 0003](adr/0003-range-from-a-terrain-path-model.md)). Everything else is a multiplier on it.
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
 
 ### The detection probability
 
-The chance that a sensor detects a drone on one scan is ([`network/sensors.js:82`](../frontend/src/sim/network/sensors.js#L82), constants in [`world.js:74`](../frontend/src/sim/config/world.js#L74)):
+The chance that a sensor detects a drone on one scan is ([`network/sensors.js:82`](../frontend/src/sim/network/sensors.js#L82), constants in [`world.js:77`](../frontend/src/sim/config/world.js#L77)):
 
 $$P_d = \frac{p_{clutter}}{1 + \left(\dfrac{r}{1.35\,R}\right)^{6}}$$
 
@@ -76,7 +76,7 @@ Each reported value is the truth plus Gaussian noise with standard deviation `k`
 
 ### Range against each drone: the fourth-root law
 
-Each radar's published range is taken as its range against a reference target of 0.01 m² radar cross-section (RCS, the area of a perfect reflector that would return the same echo), described as a small quadcopter ([`world.js:75`](../frontend/src/sim/config/world.js#L75)). Range against any other drone is ([`site-range.js:38`](../frontend/src/sim/site-range.js#L38)):
+Each radar's published range is taken as its range against a reference target of 0.01 m² radar cross-section (RCS, the area of a perfect reflector that would return the same echo), described as a small quadcopter ([`world.js:78`](../frontend/src/sim/config/world.js#L78)). Range against any other drone is ([`site-range.js:38`](../frontend/src/sim/site-range.js#L38)):
 
 $$R(\sigma) = R_{pub}\left(\frac{\sigma}{0.01\ \text{m}^2}\right)^{1/4}$$
 
@@ -129,11 +129,11 @@ Sources and the basis of each figure are in [SENSORS.md](SENSORS.md).
 
 ### Ground clutter and the Doppler filter
 
-Ground clutter is the echo from the ground itself, which can hide a low target. The game has a rule for it ([`site-range.js:77`](../frontend/src/sim/site-range.js#L77)): a drone is "in clutter", and its Pd is multiplied by 0.3 ([`world.js:79`](../frontend/src/sim/config/world.js#L79)), when all of these hold:
+Ground clutter is the echo from the ground itself, which can hide a low target. The game has a rule for it ([`site-range.js:77`](../frontend/src/sim/site-range.js#L77)): a drone is "in clutter", and its Pd is multiplied by 0.3 ([`world.js:82`](../frontend/src/sim/config/world.js#L82)), when all of these hold:
 
 - it is lower above the ground than the radar's `lowAlt`;
 - it is further away horizontally than `lowRange` times a factor for the ground cover under it: 1.5 for open ground and water, 0.7 for forest, 0.5 for built-up areas and power-line corridors ([`site-range.js:12`](../frontend/src/sim/site-range.js#L12));
-- its total speed is below 5 m/s (`clutterSpeed`, [`world.js:80`](../frontend/src/sim/config/world.js#L80)), because a Doppler radar separates a moving target from the still ground.
+- its total speed is below 5 m/s (`clutterSpeed`, [`world.js:83`](../frontend/src/sim/config/world.js#L83)), because a Doppler radar separates a moving target from the still ground.
 
 The clutter filter setting scales `lowRange` (low 1.4, medium 1, high 0.7) and false alarms (x2, x1, x0.5), and the high filter adds a blind speed: a drone whose *radial* speed (towards or away from the radar) is below 4 m/s is filtered out entirely, which includes a fast drone crossing at right angles ([`sensor-model.js:22`](../frontend/src/sim/sensor-model.js#L22), [`network/sensors.js:78`](../frontend/src/sim/network/sensors.js#L78)).
 
@@ -151,19 +151,19 @@ In rain, a radar keeps 1.0 of its range in S band, 0.95 in X band, 0.85 in Ku ba
 
 ### The height grids
 
-Every world, generated or real, is a square grid of 20 m cells ([`world.js:44`](../frontend/src/sim/config/world.js#L44); real map packs use the same 20 m, [`world-pack.js:10`](../frontend/src/sim/world-pack.js#L10)). Each cell holds:
+Every world, generated or real, is a square grid of 20 m cells ([`world.js:47`](../frontend/src/sim/config/world.js#L47); real map packs use the same 20 m, [`world-pack.js:10`](../frontend/src/sim/world-pack.js#L10)). Each cell holds:
 
 - ground height (32-bit float, metres above the station base), read with bilinear interpolation ([`world.js:57`](../frontend/src/sim/world.js#L57));
 - canopy height and building height, in whole metres (0 to 255), read from the nearest cell;
 - a cover class: open, forest, built-up, power-line corridor or water.
 
-Generated ground has a relief setting of 380 m, a flat platform 450 m round the station, trees 12 to 20 m tall, and hamlet houses 5 to 10 m tall ([`world.js:43`](../frontend/src/sim/config/world.js#L43), [`terrain.js`](../frontend/src/sim/terrain.js)). Real maps take heights from lidar or national height data ([MAPS.md](MAPS.md)).
+Generated ground has a relief setting of 380 m, a flat platform 450 m round the station, trees 12 to 20 m tall, and hamlet houses 5 to 10 m tall ([`world.js:46`](../frontend/src/sim/config/world.js#L46), [`terrain.js`](../frontend/src/sim/terrain.js)). Real maps take heights from lidar or national height data ([MAPS.md](MAPS.md)).
 
 ### Radio paths: radar, RF detection and jamming
 
 `pathLoss` ([`propagation.js:50`](../frontend/src/sim/propagation.js#L50)) works out the loss, in dB beyond free space, on the path from a to b at a frequency. Free-space loss is already inside each system's open-field range, so only the excess counts.
 
-1. **Profile.** The path is sampled at up to 256 points (`MAX_SAMPLES`, [`propagation.js:10`](../frontend/src/sim/propagation.js#L10)): one per 20 m cell on paths up to 5.1 km, and coarser beyond (about 55 m apart on a 14 km path), where a single roof can fall between two points. Each point gets ground height plus building height (the hard profile), and that plus tree height (the soft profile). Trees within 50 m of the transmitting end are taken as cleared (`endClear`, [`world.js:61`](../frontend/src/sim/config/world.js#L61)).
+1. **Profile.** The path is sampled at up to 256 points (`MAX_SAMPLES`, [`propagation.js:10`](../frontend/src/sim/propagation.js#L10)): one per 20 m cell on paths up to 5.1 km, and coarser beyond (about 55 m apart on a 14 km path), where a single roof can fall between two points. Each point gets ground height plus building height (the hard profile), and that plus tree height (the soft profile). Trees within 50 m of the transmitting end are taken as cleared (`endClear`, [`world.js:64`](../frontend/src/sim/config/world.js#L64)).
 2. **Earth curvature and refraction.** The earth's bulge is added at each point with the standard 4/3 effective earth radius (8,495 km), which allows for normal atmospheric refraction ([`propagation.js:9`](../frontend/src/sim/propagation.js#L9), [`propagation.js:18`](../frontend/src/sim/propagation.js#L18)): h = d₁d₂ / (2kR). On a 3 km path the bulge at the middle is 0.13 m; on 20 km it is 5.9 m.
 3. **Diffraction over terrain and buildings.** The Bullington method of [ITU-R P.526](https://www.itu.int/rec/R-REC-P.526/en) (the code follows P.526-15, section 4.5.1, equations 31 and 49 to 57) replaces the whole profile with one equivalent knife edge. If the path is clear, the edge is the point that comes closest to the ray; if not, it is where the steepest lines from each end cross ([`propagation.js:32`](../frontend/src/sim/propagation.js#L32)). Its height above the ray gives the Fresnel-Kirchhoff parameter
 
@@ -193,7 +193,7 @@ The frequency used is the radar's own band, the band an RF detector hears the dr
 
 ### Optical line of sight: cameras, lasers, crews and satellite dishes
 
-`los()` ([`world.js:67`](../frontend/src/sim/world.js#L67)) walks a straight line one sample per 20 m cell. The line is blocked outright if any sample is below ground plus building height. Otherwise it counts the metres of the line inside tree canopy, ignoring trees within 50 m of the observer. `clearSight` passes a line with at most 40 m of canopy on it (`opticalCanopyTol`, [`world.js:40`](../frontend/src/sim/world.js#L40), [`world.js:60`](../frontend/src/sim/config/world.js#L60)), so a camera can see through a thin belt of trees but not a wood.
+`los()` ([`world.js:67`](../frontend/src/sim/world.js#L67)) walks a straight line one sample per 20 m cell. The line is blocked outright if any sample is below ground plus building height. Otherwise it counts the metres of the line inside tree canopy, ignoring trees within 50 m of the observer. `clearSight` passes a line with at most 40 m of canopy on it (`opticalCanopyTol`, [`world.js:40`](../frontend/src/sim/world.js#L40), [`world.js:63`](../frontend/src/sim/config/world.js#L63)), so a camera can see through a thin belt of trees but not a wood.
 
 The optical line has **no earth curvature and no refraction**. At game ranges this matters little: with the 4/3 radius the bulge at the middle of a 6.4 km line (the large camera fully zoomed) is 0.6 m.
 
@@ -388,7 +388,7 @@ Heading drift only acts on strike drones; a spotter's orbit ignores it. A drone 
 
 **Fibre-optic drones** have no links, so nothing jams them. **The Shahed-class fixed-wing drone** has only GNSS. **Reactive jamming** acts only on links its receiver hears and its library knows, never on GNSS, and not on a drone that hops frequency faster than it can follow (`hops`) ([`jamming.js:70`](../frontend/src/sim/jamming.js#L70)). Your own jammers deafen your own RF detectors and degrade your own network links on the bands they fill ([`jamming.js:45`](../frontend/src/sim/jamming.js#L45), [section 8](#8-network-links-between-nodes)).
 
-Later waves are harder to jam: `jamResist` rises by 0.05 per wave per unit of `adapt`, capped at 0.95 ([`world.js:126`](../frontend/src/sim/config/world.js#L126), [`attack-mix.js:52`](../frontend/src/sim/attack-mix.js#L52)). An FPV goes from 0 at wave 1 to 0.45 at wave 10.
+Later waves are harder to jam: `jamResist` rises by 0.05 per wave per unit of `adapt`, capped at 0.95 ([`world.js:129`](../frontend/src/sim/config/world.js#L129), [`attack-mix.js:53`](../frontend/src/sim/attack-mix.js#L53)). An FPV goes from 0 at wave 1 to 0.45 at wave 10.
 
 | Jammer | Range (m) | Rated power (W) | Mast (m) | Bands | Beam |
 |---|---|---|---|---|---|
@@ -419,7 +419,7 @@ Every catalogue jammer is a barrage jammer by default, with slow 0.5 and killTim
 Every sensor and effector reaches the fusion node over Starlink or cellular ([`comms.js`](../frontend/src/sim/comms.js), constants in [`comms.js:20`](../frontend/src/sim/config/comms.js#L20)). This is a geometric model, not a link budget:
 
 - **Starlink:** 12 lines of sight 1.5 km long at the dish's 25° minimum elevation. Quality = 1 - (share blocked) / 0.4, so the link fails once 40% of that sky is blocked ([`comms.js:41`](../frontend/src/sim/comms.js#L41)). Up above 0.12 quality.
-- **Cellular:** a tower within 12 km (x 1.0 for 900 MHz, 0.55 for 1800 MHz, 0.3 for 3.5 GHz) with a line clear of ground and buildings. Quality = (1 - d / range) x e^(-canopy / 900 m) ([`comms.js:71`](../frontend/src/sim/comms.js#L71)), using `rfCanopyLength` of 300 m ([`world.js:59`](../frontend/src/sim/config/world.js#L59)). Up above 0.1.
+- **Cellular:** a tower within 12 km (x 1.0 for 900 MHz, 0.55 for 1800 MHz, 0.3 for 3.5 GHz) with a line clear of ground and buildings. Quality = (1 - d / range) x e^(-canopy / 900 m) ([`comms.js:71`](../frontend/src/sim/comms.js#L71)), using `rfCanopyLength` of 300 m ([`world.js:62`](../frontend/src/sim/config/world.js#L62)). Up above 0.1.
 - **Own jamming:** each switched-on jammer whose noise bands overlap the link's band, within range and arc, multiplies quality by 0.5 x (distance / range) ([`comms.js:79`](../frontend/src/sim/comms.js#L79)). With the current bands only the 900 MHz cellular band overlaps a jammer band (`control900`). Starlink's Ku band and the 1800 MHz and 3.5 GHz cellular bands overlap none, so your jammers never affect them.
 
 Message timing, capacity and loss are covered in [SAPIENT.md](SAPIENT.md).
@@ -453,14 +453,14 @@ These are the four generic types ([`drones.js:20`](../frontend/src/sim/config/dr
 **Strike drones** ([`drones.js:164`](../frontend/src/sim/drones.js#L164)):
 
 - Each step they move `speed x slow x dt` horizontally straight at the target (or rotated by any GNSS heading error).
-- Height target: a fixed-wing drone holds its launch height until it can reach the target diving at 45° (`SITE.diveAngle`, an assumption), then follows the line 20 m + distance x tan 45°. A multirotor descends linearly from its launch height to 20 m over its whole run ([`drones.js:179`](../frontend/src/sim/drones.js#L179), [`world.js:34`](../frontend/src/sim/config/world.js#L34)).
+- Height target: a fixed-wing drone holds its launch height until it can reach the target diving at 45° (`SITE.diveAngle`, an assumption), then follows the line 20 m + distance x tan 45°. A multirotor descends linearly from its launch height to 20 m over its whole run ([`drones.js:179`](../frontend/src/sim/drones.js#L179), [`world.js:37`](../frontend/src/sim/config/world.js#L37)).
 - It stays above its minimum height until 400 m out, then that floor shrinks linearly to nothing ([`drones.js:181`](../frontend/src/sim/drones.js#L181)).
 - It follows the ground, using the higher of the ground below and 150 m ahead, with vertical movement limited to 0.8 x speed climbing and 1.2 x speed descending, and never closer than 3 m to the ground ([`drones.js:182`](../frontend/src/sim/drones.js#L182) to [`drones.js:184`](../frontend/src/sim/drones.js#L184)). Climbing is added to the horizontal speed, not taken from it.
 - It hits the site when within 150 m of its centre, or within 30 m of a system or aim point ([`drones.js:172`](../frontend/src/sim/drones.js#L172)).
 
 **Spotters** fly to their standoff radius (2.5 km), orbit at angular speed v / r for their loiter time (60 s), then leave. They hold at least 30 m above the ground ([`drones.js:131`](../frontend/src/sim/drones.js#L131)).
 
-**Evasion is not a manoeuvre.** `evade` (1 = none, lower = harder to hit) never changes a drone's path. It is a statistical factor in hit chance and laser burn time ([section 11](#11-weapons-hit-chance-time-of-flight-and-beam-dwell)). Later waves have lower `evade`: it falls by 7% per wave per unit of `adapt`, to a floor of 0.25 ([`attack-mix.js:51`](../frontend/src/sim/attack-mix.js#L51)). An FPV goes from 0.60 at wave 1 to 0.43 at wave 5 and 0.25 at wave 10.
+**Evasion is not a manoeuvre.** `evade` (1 = none, lower = harder to hit) never changes a drone's path. It is a statistical factor in hit chance and laser burn time ([section 11](#11-weapons-hit-chance-time-of-flight-and-beam-dwell)). Later waves have lower `evade`: it falls by 7% per wave per unit of `adapt`, to a floor of 0.25 ([`attack-mix.js:52`](../frontend/src/sim/attack-mix.js#L52)). An FPV goes from 0.60 at wave 1 to 0.43 at wave 5 and 0.25 at wave 10.
 
 **Real physics.** Real drones have limited acceleration, turn rate and climb rate, lose speed when climbing, and drift with wind. FPV pilots jink to spoil a shot. None of that is modelled; the statistical `evade` stands in for it. Times to target are right for the stated speeds, which is what matters most for engagement timing.
 
@@ -478,7 +478,7 @@ $$P_{hit} = \min\!\Big(1,\ p_k \cdot D \cdot S \cdot \big(1 - \ell\,(r/R)^2\big)
 | D, dodge | 1 - (1 - (0.5 + 0.5 evade)) x min(1, 3 v_t / v_m) | Evasion matters fully to a round up to 3 times the target's speed, less to a faster one | [`hit-chance.js:31`](../frontend/src/sim/hit-chance.js#L31), DODGE_SPEED 3 an assumption |
 | S, lead | max(0.1, 1 - 0.5 (v_t / v_m)²) | A faster target needs a sharper lead | [`hit-chance.js:11`](../frontend/src/sim/hit-chance.js#L11) |
 | range loss | ℓ = 0.25, or the weapon's `rangeLoss` | Longer flight, less energy; guns without airburst lose 0.75 at their limit | [`hit-chance.js:8`](../frontend/src/sim/hit-chance.js#L8) |
-| C, cue | 1 / (1 + (e / 300 m)²) | The seeker must find the drone from where the track says it is | [`hit-chance.js:38`](../frontend/src/sim/hit-chance.js#L38), `acquireRadius` [`world.js:101`](../frontend/src/sim/config/world.js#L101) |
+| C, cue | 1 / (1 + (e / 300 m)²) | The seeker must find the drone from where the track says it is | [`hit-chance.js:38`](../frontend/src/sim/hit-chance.js#L38), `acquireRadius` [`world.js:104`](../frontend/src/sim/config/world.js#L104) |
 
 `v_t` is the drone type's catalogue speed (not its current, possibly jammed, speed), `v_m` the round's speed, `r` the range when fired and `e` the track's position error when fired. The table, computed with `hitChance` and a perfect cue unless stated, shows how speed and range change it:
 
@@ -508,7 +508,7 @@ The Shahed-class drone is faster than the FPV but less evasive (0.8 against 0.6)
 
 A round leaves its launcher at a constant `missileSpeed` ([`effectors.js:34`](../frontend/src/sim/effectors.js#L34)). A gun round starts straight at the target; a missile or interceptor starts climbing at 0.6 of its speed. Each step its velocity is blended towards the direction of its target with factor 1 - e^(-4 dt), a first-order steering lag with a 0.25 s time constant ([`effectors.js:126`](../frontend/src/sim/effectors.js#L126)). It fuzes when within `fuze` metres of the target, checked along the whole path flown in the step so a fast round cannot pass through ([`effectors.js:134`](../frontend/src/sim/effectors.js#L134)). Only then is the hit rolled, with the range and cue error from launch ([`effectors.js:137`](../frontend/src/sim/effectors.js#L137)). A round's life is 1.5 x range / speed; it dies on the ground; if its target dies, it turns to the nearest tracked drone within 1.5 km ([`effectors.js:121`](../frontend/src/sim/effectors.js#L121)).
 
-Before firing, the fusion node checks that a round can meet the track within its range, using `meetTime`, which solves |p + vt| = v_m t ([`hit-chance.js:18`](../frontend/src/sim/hit-chance.js#L18), [`network/tasking.js:175`](../frontend/src/sim/network/tasking.js#L175)). Examples from the function:
+Before firing, the fusion node checks that a round can meet the track within its range, using `meetTime`, which solves |p + vt| = v_m t ([`hit-chance.js:18`](../frontend/src/sim/hit-chance.js#L18), [`network/tasking.js:176`](../frontend/src/sim/network/tasking.js#L176)). Examples from the function:
 
 | Engagement | Time to meet |
 |---|---|

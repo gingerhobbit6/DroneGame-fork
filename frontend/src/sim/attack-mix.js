@@ -3,6 +3,7 @@
 // ticked strike drone if none of its type is ticked. Spotters only come if one is ticked, because they never strike.
 
 import { ADAPT, DRONES, DRONE_CLASSES } from './config/index.js';
+import { designLocked } from './lock.js';
 
 export const DEFAULT_MIX = DRONE_CLASSES.map((d) => d.id);
 const isSpotter = (id) => DRONES[id].role === 'spotter';
@@ -61,4 +62,33 @@ export function slotsFor(mix) {
   const strikes = mix.filter((id) => !isSpotter(id));
   const fill = (type) => (of(type).length ? of(type) : strikes);
   return { fpv: fill('fpv'), fw: fill('fw'), fo: fill('fo'), spotter: of('spotter') };
+}
+
+// ---- the commands that set the attack (w is the simulation's world). Each is locked once the first wave starts ----
+
+// Which drone types the waves send. Like the laydown, it is locked once the first wave starts. Returns why not, or null.
+export function setAttack(w, ids) {
+  if (designLocked(w)) return 'The attack is locked once the first wave starts';
+  if (!hasStrike(ids)) return 'Tick at least one drone that strikes: spotters alone attack nothing';
+  w.state.attack = cleanMix(ids);
+  w.state.attackCounts = null; // ticking types is how the waves of their own size are chosen
+  return null;
+}
+
+// Exact numbers of each drone, sent by every wave ({ type: how many }), or null for waves of their own size. Returns why not, or null.
+export function setAttackCounts(w, counts) {
+  if (designLocked(w)) return 'The attack is locked once the first wave starts';
+  const clean = counts == null ? null : cleanCounts(counts);
+  if (counts != null && !clean) return 'Give at least one drone that strikes: spotters alone attack nothing';
+  w.state.attackCounts = clean;
+  if (clean) w.state.attack = cleanMix(Object.keys(clean)); // what an unnamed track is judged to be follows the drones that come
+  return null;
+}
+
+// How well one drone type is flown: 'novice', 'trained' or 'expert' (SKILLS). Returns why not, or null.
+export function setAttackSkill(w, type, level) {
+  if (designLocked(w)) return 'The attack is locked once the first wave starts';
+  if (!Object.hasOwn(DRONES, type) || !Object.hasOwn(SKILLS, level)) return 'That is not a drone type and skill the game knows';
+  w.state.attackSkill = cleanSkill({ ...w.state.attackSkill, [type]: level });
+  return null;
 }

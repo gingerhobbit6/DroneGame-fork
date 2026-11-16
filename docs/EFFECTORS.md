@@ -34,15 +34,15 @@ The tables below were generated from the config modules by a script, and the hit
 
 ## Money and the budget
 
-Everything comes out of one budget of £11,250,000 (`ECONOMY.budget`, $15,000,000 in config, [`world.js:68`](../frontend/src/sim/config/world.js#L68)). Nothing is earned back: there are no rewards for kills or for surviving a wave.
+Everything comes out of one budget of £11,250,000 (`ECONOMY.budget`, $15,000,000 in config, [`world.js:71`](../frontend/src/sim/config/world.js#L71)). Nothing is earned back: there are no rewards for kills or for surviving a wave.
 
-- **Buying a system** charges its price, adjusted by any unit settings, at once ([`laydown.js:85`](../frontend/src/sim/laydown.js#L85)).
+- **Buying a system** charges its price, adjusted by any unit settings, at once ([`laydown.js:108`](../frontend/src/sim/laydown.js#L108)).
 - **Every shot** charges `shotCost` as it is fired ([`economy.js:40`](../frontend/src/sim/economy.js#L40)). A launcher comes with a full magazine and storage, but those rounds are paid for only as they are fired. A laser is charged once when its beam comes on and again for every further second it stays on ([`effectors.js:66`](../frontend/src/sim/effectors.js#L66)). Jammers cost nothing to use.
 - **A shot the budget cannot pay for is not fired.** The effector refuses the task ([`economy.js:37`](../frontend/src/sim/economy.js#L37)).
 - **Network terminals** are bought too: to report or be tasked, a networked system needs a Starlink terminal (£262) or a cellular modem (£450), and the fusion node needs its own ([`comms.js:28`](../frontend/src/sim/config/comms.js#L28)). Crewed systems off the network need none.
-- **Selling** a system before the first wave refunds its full price and its terminal ([`world.js:39`](../frontend/src/sim/config/world.js#L39), `sellRefund: 1`). Once the first wave starts the laydown is locked, so nothing can be bought or sold ([`lock.js:5`](../frontend/src/sim/lock.js#L5)).
+- **Selling** a system before the first wave refunds its full price and its terminal ([`world.js:42`](../frontend/src/sim/config/world.js#L42), `sellRefund: 1`). Once the first wave starts the laydown is locked, so nothing can be bought or sold ([`lock.js:5`](../frontend/src/sim/lock.js#L5)).
 - **Resupply** between waves buys rounds at their shot price (below).
-- **Deployment packs and the sandbox.** With a deployment pack deployed, the budget only counts the cost and may go below zero; the pack's kit limits what can be placed instead ([`laydown.js:68`](../frontend/src/sim/laydown.js#L68)). In the sandbox, shots and resupply are free.
+- **Deployment packs and the sandbox.** With a deployment pack deployed, the budget only counts the cost and may go below zero; the pack's kit limits what can be placed instead ([`laydown.js:78`](../frontend/src/sim/laydown.js#L78)). In the sandbox, shots and resupply are free.
 
 The large systems take most of the budget alone: Sky Sabre (£9,750,000), Skyranger 30 (£9,000,000) and Iron Beam (£10,500,000). The Cost tab compares what was spent with what the attack cost the enemy.
 
@@ -64,20 +64,20 @@ flowchart LR
   C -- no --> R[Rejected; tried again later]
 ```
 
-An effector is offered a track only if all of these hold ([`tasking.js:186`](../frontend/src/sim/network/tasking.js#L186), [`tasking.js:291`](../frontend/src/sim/network/tasking.js#L291)):
+An effector is offered a track only if all of these hold ([`tasking.js:187`](../frontend/src/sim/network/tasking.js#L187), [`tasking.js:293`](../frontend/src/sim/network/tasking.js#L293)):
 
-- the track is between its minimum range and its range ([`tasking.js:171`](../frontend/src/sim/network/tasking.js#L171)), and is not flying away from the site and every system ([`tasking.js:50`](../frontend/src/sim/network/tasking.js#L50));
-- its round can meet the track inside its range, flying at where the track will be. A round slower than its target only catches one coming towards it ([`tasking.js:175`](../frontend/src/sim/network/tasking.js#L175), [`hit-chance.js:18`](../frontend/src/sim/hit-chance.js#L18));
-- its `engages` list, if it has one, allows that airframe ([`tasking.js:26`](../frontend/src/sim/network/tasking.js#L26)). Only the DroneHunter has one: first-person-view and fibre-optic drones;
-- for a missile marked `engagePolicy: 'fixed-wing'`, the track is classified fixed wing. A known multirotor is never offered; an unclassified track is offered only inside 800 m of the site (`FUSION.critZone`, [`world.js:90`](../frontend/src/sim/config/world.js#L90)) and when nothing else is on it; The two largest, NASAMS and Sky Sabre, are marked `lastDitch: false` and never take that close-in shot: at over a million dollars a round they fire only at a track a camera has named as fixed wing, so never at a quadcopter such as a Mavic, named or not.
-- soft kill first: a weapon that fires rounds holds off while a jammer that could break the drone's control link covers enough of its way in. It stops holding once the drone is inside 800 m, once a jammer has had it for 10 s (`softKillWait`, [`world.js:95`](../frontend/src/sim/config/world.js#L95)) and it still flies, or once jamming has failed on more than half of three or more tries against that model ([`tasking.js:93`](../frontend/src/sim/network/tasking.js#L93));
+- the track is between its minimum range and its range ([`tasking.js:172`](../frontend/src/sim/network/tasking.js#L172)), and is not flying away from the site and every system ([`tasking.js:51`](../frontend/src/sim/network/tasking.js#L51));
+- its round can meet the track inside its range, flying at where the track will be. A round slower than its target only catches one coming towards it ([`tasking.js:176`](../frontend/src/sim/network/tasking.js#L176), [`hit-chance.js:18`](../frontend/src/sim/hit-chance.js#L18));
+- its `engages` list, if it has one, allows that airframe ([`tasking.js:27`](../frontend/src/sim/network/tasking.js#L27)). Only the DroneHunter has one: first-person-view and fibre-optic drones;
+- for a missile marked `engagePolicy: 'fixed-wing'`, the track is classified fixed wing. A known multirotor is never offered; an unclassified track is offered only inside 800 m of the site (`FUSION.critZone`, [`world.js:93`](../frontend/src/sim/config/world.js#L93)) and when nothing else is on it; The two largest, NASAMS and Sky Sabre, are marked `lastDitch: false` and never take that close-in shot: at over a million dollars a round they fire only at a track a camera has named as fixed wing, so never at a quadcopter such as a Mavic, named or not.
+- soft kill first: a weapon that fires rounds holds off while a jammer that could break the drone's control link covers enough of its way in. It stops holding once the drone is inside 800 m, once a jammer has had it for 10 s (`softKillWait`, [`world.js:98`](../frontend/src/sim/config/world.js#L98)) and it still flies, or once jamming has failed on more than half of three or more tries against that model ([`tasking.js:94`](../frontend/src/sim/network/tasking.js#L94));
 - enough rounds are not already in the air at it (below).
 
-Free effectors are then paired with tracks, most urgent first. Each track goes to the free effector with the lowest expected cost per kill (shot price over chance, or price per second times seconds to burn) among those with at least half the best chance at it ([`tasking.js:20`](../frontend/src/sim/network/tasking.js#L20), [`tasking.js:303`](../frontend/src/sim/network/tasking.js#L303)). So a gun or laser takes a quadcopter before a missile does. Inside 800 m of the site every free effector that can may take a track already engaged.
+Free effectors are then paired with tracks, most urgent first. Each track goes to the free effector with the lowest expected cost per kill (shot price over chance, or price per second times seconds to burn) among those with at least half the best chance at it ([`tasking.js:21`](../frontend/src/sim/network/tasking.js#L21), [`tasking.js:305`](../frontend/src/sim/network/tasking.js#L305)). So a gun or laser takes a quadcopter before a missile does. Inside 800 m of the site every free effector that can may take a track already engaged.
 
-**Engagement authority** ([`world.js:99`](../frontend/src/sim/config/world.js#L99)): automatic by default; "costly" asks the operator before any shot priced at $50,000 (£37,500) or more; "all" asks every time. A request lapses after 20 s. Jammers are switched without asking.
+**Engagement authority** ([`world.js:102`](../frontend/src/sim/config/world.js#L102)): automatic by default; "costly" asks the operator before any shot priced at $50,000 (£37,500) or more; "all" asks every time. A request lapses after 20 s. Jammers are switched without asking.
 
-**The effector's own check** ([`simulation.js:70`](../frontend/src/sim/simulation.js#L70)): it looks for a real drone within 300 m of where the track says it is (`FUSION.acquireRadius`, [`world.js:101`](../frontend/src/sim/config/world.js#L101)). It refuses if it finds none, if the drone is out of range, if a laser, a gun or a beam-riding missile has no line of sight, if the drone is outside its `engages` list (a permanent refusal), if the budget cannot pay for the shot, or if it is reloading or empty. A task takes time to arrive over the network, and the effector acts only once it has.
+**The effector's own check** ([`simulation.js:71`](../frontend/src/sim/simulation.js#L71)): it looks for a real drone within 300 m of where the track says it is (`FUSION.acquireRadius`, [`world.js:104`](../frontend/src/sim/config/world.js#L104)). It refuses if it finds none, if the drone is out of range, if a laser, a gun or a beam-riding missile has no line of sight, if the drone is outside its `engages` list (a permanent refusal), if the budget cannot pay for the shot, or if it is reloading or empty. A task takes time to arrive over the network, and the effector acts only once it has.
 
 ## How a shot works
 
@@ -102,7 +102,7 @@ Every weapon that fires rounds has three numbers ([`magazine.js:1`](../frontend/
 
 - **Magazine:** rounds ready to fire. A system starts each run full ([`magazine.js:15`](../frontend/src/sim/magazine.js#L15)).
 - **Storage:** further rounds held in reserve.
-- **Reload:** seconds to move rounds from storage to the magazine once it is empty ([`magazine.js:30`](../frontend/src/sim/magazine.js#L30)). With nothing left in storage, the system is out of rounds and the fusion node gives its target up so another can take it ([`tasking.js:254`](../frontend/src/sim/network/tasking.js#L254)).
+- **Reload:** seconds to move rounds from storage to the magazine once it is empty ([`magazine.js:30`](../frontend/src/sim/magazine.js#L30)). With nothing left in storage, the system is out of rounds and the fusion node gives its target up so another can take it ([`tasking.js:256`](../frontend/src/sim/network/tasking.js#L256)).
 
 A large system (Merops, NASAMS, Sky Sabre, Skyranger 30, Gepard, Skynex) reloads from storage only once the wave is over, as in the field that takes a reload vehicle and its crew. Small and medium ones reload as they fight ([`magazine.js:11`](../frontend/src/sim/magazine.js#L11)). The Unit panel shows a magazine as LOW at a quarter or less ([`magazine.js:24`](../frontend/src/sim/magazine.js#L24)).
 
@@ -112,7 +112,7 @@ A laser's magazine is seconds of stored beam. It recharges at magazine / reload 
 
 ## RF jammers
 
-A jammer transmits noise on drone radio bands. It costs nothing per use, but it is loud while on, it cannot touch a drone with no radio link, and it deafens your own RF detectors and network links on the bands it fills (see [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md)). A networked jammer is switched on by the fusion node only while a track it reaches and faces is believed to use a band it jams ([`tasking.js:212`](../frontend/src/sim/network/tasking.js#L212)); off, it is a tenth as loud to emitter-seeking drones ([`targeting.js:58`](../frontend/src/sim/targeting.js#L58)).
+A jammer transmits noise on drone radio bands. It costs nothing per use, but it is loud while on, it cannot touch a drone with no radio link, and it deafens your own RF detectors and network links on the bands it fills (see [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md)). A networked jammer is switched on by the fusion node only while a track it reaches and faces is believed to use a band it jams ([`tasking.js:214`](../frontend/src/sim/network/tasking.js#L214)); off, it is a tenth as loud to emitter-seeking drones ([`targeting.js:58`](../frontend/src/sim/targeting.js#L58)).
 
 **Reach.** A jammer needs a radio path to where the link is received, worked out on that band over the terrain, the same as a detector ([`jamming.js:19`](../frontend/src/sim/jamming.js#L19)). A control link is easier to jam the further the drone is from its operator, so its reach is scaled by the drone's distance from its launch point over 4.5 km ([`jamming.js:36`](../frontend/src/sim/jamming.js#L36)): a drone 9 km from its operator is jammed at twice the quoted range, one 2 km out at under half. A video link is received by the operator, so it is jammed only if the jammer reaches the launch point, with the same scaling ([`jamming.js:28`](../frontend/src/sim/jamming.js#L28)); a jammer by the site rarely does. GNSS is jammed at the drone, at the quoted range.
 
@@ -123,11 +123,11 @@ A jammer transmits noise on drone radio bands. It costs nothing per use, but it 
 - Jammed GNSS makes a navigating drone drift off course, and the drift stays.
 - Time jammed builds up while jammed and drains at half a second per second when it is not. A drone already turning for home is left alone, and one inside its homing distance (`terminal`, some real drones) cannot be jammed.
 
-**Bands.** A jammer starts jamming its standard bands, and the operator can tick any band it is fitted for, at any time ([`laydown.js:265`](../frontend/src/sim/laydown.js#L265)). Every jammer is fitted for all four bands unless a band module is left out (a unit setting). Each band beyond its standard ones makes it louder, in proportion, to anti-radar drones ([`targeting.js:72`](../frontend/src/sim/targeting.js#L72)).
+**Bands.** A jammer starts jamming its standard bands, and the operator can tick any band it is fitted for, at any time ([`laydown.js:312`](../frontend/src/sim/laydown.js#L312)). Every jammer is fitted for all four bands unless a band module is left out (a unit setting). Each band beyond its standard ones makes it louder, in proportion, to anti-radar drones ([`targeting.js:72`](../frontend/src/sim/targeting.js#L72)).
 
 **Technique and receiver** (unit settings, [VEHICLES.md](VEHICLES.md#unit-settings)). Barrage, the standard, jams every drone on its bands. Reactive jams only links its receiver hears and its library knows, and not a link that hops frequency, but breaks them twice as fast ([`jamming.js:40`](../frontend/src/sim/jamming.js#L40), [`jamming.js:70`](../frontend/src/sim/jamming.js#L70)). GNSS spoofing pulls a navigating drone off course and jams nothing else ([`drones.js:19`](../frontend/src/sim/drones.js#L19)). Takeover lands a commercial drone whose link its library knows. The K-CEMA NEO and Jupiter come with a receiver and the full library fitted; the others can buy one.
 
-What each drone type relies on, and how its jam resistance rises each wave (`ADAPT`, [`world.js:126`](../frontend/src/sim/config/world.js#L126)):
+What each drone type relies on, and how its jam resistance rises each wave (`ADAPT`, [`world.js:129`](../frontend/src/sim/config/world.js#L129)):
 
 | Drone type | Radio links | On losing its control link | Link protocol | Jam resistance, wave 1 | Wave 5 | Wave 10 |
 |---|---|---|---|---|---|---|
@@ -175,7 +175,7 @@ Real drones have their own links, protocols and resistance: see [DRONES.md](DRON
 | [`jammer_l`](../frontend/src/sim/config/effectors.js#L54) | 50% speed | 5 | 2.5 | 30 | Assessed: low end of stationary-jammer claims | ASSUMPTION: tune this yourself | [EverythingRF: Aaronia jammers](https://www.everythingrf.com/news/details/14983-aaronia-offers-portable-stationary-and-fully-integrated-counter-drone-jammers-with-10-km-range) |
 | [`jammer_sf`](../frontend/src/sim/config/eu-systems.js#L28) | 50% speed | 5 | 3 | 30 | Assessed from its 800 W output | Maker’s power figure; range is an assessment | [Sensofusion: Military Edition](https://sensofusion.com/military/); [EverythingRF: Aaronia jammers, 40 W handheld at 2 km](https://www.everythingrf.com/news/details/14983-aaronia-offers-portable-stationary-and-fully-integrated-counter-drone-jammers-with-10-km-range) |
 
-The handheld jammers (DroneGun Mk4, MkIII and Tactical, SkyWiper, Kvertus) are crewed and off the network: see [Crewed systems](#crewed-systems-off-the-network). The AUDS turns onto the most urgent drone when fitted with a sector antenna ([`tasking.js:222`](../frontend/src/sim/network/tasking.js#L222)).
+The handheld jammers (DroneGun Mk4, MkIII and Tactical, SkyWiper, Kvertus) are crewed and off the network: see [Crewed systems](#crewed-systems-off-the-network). The AUDS turns onto the most urgent drone when fitted with a sector antenna ([`tasking.js:224`](../frontend/src/sim/network/tasking.js#L224)).
 
 ## Interceptor drones
 

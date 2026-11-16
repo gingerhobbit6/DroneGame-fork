@@ -22,13 +22,13 @@ This document covers the ground Bombadil plays on: generated ground made from a 
 
 ## Two kinds of ground
 
-Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:13`](../frontend/src/sim/config/world.js#L13)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
+Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:16`](../frontend/src/sim/config/world.js#L16)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
 
 | | Generated ground | Real map |
 |---|---|---|
 | Identity | Terrain seed, any string | `pack:<32 hex>:<easting>:<northing>:real` ([`world-pack.js:9`](../frontend/src/sim/world-pack.js#L9)) |
 | Posts | 2,701 x 2,701 | 2,701 x 2,701, cut from a larger pack |
-| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:30`](../frontend/src/sim/config/world.js#L30)) | Real latitude and longitude from the pack's fit |
+| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:33`](../frontend/src/sim/config/world.js#L33)) | Real latitude and longitude from the pack's fit |
 | Bearing datum | True north | Grid north ([`core.js:12`](../frontend/src/sim/network/core.js#L12)) |
 | Base maps | Its own colouring only | Eight, plus overlays |
 | Needs a download | No | A pack, built once or imported |
@@ -39,7 +39,7 @@ Pictures, base maps and overlays never reach the rules, so changing them mid-run
 
 [`generateTerrain`](../frontend/src/sim/terrain.js#L54) makes the ground from the terrain seed, which is separate from the scenario seed. Change it under **Advanced: scenario and terrain seeds** on the start card, or with `?terrain=` in the address. The default is `1` ([`simulation.js:40`](../frontend/src/sim/simulation.js#L40)). The same seed always gives the same ground, and the last ground made is kept, as making a 54 km world takes seconds (3.9 to 4.6 s in Node, measured in [REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md#54-km-worlds)).
 
-What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:43`](../frontend/src/sim/config/world.js#L43):
+What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:46`](../frontend/src/sim/config/world.js#L46):
 
 | Feature | How it is made |
 |---|---|

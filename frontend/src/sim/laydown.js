@@ -211,8 +211,6 @@ export function restoreLaydown(w, spec, here = false) {
   return left;
 }
 
-export { setAttack, setAttackCounts, setAttackSkill } from './attack-choice.js'; // the attack, chosen with the laydown
-
 // The light and weather the run is fought in. Like the laydown, it is locked once the first wave starts. Returns why not, or null.
 export function setConditions(w, name) {
   if (designLocked(w)) return 'The conditions are locked once the first wave starts';
