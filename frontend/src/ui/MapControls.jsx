@@ -67,6 +67,7 @@ function Credits({ geo, source, here }) {
     geo.tier === 'lidar' ? credits.lidar : null,
     credits.heights, // heights from another source, which its licence asks to credit whatever is shown
     credits.names, // names from another source past a border, likewise
+    credits.osm, // OpenStreetMap buildings and landmark names, drawn on every base map
   ];
   // The data licences ask for these credits with the map, so they fold behind a © rather than going: the grid reference stays in view.
   return createPortal( // always on screen, outside any panel

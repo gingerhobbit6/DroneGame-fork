@@ -2,8 +2,9 @@
 uv run --directory tools/mapbuild python -m mapbuild.reshape --pack old.sgmap --data <os folder> --out new.sgmap
 
 The grids, pictures, position and name stay as they are, so the ground's fingerprint is the same and every world and laydown saved on
-the pack still loads. Buildings, roads, names and power lines are read again from the OS OpenMap Local in --data. A building's height
-comes from the pack's own 20 m building grid, as the 1 m lidar it was made from was not kept: build the pack afresh for that."""
+the pack still loads. Buildings, roads, names and power lines are read again from the OS OpenMap Local in --data, and with --osm the
+buildings OpenStreetMap maps replace OS blocks (osm.py). A building's height is its OpenStreetMap tag, else the pack's own 20 m
+building grid's, as the 1 m lidar it was made from was not kept: build the pack afresh for that."""
 
 import argparse
 import json
@@ -15,7 +16,7 @@ import zlib
 
 import numpy as np
 
-from . import estonia, features, packfile
+from . import estonia, features, osm, packfile
 from .grid import Window
 
 GRIDS = {"ground": "<f4", "canopy": "u1", "bldg": "u1", "cover": "u1"}
@@ -66,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pack", required=True, help="the .sgmap file to read. It is not changed")
     parser.add_argument("--data", required=True, help="the folder of OS downloads the pack was built from, with openmap_tq and so on")
     parser.add_argument("--out", required=True, help="the .sgmap file to write, which must be another file")
+    parser.add_argument("--osm", help="an OpenStreetMap extract (.osm.pbf) whose buildings, parts and landmark names replace OS blocks where it maps them")
     args = parser.parse_args(argv)
     if os.path.exists(args.out) and os.path.samefile(args.out, args.pack):  # by the file itself: another spelling or a link is the same pack
         parser.error("--out must not be the pack itself: the old pack is the only copy of its lidar heights")
@@ -81,9 +83,14 @@ def main(argv: list[str] | None = None) -> int:
     roads, road_fields = source.read("Road", ["CLASSIFICA"])
     names, name_fields = source.read("NamedPlace", ["DISTNAME", "CLASSIFICA", "FONTHEIGHT"])
     say(f"OpenMap Local: {len(houses)} buildings, {len(roads)} roads, {len(names)} names")
-    lists = features.feature_lists(window, houses, power, roads, road_fields, names, name_fields, grids.bldg)
-    shapes = lists.pop("shapes")
     kept = {k: v for k, v in header.items() if k not in ("gridsSha256", "sections")}
+    heights = parts = None
+    if args.osm:
+        parts = osm.buildings(args.osm, window, houses, None, features.MAX_NAMES - len(names), say)
+        houses, heights = parts["shapes"], parts["heights"]
+        kept["credits"] = {**kept.get("credits", {}), "osm": osm.CREDIT}
+    lists = features.feature_lists(window, houses, power, roads, road_fields, names, name_fields, grids.bldg, heights, parts, parts and parts["landmarks"])
+    shapes = lists.pop("shapes")
     written = packfile.write_pack(args.out, kept, grids, lists, pictures, say, shapes)
     if written["gridsSha256"] != header["gridsSha256"]:  # the grids are written as they were read, so this is a fault here, not in the pack
         os.remove(args.out)

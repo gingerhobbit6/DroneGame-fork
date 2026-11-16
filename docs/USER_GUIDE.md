@@ -49,6 +49,8 @@ Press **Deploy**, then click a kind of system on the left, such as Radar, to ope
 
 While a system is picked, the ground round the cursor is drawn in squares: green where it can stand, red where it cannot (a building, water, steep ground, too near the site or another system). The squares are 2 m across when you zoom in, fine enough to show a street or a courtyard, and grow as you pull back. The ring that follows the cursor still shows the range the spot would really get. Turn the squares off with **Where it can stand** in Controls.
 
+On a real map built with OpenStreetMap buildings, notable buildings carry their names a little above their roofs, such as Elizabeth Tower or the Ministry of Defence, and towers and spires have their real heights and pointed tops. The names are easiest to read with the camera close in. A sensor placed on a building with a pointed roof stands at its eaves.
+
 Small and medium sensors and jammers can stand on a roof: over a building the squares are drawn up on its roof, green for a system that may stand there and red for one that may not. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground. A system cannot stand in the metre beside a wall.
 
 With a system picked, its list also says, for the spot under the cursor, whether it can stand there and why not, and how high its antenna would be: the roof and its mast added up, for example "Antenna 39 m above the street: a 24 m roof and its 15 m mast". A placed system's panel says the same.

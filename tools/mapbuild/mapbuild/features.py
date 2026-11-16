@@ -142,9 +142,13 @@ def roads_kept(window: Window, roads) -> np.ndarray:
     return kept
 
 
-def feature_lists(window: Window, houses, power, roads, road_fields, names, name_fields, bldg: np.ndarray, heights: np.ndarray | None = None) -> dict:
-    """What the game draws. `heights` is each house's own height from the 1 m lidar (terrain.lidar). Where that is NaN or absent, the
-    height is the 20 m grid's inside the house's outline, then the grid's under its middle, then the assumed 8 m.
+def feature_lists(window: Window, houses, power, roads, road_fields, names, name_fields, bldg: np.ndarray, heights: np.ndarray | None = None,
+                  parts: dict | None = None, landmarks: list | None = None) -> dict:
+    """What the game draws. `heights` is each house's own height, from the 1 m lidar (terrain.lidar) or an OpenStreetMap tag. Where
+    that is NaN or absent, the height is the 20 m grid's inside the house's outline, then the grid's under its middle, then 8 m.
+
+    parts: "base" and "roof" for each house, metres from the ground to where it starts (a tower's spire, a walkway) and of a pointed
+    roof on top. A house with either is a row of eight: x, z, width, depth, height, angle, base, roof. landmarks: more name rows.
 
     "shapes" is each building's outline, in the order of "buildings": it is for packfile.write_pack, not one of the features written."""
     check_counts(window, power, roads, names)
@@ -159,6 +163,9 @@ def feature_lists(window: Window, houses, power, roads, road_fields, names, name
                 row[4] = max(1, int(own[n]))  # a footprint the lidar finds flat is still drawn, as a slab
             elif 0 <= i < window.side and 0 <= j < window.side and bldg[j, i]:
                 row[4] = int(bldg[j, i])
+            if parts is not None and (parts["base"][n] > 0 or parts["roof"][n] > 0):
+                base = round(float(parts["base"][n]), 1) if parts["base"][n] < row[4] - 1 else 0  # a tag past the top is a slip
+                row += [base, round(min(float(parts["roof"][n]), (row[4] - base) * 0.75), 1)]
             rows.append(row)
             source.append(n)
     # Nearest the middle first, always: a city has more than the game draws, and packfile.py may cut the list again for size, so both
@@ -188,4 +195,5 @@ def feature_lists(window: Window, houses, power, roads, road_fields, names, name
             if len(str(kind)) > 64 or len(str(height)) > 32:
                 raise ValueError("place name labels are too long")
             name_rows.append([str(text)[:80], str(kind), str(height), *to_scene(window, point.x, point.y)])
+    name_rows += (landmarks or [])[:MAX_NAMES - len(name_rows)]
     return {"buildings": rows, "lines": lines, "roads": road_rows, "names": name_rows, "shapes": shapes}

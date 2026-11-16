@@ -22,7 +22,9 @@ export const worldId = (hash, e0, n0) => `pack:${hash.slice(0, 32)}:${String(e0)
 export const worldLabel = (world) => { const id = parseWorldId(world); return id ? `Real map, ${gridRef(id.e0, id.n0)}` : world; };
 
 const finiteList = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
-const building = (b) => finiteList(b, 6) && [b[2], b[3], b[4]].every((v) => v >= 0 && v <= MAX_SIDE); // x, z, width, depth, height, angle
+// x, z, width, depth, height, angle, and for a part, the metres it starts above the ground and of its pointed roof
+const building = (b) => (finiteList(b, 6) || (finiteList(b, 8) && b[6] >= 0 && b[7] >= 0 && b[6] + b[7] <= b[4])) &&
+  [b[2], b[3], b[4]].every((v) => v >= 0 && v <= MAX_SIDE);
 const path = (points) => Array.isArray(points) && points.every((p) => finiteList(p, 2));
 const road = (r, remaining) => Array.isArray(r) && r.length === 2 && typeof r[0] === 'string' && r[0].length <= 64 &&
   Array.isArray(r[1]) && r[1].length <= remaining && path(r[1]); // class, points
@@ -30,7 +32,8 @@ const name = (n) => Array.isArray(n) && n.length === 5 && typeof n[0] === 'strin
   typeof n[1] === 'string' && n[1].length <= 64 && typeof n[2] === 'string' && n[2].length <= 32 &&
   Number.isFinite(n[3]) && Number.isFinite(n[4]); // text, kind, height, x, z
 // A pack's data licences go on screen with the map, and an imported file can put anything there: only the ones the map shows, as text, cut short.
-const CREDITS = ['satellite', 'osmap', 'lidar', 'heights', 'names'], MAX_CREDIT = 600;
+const CREDITS = ['satellite', 'osmap', 'lidar', 'heights', 'names', 'osm'], MAX_CREDIT = 600;
+const LANDMARK = 'Landmark'; // a name row that labels a building (tools/mapbuild/mapbuild/osm.py), not a place on the ground picture
 const cleanCredits = (c) => Object.fromEntries(CREDITS.filter((k) => typeof c?.[k] === 'string').map((k) => [k, c[k].slice(0, MAX_CREDIT)]));
 
 // Checks everything the rules will trust. Grids are { ground: Float32Array, canopy, bldg, cover: Uint8Array }.
@@ -122,10 +125,19 @@ export function cutWorld(pack, e0, n0, world = worldId(pack.hash, e0, n0)) {
   const dx = e0 - header.east, dz = header.north - n0;
   const inside = (x, z) => Math.abs(x) <= R && Math.abs(z) <= R;
   // o: where the building's true outline is in the pack's outlines, for one that has an outline. The rest are their boxes.
+  // A part's base and roof are drawn only from its outline, which the builder always gives one: without it, it is a box from the ground.
   const buildings = [], shaped = pack.outlines?.ringStart;
-  features.buildings.forEach(([x, z, w, d, h, angle], o) => {
-    if (inside(x - dx, z - dz)) buildings.push(shaped && shaped[o + 1] > shaped[o] ? { x: x - dx, z: z - dz, w, d, h, angle, o } : { x: x - dx, z: z - dz, w, d, h, angle });
+  features.buildings.forEach(([x, z, w, d, h, angle, base, roof], o) => {
+    if (!inside(x - dx, z - dz)) return;
+    const b = { x: x - dx, z: z - dz, w, d, h, angle };
+    if (shaped && shaped[o + 1] > shaped[o]) {
+      b.o = o;
+      if (base > 0) b.base = base;
+      if (roof > 0) b.roof = roof;
+    }
+    buildings.push(b);
   });
+  const landmarks = (features.names || []).filter(([, kind, , x, z]) => kind === LANDMARK && inside(x - dx, z - dz)).map(([text, , , x, z]) => ({ text, x: x - dx, z: z - dz }));
   const lines = [];
   for (const line of features.lines) {
     const kept = line.map(([x, z]) => ({ x: x - dx, z: z - dz })).filter((p) => inside(p.x, p.z));
@@ -133,5 +145,5 @@ export function cutWorld(pack, e0, n0, world = worldId(pack.hash, e0, n0)) {
   }
   const towers = pickMasts(grids, mulberry32(hashSeed(`${world}:masts`)), 2 - H0); // not real masts: OS open data has none
   const geo = { e0, n0, H0, packEast: header.east, packNorth: header.north, lonFit: header.lonFit, latFit: header.latFit, geoidSeparation: header.geoidSeparation, tier: header.tier, lidarHalf: header.lidarHalf || 0 };
-  return makeWorld({ seed: world, ...grids, buildings, lines, towers, station: [], geo, outlines: pack.outlines || null });
+  return makeWorld({ seed: world, ...grids, buildings, lines, towers, station: [], geo, outlines: pack.outlines || null, landmarks });
 }

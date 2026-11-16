@@ -8,6 +8,7 @@ import { clamp } from '../sim/world.js';
 import { mulberry32, hashSeed } from '../sim/rng.js';
 import { MAX_LINES, MAX_LINE_POINTS } from '../sim/world-pack.js';
 import { outlineMeshes } from './outline-view.js';
+import { landmarkLabels } from './landmark-view.js';
 
 const MPU = () => WORLD.metresPerUnit;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -148,6 +149,7 @@ export function buildWorldView(scene, data, siteMat) {
     scenery.push(...shaped);
     group.add(...shaped);
   }
+  if (data.landmarks?.length) group.add(landmarkLabels(data, u));
 
   // ---------- power lines ----------
   const H = TERRAIN.pylonHeight * vs;
@@ -210,6 +212,7 @@ export function buildWorldView(scene, data, siteMat) {
     group.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material && o.material !== siteMat) o.material.dispose();
+      if (o.isSprite) o.material.map?.dispose(); // a landmark's name
       if (o.isInstancedMesh) o.dispose();
     });
   }

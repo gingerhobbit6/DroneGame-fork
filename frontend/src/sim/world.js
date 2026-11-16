@@ -47,7 +47,7 @@ export const canRoof = (def) => (def.role === 'sensor' || def.kind === 'jammer')
 // How far above the ground, in metres, this system stands at a point of this world: the roof's height where it may stand on one.
 export const roofOn = (world, def, xm, zm) => (canRoof(def) ? world.roofAt(xm, zm) : 0);
 
-export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null, outlines = null }) {
+export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null, outlines = null, landmarks = [] }) {
   const at = (i, j) => j * N + i;
 
   function groundAt(x, z) { // bilinear
@@ -90,7 +90,7 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
     if (!onBuilding(x, z)) return 0;
     const b = buildingAt(x, z, 0);
     if (!drawn) return b ? b.h : bldg[cellOf(x, z)];
-    return b ? Math.max(1, groundAt(b.x, b.z) + b.h - groundAt(x, z)) : 0;
+    return b ? Math.max(1, groundAt(b.x, b.z) + b.h - (b.roof || 0) - groundAt(x, z)) : 0; // a pointed roof's eaves: nothing stands on its slope
   }
   // Buildings filed by 100 m square on first use: a real map can hold half a million, too many to scan for every point asked about.
   // Each is filed under every square its footprint can reach, in list order, so the first match is the one a full scan finds.
@@ -122,6 +122,7 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
   return {
     seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo, // geo: where a real world is on the grid, or null
     outlines, // the true shape of each building that has an `o`, as outlines.js reads them, or null
+    landmarks, // { text, x, z }: the names of notable buildings, from a real map's OpenStreetMap buildings
     groundAt, cellOf, los, onBuilding, buildingAt, roofAt,
     indoors: (b, x, z) => b.o === undefined || onOutline(outlines, b, x, z), // whether a point in a building's box is under its roof
     coverAt: (x, z) => cover[cellOf(x, z)],

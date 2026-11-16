@@ -483,6 +483,10 @@ Alex then asked for placing itself to be easier: to see, zoomed in, where a syst
 
 Looking at this on London found a fault in the outlines work of the same day. The game hands a pack to the rules field by field, and the outlines were not among the fields, so the game itself had still been playing on boxes while every test, which built a world straight from the pack, passed. The first look at the screen had been misread. The game now passes them on, and one test loads a pack the way the game does.
 
+Alex then asked whether the MOD Main Building, Big Ben, Downing Street and Parliament could be told apart. They could not: OS OpenMap Local draws the Palace of Westminster, tower and all, as one 35 m block, puts 10 Downing Street inside a block of 24,500 m², and names schools and churches but none of these. OpenStreetMap has them, with parts and heights (Elizabeth Tower 96 m, with a pyramidal roof), and Alex agreed to its licence. A build or reshape can now take an OpenStreetMap extract: its buildings and parts replace the OS blocks they cover, parts can start above the ground and rise to a point, and notable buildings carry their names, drawn over them in the game. The grids do not change, so nothing saved is lost and line of sight is as it was. The licence asks for a credit, which travels in the pack, and makes a pack built this way share-alike.
+
+London was then rebuilt from Geofabrik's Greater London extract. On screen at Westminster, Elizabeth Tower rose to its point beside the Palace, Westminster Hall and Portcullis House, all in their true shapes. But the first labels did not help: 400 names, nearest first, piled into an unreadable heap across Whitehall, with four Downing Street houses on one spot and statues and pubs crowding out the big buildings. Labels now go to the biggest buildings within 1.5 km, with none close to another, and the gap grows with distance.
+
 ## Numbers at the end of Phase 8
 
 | | Before | After |

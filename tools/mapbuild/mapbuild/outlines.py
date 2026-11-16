@@ -14,7 +14,8 @@ import shapely
 BOX_FILLS = 0.98  # a building filling this much of its box is drawn as the box, which is most houses
 SIMPLIFY_M = 0.5
 MAX_CORNERS = 1024  # a building: MAX_CORNERS in frontend/src/sim/outlines.js, which refuses a pack with more. London's largest has 323
-SLACK = 5  # tenths of a metre a corner may lie past its box, for rounding: the game allows 10
+MAX_BYTES = 16 * 1024 * 1024  # MAX_OUTLINES in frontend/src/api/pack-store.js, which refuses a larger section
+SLACK = 5 # tenths of a metre a corner may lie past its box, for rounding: the game allows 10
 POLYGON = 3
 
 
@@ -25,8 +26,9 @@ def encode(rows: list, shapes, east: int, north: int) -> bytes:
     if count:
         box = np.array([[row[0], row[1], row[2] * row[3], np.hypot(row[2], row[3]) * 5] for row in rows], dtype="float64")  # x, z, area, and half its diagonal in tenths of a metre
         shapes = shapely.simplify(np.asarray(shapes, dtype=object), SIMPLIFY_M)
-        # shortcut: a building in several parts keeps its box. OS OpenMap Local has none; give each part its rings if a source does
-        wanted = np.flatnonzero((shapely.get_type_id(shapes) == POLYGON) & (shapely.area(shapes) < BOX_FILLS * box[:, 2]))
+        # shortcut: a building in several parts keeps its box. osm.read gives each piece its own row, and OS OpenMap Local has none
+        raised = np.array([len(row) > 6 for row in rows])  # a part off the ground or with a pointed roof: the game draws those only from outlines
+        wanted = np.flatnonzero((shapely.get_type_id(shapes) == POLYGON) & ((shapely.area(shapes) < BOX_FILLS * box[:, 2]) | raised))
         rings, owner = shapely.get_rings(shapes[wanted], return_index=True)
         points, ring = shapely.get_coordinates(rings, return_index=True)
         repeat = np.r_[ring[1:] != ring[:-1], True] if len(ring) else np.zeros(0, bool)  # a ring ends on its first corner again
@@ -38,6 +40,9 @@ def encode(rows: list, shapes, east: int, north: int) -> bytes:
         unfit = (np.bincount(of_ring, minlength=count) > 255) | (np.bincount(of_point, minlength=count) > MAX_CORNERS)
         unfit[of_ring[corners < 3]] = True
         unfit[of_point[np.hypot(steps[:, 0], steps[:, 1]) > np.minimum(box[of_point, 3] + SLACK, 32000)]] = True
+        # past the game's limit, the furthest from the middle keep their boxes: rows come nearest first
+        cost = np.where(unfit, 0, np.bincount(of_ring, minlength=count) * 2 + np.bincount(of_point, minlength=count) * 4)
+        unfit |= 12 + count + count % 2 + np.cumsum(cost) > MAX_BYTES
         rings_of = np.bincount(of_ring[~unfit[of_ring]], minlength=count).astype("uint8")
         corners_of, offsets = corners[~unfit[of_ring]].astype("uint16"), steps[~unfit[of_point]].astype("int16")
     return (struct.pack("<3I", count, len(corners_of), len(offsets)) + rings_of.tobytes() + b"\0" * (count % 2)
