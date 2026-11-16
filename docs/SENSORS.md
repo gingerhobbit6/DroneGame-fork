@@ -11,6 +11,7 @@ This is the inventory of every sensor the defender can buy: radars, RF detectors
 - [RF detectors](#rf-detectors)
 - [EO/IR cameras](#eoir-cameras)
 - [Acoustic sensors](#acoustic-sensors)
+- [Added in November 2026](#added-in-november-2026)
 - [The perimeter sensor](#the-perimeter-sensor)
 - [Limits and simplifications](#limits-and-simplifications)
 - [Where this lives in the code](#where-this-lives-in-the-code)
@@ -21,7 +22,7 @@ The tables below were generated from the config modules by a script, so the numb
 
 - **Where the numbers live.** Each sensor is an entry in `SENSORS` ([`sensors.js:7`](../frontend/src/sim/config/sensors.js#L7)), `UK_SYSTEMS` ([`uk-systems.js:4`](../frontend/src/sim/config/uk-systems.js#L4)) or `EU_SYSTEMS` ([`eu-systems.js:4`](../frontend/src/sim/config/eu-systems.js#L4)), all merged into `STRUCTURES` ([`systems.js:9`](../frontend/src/sim/config/systems.js#L9)). Each kind has a small (S), medium (M) and large (L) entry with no `variantOf`. Each of those is itself modelled on a named product. Further real products of a kind carry `variantOf`, naming the size they stand beside. The purchase bar lists each kind's systems in the order of `TOOLBAR` ([`systems.js:13`](../frontend/src/sim/config/systems.js#L13)) and starts on the medium entry ([`systems.js:24`](../frontend/src/sim/config/systems.js#L24)). The **System** column is the config id, linked to its entry.
 - **Money.** Config holds US dollars, as the sources quote them. The game shows pounds at 0.75 to the dollar ([`economy.js:26`](../frontend/src/sim/economy.js#L26)), and so do these tables. Buying a sensor comes out of the same single budget as everything else: see [EFFECTORS.md](EFFECTORS.md#money-and-the-budget).
-- **Range.** The `published` figure from the sources, times `WORLD.rangeScale`, which is 1 ([`systems.js:27`](../frontend/src/sim/config/systems.js#L27), [`world.js:24`](../frontend/src/sim/config/world.js#L24)). It holds in an open field, on the standard mast, against the reference drone: a small quadcopter with a radar cross-section of 0.01 m², 0.35 m across (`SENSING`, [`world.js:74`](../frontend/src/sim/config/world.js#L74)). Where you place the sensor, terrain, trees, weather and your own jamming cut it down.
+- **Range.** The `published` figure from the sources, times `WORLD.rangeScale`, which is 1 ([`systems.js:27`](../frontend/src/sim/config/systems.js#L27), [`world.js:27`](../frontend/src/sim/config/world.js#L27)). It holds in an open field, on the standard mast, against the reference drone: a small quadcopter with a radar cross-section of 0.01 m², 0.35 m across (`SENSING`, [`world.js:77`](../frontend/src/sim/config/world.js#L77)). Where you place the sensor, terrain, trees, weather and your own jamming cut it down.
 - **Detection chance.** At its range, one scan detects the reference drone about 86% of the time: the chance is 1 / (1 + (distance / (reach x 1.35))^6), and nothing is detected beyond 2.2 times the open-field reach ([`sensors.js:82`](../frontend/src/sim/network/sensors.js#L82)).
 - **False alarms per scan.** The chance that one scan also reports something that is not there ([`sensors.js:206`](../frontend/src/sim/network/sensors.js#L206)).
 - **Error.** The 1-sigma bearing (az), elevation (el) and range error on a strong signal, from `sapient.noise` ([`sensors.js:139`](../frontend/src/sim/network/sensors.js#L139)). It grows as the signal weakens, to about 2.2 times the figure at the edge of reach ([`site-range.js:68`](../frontend/src/sim/site-range.js#L68)). Where a figure is missing, the sensor does not measure that quantity.
@@ -87,7 +88,7 @@ That gives each sensor's open-field reach against each type, as the Unit panel s
 
 A radar reports range, bearing and radial velocity, and elevation unless it is set to 2D. It is the only sensor that places a drone on its own and the only one that sees a silent drone far out, so most laydowns build round one.
 
-- **Coverage.** A rotating radar (the IRIS and the Giraffe 1X) sees all round. A fixed-panel radar sees its arc per panel, the panels side by side and centred on its facing ([`sensor-model.js:32`](../frontend/src/sim/sensor-model.js#L32)). Left unset, the facing points away from what you defend ([`laydown.js:26`](../frontend/src/sim/laydown.js#L26)). The beam runs from 10° below the horizon ([`sensor-model.js:5`](../frontend/src/sim/sensor-model.js#L5)) up to the elevation it covers, less those 10°, so a drone close overhead can be above it.
+- **Coverage.** A rotating radar (the IRIS and the Giraffe 1X) sees all round. A fixed-panel radar sees its arc per panel, the panels side by side and centred on its facing ([`sensor-model.js:32`](../frontend/src/sim/sensor-model.js#L32)). Left unset, the facing points away from what you defend ([`laydown.js:29`](../frontend/src/sim/laydown.js#L29)). The beam runs from 10° below the horizon ([`sensor-model.js:5`](../frontend/src/sim/sensor-model.js#L5)) up to the elevation it covers, less those 10°, so a drone close overhead can be above it.
 - **Ground clutter.** A drone below `lowAlt` and further than `lowRange` from the radar, moving slower than 5 m/s, has its detection chance multiplied by 0.3 ([`site-range.js:77`](../frontend/src/sim/site-range.js#L77), [`sensors.js:76`](../frontend/src/sim/network/sensors.js#L76)). `lowRange` is scaled by the ground under the drone: 1.5 over open ground or water, 0.7 over forest, 0.5 over buildings or a power-line corridor ([`site-range.js:12`](../frontend/src/sim/site-range.js#L12)). The 5 m/s threshold stands for a Doppler filter and is an assumption. The four generic drone types fly at 18 to 45 m/s, so this rule mainly catches a drone that slows or hovers; terrain and trees hide low flyers through line of sight instead (see [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md)).
 - **Micro-Doppler.** A radar with a micro-Doppler classifier names a track multirotor or fixed wing inside half its reach ([`sensor-model.js:29`](../frontend/src/sim/sensor-model.js#L29)). The IRIS and the A400 have one as standard; the others can be fitted with one.
 - **Rain.** In rain and haze a radar keeps 100% of its range in S band, 95% in X band, 85% in Ku band and 75% in K band ([`conditions.js:17`](../frontend/src/sim/conditions.js#L17)).
@@ -210,9 +211,22 @@ Where each range comes from:
 | [`acoustic`](../frontend/src/sim/config/sensors.js#L289) | A US Air Force minimum of 500 m against Group 1 drones | A buyer’s requirement and a competitor’s overview, not a measured figure | ASSUMPTION: tune this yourself | [US Air Force notice: Discovair G2+](https://app.govly.com/public/opportunities/16844233); [Robin Radar: acoustic sensors](https://www.robinradar.com/blog/acoustic-sensors-drone-detection) |
 | [`acoustic_l`](../frontend/src/sim/config/sensors.js#L307) | Assumed against a small FPV drone; the press figure names no drone | A press report of the maker’s claims | Press report of a manufacturing cost | [The Telegraph, reprinted: acoustic sensors](https://www.lucorg.com/?p=17063) |
 
+## Added in November 2026
+
+From [`field-systems.js`](../frontend/src/sim/config/field-systems.js), each with its sources in the Sources tab.
+
+| id | Product | Kind | Range | What is published, and what is assumed |
+|---|---|---|---|---|
+| `rf_rfpatrol` | DroneShield RfPatrol Mk2 | Wearable passive RF detector | 2 km | Passive, body-worn, alerts by sound, vibration and light, 1.2 kg; up to 1 km urban and 4 km rural. Its bands, library and reporting over the soldier's radio are assumed |
+| `rf_chuyka` | BlueBird Chuyka 3.0 | Handheld FPV video receiver | 5.3 km quoted; 4 km on 5.8 GHz video | Analogue video at 1.2, 3.3 and 5.8 GHz, a 4 to 8 s scan, up to 4 km, about $584. It hears video only, so a drone's control link gives it nothing, and it gives only a rough bearing (±30°). Reporting over the soldier's radio is assumed |
+| `camera_podview` | Overview PodView2600 | EO/IR pod with edge AI | 1.9 km | 4K 50x camera, LWIR, laser rangefinder, 720°/s pan and tilt, SAPIENT. Range by the cameras' own rule for 3,840 pixels across 10°; views, mast and price assumed |
+| `radar_xenta` | Weibel XENTA-M5 | Doppler air defence radar | 10 km | 75 km instrumented, 240 W GaN, 60° elevation. No drone range is published for the M5: 10 km is its civil sister's high-power figure |
+
+**CORTEXA GUARDIAN.** Roke's CORTEXA GUARDIAN puts a PodView with four Echodyne EchoGuard radars on one mast, fused by its RapidEO software. The EchoGuard is `radar_s`, which now takes up to four panels, so CORTEXA is `radar_s` with four panels beside `camera_podview`. Systems are kept 60 m apart, but a camera may share a radar's mast: place the PodView within 60 m of the EchoGuard and it goes on the EchoGuard's mast, at its height, 1.5 m to the side ([`laydown.js`](../frontend/src/sim/laydown.js), `mastHost`). One camera and one radar to a mast.
+
 ## The perimeter sensor
 
-The site has its own close-in sensor, which is not bought and cannot be moved: a SAPIENT proximity node at the station with a 150 m range on a 3 m mast ([`world.js:110`](../frontend/src/sim/config/world.js#L110), [`index.js:89`](../frontend/src/sim/network/index.js#L89)). It detects a drone within 150 m horizontally on 98% of its scans, whatever the terrain ([`sensors.js:67`](../frontend/src/sim/network/sensors.js#L67)). Its figures are an assumption, labelled so in config. It stays at the station even when you draw an area to defend elsewhere.
+The site has its own close-in sensor, which is not bought and cannot be moved: a SAPIENT proximity node at the station with a 150 m range on a 3 m mast ([`world.js:113`](../frontend/src/sim/config/world.js#L113), [`index.js:89`](../frontend/src/sim/network/index.js#L89)). It detects a drone within 150 m horizontally on 98% of its scans, whatever the terrain ([`sensors.js:67`](../frontend/src/sim/network/sensors.js#L67)). Its figures are an assumption, labelled so in config. It stays at the station even when you draw an area to defend elsewhere.
 
 ## Limits and simplifications
 
@@ -227,6 +241,7 @@ The site has its own close-in sensor, which is not bought and cannot be moved: a
 
 - [`config/sensors.js`](../frontend/src/sim/config/sensors.js): the S, M and L entries of each sensor kind and the Dedrone, Elysion and A800 variants.
 - [`config/uk-systems.js`](../frontend/src/sim/config/uk-systems.js) and [`config/eu-systems.js`](../frontend/src/sim/config/eu-systems.js): the Blighter A400, Giraffe 1X and Airfence.
+- [`config/field-systems.js`](../frontend/src/sim/config/field-systems.js): the Chuyka, PodView and XENTA-M5, with the shotguns and the VEPR dome.
 - [`config/systems.js`](../frontend/src/sim/config/systems.js): `STRUCTURES`, the purchase bar (`TOOLBAR`) and the range scale.
 - [`config/tx-power.js`](../frontend/src/sim/config/tx-power.js): rated transmit power of radars and jammers.
 - [`site-range.js`](../frontend/src/sim/site-range.js): reach against each drone and along a real path, clutter and error growth.

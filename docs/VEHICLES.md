@@ -27,7 +27,7 @@ Each system has a `mobile` field: `'manpack'` is drawn on a tripod, `'vehicle'` 
 
 Once placed, a system stays where it is for the whole run. The only systems that move are a patrol's escort.
 
-The generated world's trees are 12 to 20 m tall ([`world.js:55`](../frontend/src/sim/config/world.js#L55)), and trees within 50 m of a sensor or weapon are taken as cleared ([`world.js:61`](../frontend/src/sim/config/world.js#L61)). How trees and terrain block each kind of system is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
+The generated world's trees are 12 to 20 m tall ([`world.js:58`](../frontend/src/sim/config/world.js#L58)), and trees within 50 m of a sensor or weapon are taken as cleared ([`world.js:64`](../frontend/src/sim/config/world.js#L64)). How trees and terrain block each kind of system is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
 
 | System | Kind | Stands on | Works from | Mast limits (m) | Rides in a patrol | Armour | Health |
 |---|---|---|---|---|---|---|---|
@@ -98,15 +98,15 @@ Three vehicles can carry a system, in a patrol's column or parked from a deploym
 |---|---|---|---|---|
 | Patria 6x6 | heavy | 3.5 | 2 | Armoured six-wheeler, 7.5 by 2.9 m, over 100 km/h on roads. Carries anything that rides in a patrol. |
 | Toyota Hilux | medium | 3 | 1 | Double-cab pickup, 5.3 by 1.9 m, its system on the load bed. Carries light and medium systems. |
-| Mule UGV | light | 2 | 1 | A tracked uncrewed carrier in the Milrem THeMIS class, 2.5 by 2.0 m, 20 km/h, up to 1,200 kg. Carries light systems. |
+| Milrem THeMIS (`themis`) | light | 2 | 1 | Milrem Robotics' tracked uncrewed ground vehicle: 2.47 by 2.04 m, 1.17 m high, 1,650 kg, 20 km/h, 750 kg rated payload (1,200 kg at most), from [Milrem](https://milremrobotics.com/product/themis-transport). Carries light systems. |
 
 Each system that can ride is given a class by weight and how it is shown mounted, an assumption (`MOUNTS`, [`patrol.js:35`](../frontend/src/sim/config/patrol.js#L35)): light rides on any vehicle, medium on a Hilux or a Patria, heavy only on a Patria. The two crewed machine guns are medium because the gunner stands in the back, so they cannot go on the uncrewed Mule. Systems drawn on their own vehicles but missing from `MOUNTS` (the Gepard, the LOCUST and the RapidDestroyer) cannot join a patrol.
 
 - **Vehicles cost nothing.** The budget is for counter-drone systems, so only the system on a vehicle is charged ([`patrol.js:50`](../frontend/src/sim/patrol.js#L50)).
 - **Armour.** A system on a Patria takes half the damage of a strike, the same as a system with armour of its own; the higher of the two counts ([`targeting.js:95`](../frontend/src/sim/targeting.js#L95)).
-- **Mast on a vehicle.** A system with a mast is set to the vehicle's mast height ([`laydown.js:76`](../frontend/src/sim/laydown.js#L76)). That value then passes through the unit's mast limits and mast price like any other setting ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)). So a radar or camera whose lowest allowed mast is 5 m stands at 5 m on any vehicle, not at the vehicle's 2 to 3.5 m, and it costs less because its mast is lower than standard. The table shows what each system ends up with on each vehicle, worked out by the game's own functions:
+- **Mast on a vehicle.** A system with a mast is set to the vehicle's mast height ([`laydown.js:86`](../frontend/src/sim/laydown.js#L86)). That value then passes through the unit's mast limits and mast price like any other setting ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)). So a radar or camera whose lowest allowed mast is 5 m stands at 5 m on any vehicle, not at the vehicle's 2 to 3.5 m, and it costs less because its mast is lower than standard. The table shows what each system ends up with on each vehicle, worked out by the game's own functions:
 
-| System | Class | Standard mast and price | Patria 6x6 | Toyota Hilux | Mule UGV |
+| System | Class | Standard mast and price | Patria 6x6 | Toyota Hilux | Milrem THeMIS |
 |---|---|---|---|---|---|
 | [`rf_s`](../frontend/src/sim/config/sensors.js#L137) | light | 1.5 m, £7,500 | 3.5 m, £7,725 | 3 m, £7,669 | 2 m, £7,556 |
 | [`rf`](../frontend/src/sim/config/sensors.js#L110) | light | 9 m, £30,000 | 3.5 m, £27,525 | 3 m, £27,300 | 2 m, £26,850 |
@@ -130,7 +130,7 @@ Each system that can ride is given a class by weight and how it is shown mounted
 | [`missile_paladin`](../frontend/src/sim/config/uk-systems.js#L155) | heavy | £2,250,000 | £2,250,000 | cannot carry | cannot carry |
 | [`gun_skyranger`](../frontend/src/sim/config/eu-systems.js#L65) | heavy | £9,000,000 | £9,000,000 | cannot carry | cannot carry |
 
-A deployment pack can hold vehicles. The pack tray offers each one with a system from the pack that it can carry, to drag onto the map ([`UnitTray.jsx:15`](../frontend/src/ui/account/UnitTray.jsx#L15)); placing refuses a system the vehicle cannot carry ([`laydown.js:79`](../frontend/src/sim/laydown.js#L79)). A parked vehicle does not move.
+A deployment pack can hold vehicles. The pack tray offers each one with a system from the pack that it can carry, to drag onto the map ([`UnitTray.jsx:15`](../frontend/src/ui/account/UnitTray.jsx#L15)); placing refuses a system the vehicle cannot carry ([`laydown.js:90`](../frontend/src/sim/laydown.js#L90)). A parked vehicle does not move.
 
 ## Patrols and escorts
 
@@ -153,7 +153,7 @@ A new patrol's column is a Hilux with a Blighter A800 40 m ahead of the lead sol
 
 **How it moves** ([`patrol.js:117`](../frontend/src/sim/patrol.js#L117)). From the first wave the patrol walks to the end of its route, waits, walks back, and holds at the start until the next wave. Every member, vehicles included, follows the route at its own place in the formation, so the column bends round turns ([`formation.js:22`](../frontend/src/sim/formation.js#L22)). Sensors work on the move. While any weapon in the column has an engagement task the whole patrol halts; a jammer does not halt it ([`patrol.js:120`](../frontend/src/sim/patrol.js#L120)).
 
-**What it costs.** The escort's systems are charged at their price as set up on their vehicles, each networked one is wired to Starlink (£262) as the patrol starts, and the fusion node gets a Starlink terminal if it has none ([`patrol.js:57`](../frontend/src/sim/patrol.js#L57)). The affordability check beforehand uses the same prices ([`patrol.js:52`](../frontend/src/sim/patrol.js#L52)), so a patrol that passes it can be paid for, terminals included. Clearing the patrol before the first wave refunds the escort's systems and their terminals; the fusion node keeps its terminal ([`patrol.js:77`](../frontend/src/sim/patrol.js#L77)). An escort cannot be sold on its own ([`laydown.js:94`](../frontend/src/sim/laydown.js#L94)).
+**What it costs.** The escort's systems are charged at their price as set up on their vehicles, each networked one is wired to Starlink (£262) as the patrol starts, and the fusion node gets a Starlink terminal if it has none ([`patrol.js:57`](../frontend/src/sim/patrol.js#L57)). The affordability check beforehand uses the same prices ([`patrol.js:52`](../frontend/src/sim/patrol.js#L52)), so a patrol that passes it can be paid for, terminals included. Clearing the patrol before the first wave refunds the escort's systems and their terminals; the fusion node keeps its terminal ([`patrol.js:77`](../frontend/src/sim/patrol.js#L77)). An escort cannot be sold on its own ([`laydown.js:164`](../frontend/src/sim/laydown.js#L164)).
 
 With a patrol set, static systems from the purchase bar stand anywhere inside its corridor and stay put, and the patrol, not the station, is what the enemy attacks.
 
@@ -187,10 +187,10 @@ Deployment packs record a military unit's systems, vehicles and people, from a f
 
 ## Placement rules
 
-Why a system can or cannot go at a spot ([`laydown.js:43`](../frontend/src/sim/laydown.js#L43)):
+Why a system can or cannot go at a spot ([`laydown.js:53`](../frontend/src/sim/laydown.js#L53)):
 
 - Only before the first wave: after that the laydown is locked ([`lock.js:5`](../frontend/src/sim/lock.js#L5)).
-- At most 200 systems, which is what a save holds (`BUILD.maxSystems`, [`world.js:39`](../frontend/src/sim/config/world.js#L39)).
+- At most 200 systems, which is what a save holds (`BUILD.maxSystems`, [`world.js:42`](../frontend/src/sim/config/world.js#L42)).
 - Defending the station: no closer than 250 m and no further than 2,500 m from it (`minDist`, `maxDist`, [`attack-area.js:10`](../frontend/src/sim/attack-area.js#L10)).
 - With a drawn area to defend or a patrol, anywhere on the map, with no minimum distance; with a patrol, inside its corridor.
 - Not on a building, not in water, and not on ground steeper than a slope of 0.4.
@@ -198,11 +198,11 @@ Why a system can or cannot go at a spot ([`laydown.js:43`](../frontend/src/sim/l
 - With a deployment pack deployed, only systems in its kit, and no more of each than it holds.
 - Without a pack, its price must fit the budget left.
 
-Clicking to sell removes the nearest system within 150 m and refunds its price and terminal ([`laydown.js:91`](../frontend/src/sim/laydown.js#L91)). A saved laydown is refused if it costs more than the budget at today's prices ([`laydown.js:126`](../frontend/src/sim/laydown.js#L126)).
+Clicking to sell removes the nearest system within 150 m and refunds its price and terminal ([`laydown.js:161`](../frontend/src/sim/laydown.js#L161)). A saved laydown is refused if it costs more than the budget at today's prices ([`laydown.js:195`](../frontend/src/sim/laydown.js#L195)).
 
 ## Unit settings
 
-Each placed system has settings that change how it works, each with a cost: a price, older data, a louder signature or more false alarms. One table drives the panel, the limits, the prices and what loads from a save (`UNIT_FIELDS`, [`unit-config.js:44`](../frontend/src/sim/unit-config.js#L44)). A setting can be changed only before the first wave; the difference in price is charged or refunded at once, and a change the budget cannot pay for is refused ([`laydown.js:198`](../frontend/src/sim/laydown.js#L198)). Only values that differ from standard are saved. A saved value is untrusted: only fields offered for that system are read, a choice must be one of its options, and a number is clamped to its limits and snapped to its step ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)).
+Each placed system has settings that change how it works, each with a cost: a price, older data, a louder signature or more false alarms. One table drives the panel, the limits, the prices and what loads from a save (`UNIT_FIELDS`, [`unit-config.js:44`](../frontend/src/sim/unit-config.js#L44)). A setting can be changed only before the first wave; the difference in price is charged or refunded at once, and a change the budget cannot pay for is refused ([`laydown.js:253`](../frontend/src/sim/laydown.js#L253)). Only values that differ from standard are saved. A saved value is untrusted: only fields offered for that system are read, a choice must be one of its options, and a number is clamped to its limits and snapped to its step ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)).
 
 | Setting | Offered on | Choices or limits | Effect and price |
 |---|---|---|---|
@@ -294,12 +294,12 @@ The lowest transmit power is a tenth of the rated output, rounded to a step of a
 
 Settings that can be changed at any time, wave or not:
 
-- **Jamming bands.** Which of its fitted bands a jammer jams ([`laydown.js:265`](../frontend/src/sim/laydown.js#L265)).
-- **Jam by hand.** A jammer switched by hand is on only while you switch it on ([`laydown.js:285`](../frontend/src/sim/laydown.js#L285)).
+- **Jamming bands.** Which of its fitted bands a jammer jams ([`laydown.js:312`](../frontend/src/sim/laydown.js#L312)).
+- **Jam by hand.** A jammer switched by hand is on only while you switch it on ([`laydown.js:344`](../frontend/src/sim/laydown.js#L344)).
 
 Names, callsigns and the network are also set per unit before the first wave:
 
-- **Name and callsign.** A name is up to 40 characters, with control characters removed ([`unit-config.js:313`](../frontend/src/sim/unit-config.js#L313)). A callsign is up to 12 letters, digits, spaces or dashes, starting with a letter or digit, and must not be in use ([`unit-config.js:314`](../frontend/src/sim/unit-config.js#L314), [`laydown.js:215`](../frontend/src/sim/laydown.js#L215)).
+- **Name and callsign.** A name is up to 40 characters, with control characters removed ([`unit-config.js:313`](../frontend/src/sim/unit-config.js#L313)). A callsign is up to 12 letters, digits, spaces or dashes, starting with a letter or digit, and must not be in use ([`unit-config.js:314`](../frontend/src/sim/unit-config.js#L314), [`laydown.js:270`](../frontend/src/sim/laydown.js#L270)).
 - **Network terminal.** Starlink (£262) or cellular (£450), and for cellular the band: 900 MHz, 1800 MHz or 3.5 GHz ([`comms.js:45`](../frontend/src/sim/config/comms.js#L45)). Crewed systems cannot be wired. How links work is in [SAPIENT.md](SAPIENT.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Limits and simplifications

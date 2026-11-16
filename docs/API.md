@@ -1,6 +1,6 @@
 # Backend API
 
-The HTTP API of the Site Guard backend: every route, what it accepts and returns, its status codes, and the rules that apply to all of them. It is for developers working on the frontend client, the backend or the tests. The route list was generated from the running application's OpenAPI schema on 2026-11-09 and checked against the code.
+The HTTP API of the Bombadil backend: every route, what it accepts and returns, its status codes, and the rules that apply to all of them. It is for developers working on the frontend client, the backend or the tests. The route list was generated from the running application's OpenAPI schema on 2026-11-09 and checked against the code.
 
 ## Contents
 
@@ -13,6 +13,7 @@ The HTTP API of the Site Guard backend: every route, what it accepts and returns
 - [Runs](#runs)
 - [Figure sets](#figure-sets)
 - [Map packs and builds](#map-packs-and-builds)
+- [Lab results](#lab-results)
 - [Health, schema and the game](#health-schema-and-the-game)
 - [Shared types and limits](#shared-types-and-limits)
 - [Limits and simplifications](#limits-and-simplifications)
@@ -26,7 +27,7 @@ The HTTP API of the Site Guard backend: every route, what it accepts and returns
 - **1 MiB cap.** A body over 1,048,576 bytes gets `413` `{"detail": "Request too large"}`. The declared `Content-Length` is checked first, and a non-numeric one is refused the same way. The bytes are then counted as they arrive, so a body that hides its size is still stopped ([`security.py:33`](../backend/app/security.py#L33)).
 - **Sessions.** Signing in or registering sets a cookie `sg_session` with `HttpOnly`, `SameSite=Strict` and `Path=/api` ([`routes/auth.py:40`](../backend/app/routes/auth.py#L40)). It is not `Secure`, because the game is served over plain http on localhost. With "keep me signed in" it has a `Max-Age` of 30 days; otherwise it is a browser-session cookie. The server forgets a session after 12 hours, or 30 days if remembered ([`accounts.py:20`](../backend/app/services/accounts.py#L20)). The token is 32 random bytes, and only its SHA-256 is stored.
 - **Cross-site requests.** There is no CSRF token. Instead: the cookie is `SameSite=Strict`, so another site's pages do not send it; writes must be JSON, which a cross-site form cannot send and a script can only send after a CORS preflight; and the server sends no CORS headers, so that preflight never succeeds. The host check covers the DNS rebinding route round these.
-- **Strict input.** Every request body refuses unknown fields and non-finite numbers (`Strict`, [`schemas.py:66`](../backend/app/schemas.py#L66)), and every string, list and number has a limit (see [Shared types and limits](#shared-types-and-limits)). Validation errors never echo the input back.
+- **Strict input.** Every request body refuses unknown fields and non-finite numbers (`Strict`, [`schemas.py:75`](../backend/app/schemas.py#L75)), and every string, list and number has a limit (see [Shared types and limits](#shared-types-and-limits)). Validation errors never echo the input back.
 - **Record ids** in a path are integers from 1 to 2^63 - 1. Anything else gets `422` ([`routes/api.py:17`](../backend/app/routes/api.py#L17)).
 - **Timestamps** (`created_at`, `updated_at`, `finished_at`, `last_sign_in`) are set by the server, as ISO 8601 text in UTC ([`records.py:15`](../backend/app/services/records.py#L15)).
 - **Money.** Costs and budgets are US dollars, as the game's config and simulation hold them. The game shows them in pounds at 0.75 ([`economy.js:26`](../frontend/src/sim/economy.js#L26)); the API does no conversion.
@@ -71,6 +72,9 @@ The HTTP API of the Site Guard backend: every route, what it accepts and returns
 | GET | `/api/v1/packs/build` | Yes | 200 |
 | POST | `/api/v1/packs/build` | Yes | 202 |
 | GET | `/api/v1/packs/{name}` | Yes | 200 |
+| GET | `/api/v1/lab` | Yes | 200 |
+| GET | `/api/v1/lab/laydowns/{name}` | Yes | 200 |
+| GET | `/api/v1/lab/report` | Yes | 200 |
 | GET | `/api/v1/openapi.json` | No | 200 |
 
 Which routers need a session is set where they are included ([`main.py:45`](../backend/app/main.py#L45)). The unit routes check it through their own dependency ([`routes/units.py:17`](../backend/app/routes/units.py#L17)), which also gives them the account id.
@@ -164,9 +168,9 @@ A laydown is a saved set of placed systems, wiring, people, the area to defend a
 | `PUT /laydowns/{laydown_id}` | `LaydownIn` | `200` `LaydownOut` |
 | `DELETE /laydowns/{laydown_id}` | | `204` |
 
-`LaydownIn` is `{ name: Name, world: Seed, spec: LaydownSpec, game_version: GameVersion }` ([`schemas.py:150`](../backend/app/schemas.py#L150)). `LaydownOut` is the summary plus `spec`. `world` is a terrain seed or a real-map id (see [ARCHITECTURE.md](ARCHITECTURE.md#how-a-world-is-chosen-and-built)).
+`LaydownIn` is `{ name: Name, world: Seed, spec: LaydownSpec, game_version: GameVersion }` ([`schemas.py:191`](../backend/app/schemas.py#L191)). `LaydownOut` is the summary plus `spec`. `world` is a terrain seed or a real-map id (see [ARCHITECTURE.md](ARCHITECTURE.md#how-a-world-is-chosen-and-built)).
 
-`LaydownSpec` ([`schemas.py:110`](../backend/app/schemas.py#L110)) is the shape of `captureLaydown()` in [`laydown.js`](../frontend/src/sim/laydown.js):
+`LaydownSpec` ([`schemas.py:145`](../backend/app/schemas.py#L145)) is the shape of `captureLaydown()` in [`laydown.js`](../frontend/src/sim/laydown.js):
 
 | Field | Rule |
 |---|---|
@@ -180,10 +184,11 @@ A laydown is a saved set of placed systems, wiring, people, the area to defend a
 | `people` | Optional. Up to 50 `{ x, z: Coordinate, count: 1 to 500, protection: Protection, role?: "military" }` |
 | `zone` | Optional. 3 to 32 points `[x, z]` of `Coordinate`: the area to defend |
 | `patrol` | Optional. 2 to 32 points `[x, z]`: a patrol route ([PATROL_MODE.md](PATROL_MODE.md)) |
-| `patrolColumn` | Optional. 1 to 6 escorts `{ vehicle: PatrolVehicle, system: SystemId, gap: -200 to 200 m, side?: -100 to 100 m }` |
-| `patrolPlan` | Optional. `{ width, formation }`: `width` 20 to 1,000 m, `formation` one of `file`, `staggered` or `wedge` |
+| `patrolColumn` | Optional. Up to 6 vehicles and 24 soldiers carrying systems: `{ vehicle: "patria", "hilux", "themis" or "foot", system: SystemId, also?: up to 2 more SystemId, gap: -200 to 200 m, side?: -100 to 100 m, soldier?: 0 to 99 }`. `soldier` is a carrier on foot's place in the formation, and no two share one |
+| `patrolPlan` | Optional. `{ width, formation, type?, spacing? }`: `width` 20 to 1,000 m, `formation` one of `file`, `staggered` or `wedge`, `type` one of `dismounted`, `mounted` or `mixed` (the default), `spacing` 2 to 30 m between members, or 10 to 80 m mounted |
+| `engageRules` | Optional. Rules of engagement: `{ SystemId: [drone type or "unknown", ...] }`, the drone types each weapon must not fire at. Left out when everything is allowed |
 
-`PlacedSystem` ([`schemas.py:70`](../backend/app/schemas.py#L70)):
+`PlacedSystem` ([`schemas.py:79`](../backend/app/schemas.py#L79)):
 
 | Field | Rule |
 |---|---|
@@ -211,7 +216,7 @@ A run is the record of a finished game, made by the browser when the run ends ([
 | `GET /runs/{run_id}` | | `200` `RunOut` |
 | `DELETE /runs/{run_id}` | | `204` |
 
-`RunIn` ([`schemas.py:170`](../backend/app/schemas.py#L170)):
+`RunIn` ([`schemas.py:211`](../backend/app/schemas.py#L211)):
 
 | Field | Rule |
 |---|---|
@@ -238,7 +243,7 @@ A figure set is a named set of edits to the researched figures, as exported by t
 | `GET /figure-sets/{figure_set_id}` | | `200` `FigureSetOut`: the summary plus `figures` |
 | `DELETE /figure-sets/{figure_set_id}` | | `204` |
 
-`Figures` ([`schemas.py:131`](../backend/app/schemas.py#L131)) is the shape of `exportFigures()` in [`figures.js`](../frontend/src/sim/config/figures.js), holding only figures that differ from the researched ones:
+`Figures` ([`schemas.py:172`](../backend/app/schemas.py#L172)) is the shape of `exportFigures()` in [`figures.js`](../frontend/src/sim/config/figures.js), holding only figures that differ from the researched ones:
 
 | Field | Rule |
 |---|---|
@@ -272,6 +277,18 @@ The disk checks run before a build starts and again every second while it runs; 
 
 **Fetching a file.** `name` must match `^[A-Za-z0-9_-]{1,64}\.sgmap$` and be a file in the packs folder; anything else is `404` ([`services/packs.py:18`](../backend/app/services/packs.py#L18)), so a request cannot reach any other file.
 
+## Lab results
+
+Read-only, for what [`frontend/tools/lab`](../frontend/tools/lab/lab.mjs) writes in `frontend/lab-results/` (set `SITE_GUARD_LAB` to read another folder). The Lab tab in the game uses these ([`routes/lab.py`](../backend/app/routes/lab.py)).
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /lab` | | `200` `{ "laydowns": [{ file, name, world, systems, lab }], "report": bool }`. One row per readable laydown file in `laydowns/`, those with a measured result first, best first. `lab` is what the search recorded for it (sites, waves on unseen seeds, cost, cost per £1 destroyed), or `null` |
+| `GET /lab/laydowns/{name}` | | `200` the laydown file, as JSON. `{name}` must be a plain `.json` file name in that folder, and the file must hold a laydown, or it is `404` |
+| `GET /lab/report` | | `200` the lab's report page, or `404` if none has been built |
+
+The report is one self-contained page with its own inline script and style. It is the only response sent with a looser `Content-Security-Policy`: it may run its own inline script and style, and may load or connect to nothing ([`security.py`](../backend/app/security.py)).
+
 ## Health, schema and the game
 
 | Route | Response |
@@ -286,25 +303,25 @@ From [`schemas.py`](../backend/app/schemas.py) and [`account_schemas.py`](../bac
 
 | Type | Rule | Line |
 |---|---|---|
-| `Name` | 1 to 100 characters, trimmed, no control characters | [`schemas.py:47`](../backend/app/schemas.py#L47) |
-| `Seed` | 1 to 64 characters, no control characters | [`schemas.py:48`](../backend/app/schemas.py#L48) |
-| `GameVersion` | `^[0-9A-Za-z.+-]{1,32}$` | [`schemas.py:49`](../backend/app/schemas.py#L49) |
-| `Coordinate` | -1,350 to 1,350 scene units (20 m a unit, so 27 km either way of the site) | [`schemas.py:29`](../backend/app/schemas.py#L29) |
-| `Count` | Integer, 0 to 1,000,000,000 | [`schemas.py:51`](../backend/app/schemas.py#L51) |
-| `Money` | -10^10 to 10^10, US dollars | [`schemas.py:52`](../backend/app/schemas.py#L52) |
-| `FigureKey` | `^[A-Za-z0-9_]{1,32}$` | [`schemas.py:55`](../backend/app/schemas.py#L55) |
-| `Figure` | 0 to 10^12 | [`schemas.py:56`](../backend/app/schemas.py#L56) |
+| `Name` | 1 to 100 characters, trimmed, no control characters | [`schemas.py:56`](../backend/app/schemas.py#L56) |
+| `Seed` | 1 to 64 characters, no control characters | [`schemas.py:57`](../backend/app/schemas.py#L57) |
+| `GameVersion` | `^[0-9A-Za-z.+-]{1,32}$` | [`schemas.py:58`](../backend/app/schemas.py#L58) |
+| `Coordinate` | -1,350 to 1,350 scene units (20 m a unit, so 27 km either way of the site) | [`schemas.py:38`](../backend/app/schemas.py#L38) |
+| `Count` | Integer, 0 to 1,000,000,000 | [`schemas.py:60`](../backend/app/schemas.py#L60) |
+| `Money` | -10^10 to 10^10, US dollars | [`schemas.py:61`](../backend/app/schemas.py#L61) |
+| `FigureKey` | `^[A-Za-z0-9_]{1,32}$` | [`schemas.py:64`](../backend/app/schemas.py#L64) |
+| `Figure` | 0 to 10^12 | [`schemas.py:65`](../backend/app/schemas.py#L65) |
 | `SystemId` | One of the 50 system ids in the game's catalogue | [`schemas.py:9`](../backend/app/schemas.py#L9) |
-| `Uplink` | `starlink`, `cellular` | [`schemas.py:15`](../backend/app/schemas.py#L15) |
-| `CellBand` | `B8`, `B3`, `n78` | [`schemas.py:16`](../backend/app/schemas.py#L16) |
-| `JamBand` | `control900`, `control24`, `video58`, `gnss` | [`schemas.py:17`](../backend/app/schemas.py#L17) |
-| `DroneTypeId` | `^[a-z][a-z0-9_]{0,31}$`. Shape only: the game keeps only ids it knows | [`schemas.py:19`](../backend/app/schemas.py#L19) |
-| `Protection` | `open`, `building`, `bunker` | [`schemas.py:21`](../backend/app/schemas.py#L21) |
-| `PatrolVehicle` | `patria`, `hilux`, `mule` | [`schemas.py:22`](../backend/app/schemas.py#L22) |
-| `Callsign` | `^[A-Za-z0-9][A-Za-z0-9 -]{0,11}$` | [`schemas.py:63`](../backend/app/schemas.py#L63) |
-| `Settings` | Up to 16 entries `{ FigureKey: value }`, where a value is a number from -150 to 10^12, a choice `^[a-z]{1,16}$`, up to 3 arcs `[from, to]` of whole degrees 0 to 359, or 1 to 4 `JamBand`. Shape and coarse bounds only: the game clamps each to the system's own limits on load | [`schemas.py:79`](../backend/app/schemas.py#L79) |
+| `Uplink` | `starlink`, `cellular` | [`schemas.py:16`](../backend/app/schemas.py#L16) |
+| `CellBand` | `B8`, `B3`, `n78` | [`schemas.py:17`](../backend/app/schemas.py#L17) |
+| `JamBand` | `control900`, `control24`, `video58`, `gnss` | [`schemas.py:18`](../backend/app/schemas.py#L18) |
+| `DroneTypeId` | `^[a-z][a-z0-9_]{0,31}$`. Shape only: the game keeps only ids it knows | [`schemas.py:20`](../backend/app/schemas.py#L20) |
+| `Protection` | `open`, `building`, `bunker` | [`schemas.py:23`](../backend/app/schemas.py#L23) |
+| `PatrolVehicle` | `patria`, `hilux`, `themis` | [`schemas.py:24`](../backend/app/schemas.py#L24) |
+| `Callsign` | `^[A-Za-z0-9][A-Za-z0-9 -]{0,11}$` | [`schemas.py:72`](../backend/app/schemas.py#L72) |
+| `Settings` | Up to 16 entries `{ FigureKey: value }`, where a value is a number from -150 to 10^12, a choice `^[a-z]{1,16}$`, up to 3 arcs `[from, to]` of whole degrees 0 to 359, or 1 to 4 `JamBand`. Shape and coarse bounds only: the game clamps each to the system's own limits on load | [`schemas.py:88`](../backend/app/schemas.py#L88) |
 
-The game's own limits are set to fit inside these: for example the game stops placing systems at 200, the most a save holds ([`world.js:39`](../frontend/src/sim/config/world.js#L39)). Tests compare the names and limits here with the game's config so the two cannot drift; see [DEVELOPING.md](DEVELOPING.md#values-copied-between-programs).
+The game's own limits are set to fit inside these: for example the game stops placing systems at 200, the most a save holds ([`world.js:42`](../frontend/src/sim/config/world.js#L42)). Tests compare the names and limits here with the game's config so the two cannot drift; see [DEVELOPING.md](DEVELOPING.md#values-copied-between-programs).
 
 ## Limits and simplifications
 

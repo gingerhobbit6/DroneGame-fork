@@ -1,6 +1,6 @@
 # Maps
 
-This document covers the ground Site Guard plays on: generated ground made from a seed, and real maps of Great Britain and Estonia cut from map packs. It explains every base map and overlay, how packs are built, stored, imported and checked, the grids and coordinate conversions, what reveals your area of interest to outside servers, the data licences, and the known limits. It is for players who want to know how far to trust the ground, and for developers who want to change the builder or the pack format. The plan and its history, including the measurements that shaped the design, are in [REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md).
+This document covers the ground Bombadil plays on: generated ground made from a seed, and real maps of Great Britain and Estonia cut from map packs. It explains every base map and overlay, how packs are built, stored, imported and checked, the grids and coordinate conversions, what reveals your area of interest to outside servers, the data licences, and the known limits. It is for players who want to know how far to trust the ground, and for developers who want to change the builder or the pack format. The plan and its history, including the measurements that shaped the design, are in [REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md).
 
 ## Contents
 
@@ -22,13 +22,13 @@ This document covers the ground Site Guard plays on: generated ground made from 
 
 ## Two kinds of ground
 
-Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:13`](../frontend/src/sim/config/world.js#L13)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
+Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:16`](../frontend/src/sim/config/world.js#L16)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
 
 | | Generated ground | Real map |
 |---|---|---|
 | Identity | Terrain seed, any string | `pack:<32 hex>:<easting>:<northing>:real` ([`world-pack.js:9`](../frontend/src/sim/world-pack.js#L9)) |
 | Posts | 2,701 x 2,701 | 2,701 x 2,701, cut from a larger pack |
-| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:30`](../frontend/src/sim/config/world.js#L30)) | Real latitude and longitude from the pack's fit |
+| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:33`](../frontend/src/sim/config/world.js#L33)) | Real latitude and longitude from the pack's fit |
 | Bearing datum | True north | Grid north ([`core.js:12`](../frontend/src/sim/network/core.js#L12)) |
 | Base maps | Its own colouring only | Eight, plus overlays |
 | Needs a download | No | A pack, built once or imported |
@@ -39,7 +39,7 @@ Pictures, base maps and overlays never reach the rules, so changing them mid-run
 
 [`generateTerrain`](../frontend/src/sim/terrain.js#L54) makes the ground from the terrain seed, which is separate from the scenario seed. Change it under **Advanced: scenario and terrain seeds** on the start card, or with `?terrain=` in the address. The default is `1` ([`simulation.js:40`](../frontend/src/sim/simulation.js#L40)). The same seed always gives the same ground, and the last ground made is kept, as making a 54 km world takes seconds (3.9 to 4.6 s in Node, measured in [REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md#54-km-worlds)).
 
-What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:43`](../frontend/src/sim/config/world.js#L43):
+What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:46`](../frontend/src/sim/config/world.js#L46):
 
 | Feature | How it is made |
 |---|---|
@@ -229,7 +229,12 @@ Everything lives under `~/site-guard-maps`, or the folder named by `SITE_GUARD_M
 | `estonia/` | The national files, `copernicus/` and `geonames/` |
 | `packs/` | Finished `.sgmap` files, which the server lists |
 
-Downloads are kept, so later builds in the same area fetch only lidar, map tiles and satellite. Lidar, basic map tiles and satellite scenes are never kept outside the pack. Files are never refreshed once present, and nothing in the app deletes downloads or packs. Every download stops rather than leave less than 8 GB free ([`source_limits.py:44`](../tools/mapbuild/mapbuild/source_limits.py#L44)), and for Estonia the builder also refuses to start fetching missing national files with less than that ([`estonia_files.py:165`](../tools/mapbuild/mapbuild/estonia_files.py#L165)).
+Downloads are kept, so later builds in the same area fetch only lidar, map tiles and satellite. British lidar is kept too, as each 1 km square's 20 m results in `os/lidar_cache`, so a stopped build carries on where it was and an overlapping pack reuses the squares ([`terrain.py`](../tools/mapbuild/mapbuild/terrain.py)). Basic map tiles and satellite scenes are never kept outside the pack.
+
+**When the lidar service refuses.** The Environment Agency rate-limits the web service: in November 2026 it answered `429 Too Many Requests` for hours after builds fetched eight squares at once. The builder now stops at the first refusal rather than retrying. Two ways on from there:
+
+- `--saved-lidar-only` builds now from the squares already kept, asking for nothing; the rest of the ground gets Terrain 50.
+- LiDAR tile files from the [Survey Data Catalogue](https://environment.data.gov.uk/survey) (the 1 m Composite DTM and First Return DSM, 5 km GeoTIFF tiles, both for each tile) go in `os/lidar_tiles`, as zips or `.tif` files. The next build takes every square they cover from them ([`lidar_tiles.py`](../tools/mapbuild/mapbuild/lidar_tiles.py)). For a large area the catalogue asks for a request through its support desk, with the order details file it gives, and sends the tiles. Files are never refreshed once present, and nothing in the app deletes downloads or packs. The only free-space check is for Estonia: the builder refuses to start fetching missing national files with less than 8 GB free ([`estonia_files.py:25`](../tools/mapbuild/mapbuild/estonia_files.py#L25)).
 
 ## Installing, importing and exporting packs
 

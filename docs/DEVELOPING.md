@@ -1,6 +1,6 @@
 # Developing
 
-How to set up, run and test Site Guard, how the reference digests pin its behaviour, the project's conventions, and how to add a drone, a sensor or an effector. It is for developers. For how the parts fit together, read [ARCHITECTURE.md](ARCHITECTURE.md) first; for the HTTP routes, [API.md](API.md).
+How to set up, run and test Bombadil, how the reference digests pin its behaviour, the project's conventions, and how to add a drone, a sensor or an effector. It is for developers. For how the parts fit together, read [ARCHITECTURE.md](ARCHITECTURE.md) first; for the HTTP routes, [API.md](API.md).
 
 ## Contents
 
@@ -44,7 +44,7 @@ npm --prefix frontend run build
 uv --directory backend run --no-dev python -m app
 ```
 
-Open <http://localhost:8200>. The backend listens on 127.0.0.1 only ([`__main__.py:9`](../backend/app/__main__.py#L9)) and accepts only the host names `localhost` and `127.0.0.1` ([`security.py:8`](../backend/app/security.py#L8)). Without a build, `/` answers 503 and says how to build.
+Open <http://localhost:8200>. By default the backend listens on 127.0.0.1 only ([`__main__.py:27`](../backend/app/__main__.py#L27)) and accepts only the host names `localhost` and `127.0.0.1` ([`security.py:19`](../backend/app/security.py#L19)). Without a build, `/` answers 503 and says how to build.
 
 **For development**, run the backend and the Vite dev server in two terminals:
 
@@ -64,7 +64,8 @@ Useful while developing:
 
 - `?seed=7&terrain=3` in the address sets the scenario seed and the generated ground ([`main.jsx:10`](../frontend/src/main.jsx#L10)).
 - In the dev server the game is on `window.game` ([`main.jsx:17`](../frontend/src/main.jsx#L17)). Setting `game.debug.frozen = true` stops the frame loop stepping the simulation, so a script can drive it ([`game.js:247`](../frontend/src/game.js#L247)).
-- `SITE_GUARD_DB` moves the database file ([`main.py:32`](../backend/app/main.py#L32)), and `SITE_GUARD_MAPS` the maps folder ([`services/packs.py:45`](../backend/app/services/packs.py#L45)). A throwaway database is a quick way to test sign-up from scratch.
+- `SITE_GUARD_DB` moves the database file ([`main.py:32`](../backend/app/main.py#L32)), and `SITE_GUARD_MAPS` the maps folder ([`services/packs.py:45`](../backend/app/services/packs.py#L45)). A throwaway database is a quick way to test sign-up from scratch. `SITE_GUARD_LAB` moves the folder the Lab tab reads ([`routes/lab.py:21`](../backend/app/routes/lab.py#L21)).
+- `SITEGUARD_HOST` (no underscore after `SITE`) lists the addresses the backend listens on, separated by commas, in place of 127.0.0.1: for example `127.0.0.1,100.64.0.5` to add this machine's Tailscale address so a phone on the same Tailscale network can play. `0.0.0.0` is refused. `SITEGUARD_EXTRA_HOSTS` adds host names to accept, for a proxy such as `tailscale serve`. Read [SECURITY_NOTES.md](SECURITY_NOTES.md#playing-over-a-private-network) before setting either.
 - To build a map pack by hand, see [MAPS.md](MAPS.md). The builder's options are in [`mapbuild/__main__.py:45`](../tools/mapbuild/mapbuild/__main__.py#L45).
 
 ## Tests
@@ -126,7 +127,7 @@ These tests use small made-up inputs and download nothing.
 
 ### What they pin
 
-A digest is a 32-bit FNV-1a fingerprint of a run: every [SAPIENT](SAPIENT.md) message still kept, plus kills, health, budget, leaks, game time, the message count and the ledger ([`simulation.js:243`](../frontend/src/sim/simulation.js#L243)). Any change to what a sensor reports, when a message arrives, what a weapon hits or how a drone flies changes it. How this fits with determinism is in [ARCHITECTURE.md](ARCHITECTURE.md#determinism).
+A digest is a 32-bit FNV-1a fingerprint of a run: every [SAPIENT](SAPIENT.md) message still kept, plus kills, health, budget, leaks, game time, the message count and the ledger ([`simulation.js:260`](../frontend/src/sim/simulation.js#L260)). Any change to what a sensor reports, when a message arrives, what a weapon hits or how a drone flies changes it. How this fits with determinism is in [ARCHITECTURE.md](ARCHITECTURE.md#determinism).
 
 Five scripted runs are pinned ([`scenarios.js:11`](../frontend/tests/support/scenarios.js#L11)). Each places its systems with no budget checks, auto-wires them and plays the waves:
 
@@ -240,7 +241,7 @@ A new kind of system, fire mode or generic drone type reaches much further than 
 
 - **A kind of system** needs a new `TOOLBAR` row with its own hotkey, a model shape in `SYSTEM_SHAPES` ([`models.js:17`](../frontend/src/render/models.js#L17)), map symbols, and handling wherever the code branches on `def.kind`: detection and classification in [`network/sensors.js`](../frontend/src/sim/network/sensors.js#L154), [`sensor-model.js`](../frontend/src/sim/sensor-model.js), [`site-range.js`](../frontend/src/sim/site-range.js), [`unit-config.js`](../frontend/src/sim/unit-config.js), tasking, the Unit panel and the wizard. `grep -rn "kind === '" frontend/src` lists them.
 - **A fire mode** needs a handler in `FIRE` ([`effectors.js:57`](../frontend/src/sim/effectors.js#L57)) and changes wherever `def.fire` is read: magazines, tasking, statistics, the Cost tab and the HUD. `grep -rn "fire === '" frontend/src` lists them.
-- **A generic drone type** changes the waves themselves. A wave has four fixed slots, one per generic type ([`attack-mix.js:59`](../frontend/src/sim/attack-mix.js#L59), [`waves.js:63`](../frontend/src/sim/waves.js#L63)), and the default mix is every generic type ([`attack-mix.js:7`](../frontend/src/sim/attack-mix.js#L7)), so it changes every reference digest. `real-drones.test.js` also spells out the four types by name.
+- **A generic drone type** changes the waves themselves. A wave has four fixed slots, one per generic type ([`attack-mix.js:60`](../frontend/src/sim/attack-mix.js#L60), [`waves.js:63`](../frontend/src/sim/waves.js#L63)), and the default mix is every generic type ([`attack-mix.js:8`](../frontend/src/sim/attack-mix.js#L8)), so it changes every reference digest. `real-drones.test.js` also spells out the four types by name.
 
 ## Other tools
 

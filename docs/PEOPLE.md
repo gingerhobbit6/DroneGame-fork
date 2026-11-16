@@ -1,6 +1,6 @@
 # People: simulated people, crews and casualties
 
-This document covers the simulated people in Site Guard: the groups you can place, how protection shelters them, how a drone's blast can kill or injure them, the crews that work some systems by hand, the soldiers of a patrol, and how casualties are counted, shown and replayed. It is written for a reader who wants to know what the casualty numbers mean and how little weight they can bear, and for a developer who wants to change them.
+This document covers the simulated people in Bombadil: the groups you can place, how protection shelters them, how a drone's blast can kill or injure them, the crews that work some systems by hand, the soldiers of a patrol, and how casualties are counted, shown and replayed. It is written for a reader who wants to know what the casualty numbers mean and how little weight they can bear, and for a developer who wants to change them.
 
 **Every casualty figure is a round-number assumption chosen to show the idea. None of it is real casualty or weapons-effects data** ([`people.js:1`](../frontend/src/sim/config/people.js#L1)). Do not base real decisions on it.
 
@@ -42,12 +42,12 @@ People are placed in groups. Each group has a size, a role and a level of protec
 
 ## Placing people
 
-Use the **People** tool on the toolbar, or key **9** ([`useHotkeys.js:51`](../frontend/src/ui/useHotkeys.js#L51)). Its panel ([`PeoplePicker.jsx`](../frontend/src/ui/PeoplePicker.jsx), the `PeopleChoice` controls) sets the size, role and protection of the next group, which starts as 10 civilians in the open ([`view.js:24`](../frontend/src/render/view.js#L24)). Then click the map. The wizard's optional step 6, "Who is on site?", shows the same controls ([`PeopleStep.jsx`](../frontend/src/ui/assistant/PeopleStep.jsx)).
+Use the **People** tool on the toolbar, or key **9** ([`useHotkeys.js:51`](../frontend/src/ui/useHotkeys.js#L51)). Its panel ([`PeoplePicker.jsx`](../frontend/src/ui/PeoplePicker.jsx), the `PeopleChoice` controls) sets the size, role and protection of the next group, which starts as 10 civilians in the open ([`view.js:25`](../frontend/src/render/view.js#L25)). Then click the map. The wizard's optional step 6, "Who is on site?", shows the same controls ([`PeopleStep.jsx`](../frontend/src/ui/assistant/PeopleStep.jsx)).
 
 A group cannot be placed ([`people.js:60`](../frontend/src/sim/people.js#L60) to [`people.js:73`](../frontend/src/sim/people.js#L73)):
 
 - once the laydown is locked at the first wave, or past 50 groups;
-- off the map when you have drawn an area or set a patrol, or otherwise more than 2,500 m from the station ([`attack-area.js:10`](../frontend/src/sim/attack-area.js#L10), [`world.js:39`](../frontend/src/sim/config/world.js#L39));
+- off the map when you have drawn an area or set a patrol, or otherwise more than 2,500 m from the station ([`attack-area.js:10`](../frontend/src/sim/attack-area.js#L10), [`world.js:42`](../frontend/src/sim/config/world.js#L42));
 - **in a building** anywhere but on a building;
 - **in the open or a bunker** on a building, in water, or on ground steeper than a slope of 0.4.
 
@@ -198,14 +198,14 @@ When a blast hurts anyone, the run adds to its killed, injured and total casualt
 
 | Where | What it shows |
 |---|---|
-| HUD | People killed and injured so far ([`Hud.jsx:64`](../frontend/src/ui/Hud.jsx#L64)) |
+| HUD | People killed and injured so far ([`Hud.jsx:110`](../frontend/src/ui/Hud.jsx#L110)) |
 | Timeline | A marker for each casualty event ([`Timeline.jsx:11`](../frontend/src/ui/Timeline.jsx#L11)) |
 | The map | Injured and killed people drawn down, each in its own colour; each group's tag adds "N hurt" ([`people-view.js:183`](../frontend/src/render/people-view.js#L183)) |
 | People panel | Each group as unhurt of total ([`PeoplePicker.jsx:43`](../frontend/src/ui/PeoplePicker.jsx#L43)) |
 | End of run | Killed and injured of all people, broken down by protection level ([`Overlay.jsx:80`](../frontend/src/ui/Overlay.jsx#L80) to [`Overlay.jsx:95`](../frontend/src/ui/Overlay.jsx#L95)) |
 
 - **Replay.** Each snapshot, every 0.5 s of game time, stores how many in each group were down ([`recorder.js:24`](../frontend/src/sim/recorder.js#L24)). Scrubbing back redraws exactly who was down at that moment ([`people-view.js:193`](../frontend/src/render/people-view.js#L193)).
-- **Digest.** With people placed, who was hurt is part of the run's digest, so a replayed run must reproduce the same casualties ([`simulation.js:246`](../frontend/src/sim/simulation.js#L246)). With no people, the digest is unchanged.
+- **Digest.** With people placed, who was hurt is part of the run's digest, so a replayed run must reproduce the same casualties ([`simulation.js:263`](../frontend/src/sim/simulation.js#L263)). With no people, the digest is unchanged.
 - **Saved runs.** The run record sent to your history holds the laydown (with its people) and the command log, but no casualty headline ([`run-record.js:10`](../frontend/src/sim/run-record.js#L10)). Casualties come back by replaying it. The per-wave statistics do not include casualties.
 - **Sandbox.** Casualties count there too. Leaving the sandbox resets the run, and every group comes back unhurt.
 
