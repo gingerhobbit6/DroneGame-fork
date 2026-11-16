@@ -80,6 +80,14 @@ describe('standing on a building', () => {
     expect(w.indoors(b, X + 15, Z)).toBe(true);
   });
 
+  it('is solid wherever it is drawn, though the 20 m grid marked nothing there, but only in a pack with outlines', async () => {
+    const pack = await shaped(), old = (await decodePack(await encodePack())).pack;
+    pack.grids.bldg.fill(0);
+    old.grids.bldg.fill(0);
+    expect(cutWorld(pack, CENTRE.east, CENTRE.north).onBuilding(X + 15, Z)).toBe(true);
+    expect(cutWorld(old, CENTRE.east, CENTRE.north).onBuilding(X + 15, Z)).toBe(false); // as it was when laydowns were made on it
+  });
+
   it('keeps the box for a pack made before outlines', async () => {
     const w = cutWorld((await decodePack(await encodePack())).pack, CENTRE.east, CENTRE.north);
     expect(w.onBuilding(X, Z)).toBe(true);

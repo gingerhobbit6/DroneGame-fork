@@ -479,6 +479,10 @@ On 16 November Alex said London's buildings felt fake, which made it hard to put
 
 That last part could not be run on London. The Environment Agency's lidar service answered 429 to the test build's first squares and went on refusing, so a fresh London build was left alone. A small command, `mapbuild.reshape`, gives an existing pack its outlines instead, keeping its ground and pictures exactly, and takes heights from the pack's own 20 m grid. London was reshaped in 92 seconds. Line of sight still reads the 20 m grid, where half the open ground in the middle of London is solid, and a city block is still one outline with one roof: those are stages two and three.
 
+Alex then asked for placing itself to be easier: to see, zoomed in, where a system can stand, in green and red, with the range still shown; to put sensors on roofs; and to see how high a sensor would be, roof and mast together. Roofs had already been built, on 11 November, on a branch not yet merged, and that branch and this one clash in a dozen files, so its small roof rule was carried over under the same names. Now, with a system picked, the ground round the cursor is squares of green and red, 2 m across close in, drawn up on the roofs over buildings, and the system's list says whether the spot will do, why not, and the height of the antenna there. A sensor on a roof stands at the height of the roof that is drawn.
+
+Looking at this on London found a fault in the outlines work of the same day. The game hands a pack to the rules field by field, and the outlines were not among the fields, so the game itself had still been playing on boxes while every test, which built a world straight from the pack, passed. The first look at the screen had been misread. The game now passes them on, and one test loads a pack the way the game does.
+
 ## Numbers at the end of Phase 8
 
 | | Before | After |

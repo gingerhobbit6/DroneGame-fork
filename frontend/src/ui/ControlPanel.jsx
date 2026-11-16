@@ -50,6 +50,7 @@ export function ControlPanel({ onView, shownView, menuOpen }) {
       <SpeedControl />
       <label><input type="checkbox" id="auto" checked={state.autoStart} onChange={(e) => commands.setAutoStart(e.target.checked)} /> Auto-start next wave</label>
       {toggle('rings', 'rings', 'Show ranges (R)')}
+      {toggle('placing-toggle', 'placing', 'Where it can stand', 'While you place a system, the ground round the cursor in squares: green where it can stand, red where it cannot. Zoom in for finer squares. A roof a sensor can stand on shows green up on the roof.')}
       {toggle('truth', 'truth', 'Truth overlay (T)', "On: every drone is drawn where it really is (grey if no sensor has it). Off: you only see what the fusion node believes.")}
       {toggle('labels-toggle', 'labels', 'Labels (L)', 'Name tags on every system and drone')}
       {toggle('symbols-toggle', 'symbols', 'Map symbols', 'NATO symbols in place of the drone and system models when zoomed out')}

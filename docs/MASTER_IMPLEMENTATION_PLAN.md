@@ -937,3 +937,15 @@ Alex asked for London to stand as it really does, as boxes on a 20 m grid made r
   - [ ] Frame rate on London was not measured: the browser pane was hidden. Triangles went from about 6.0 to about 6.3 million, now in 3 km tiles the view can skip.
 - [ ] **Stage 2: split the blocks.** OS OpenMap Local draws a terrace or a city block as one outline (median 970 m2 in the middle of London, 3,000 outlines where OpenStreetMap has 17,583 buildings and 5,641 building parts). Cut them with OpenStreetMap footprints and parts, each with its own lidar height. OpenStreetMap is ODbL, so a pack using it must carry that licence and credit: decide before building.
 - [ ] **Stage 3: a finer grid for sight lines.** A 2 to 4 m building grid over the middle few km, so streets, squares and courtyards are open to line of sight (51% of the open ground in the middle of London is solid on the 20 m grid). The building grid is 8-bit, so 11 London posts sit at 255 m: widen it here. This changes results on real maps: bump GAME_VERSION and re-record.
+
+### Placing on real buildings, 16 November 2026
+
+Alex asked to see where a system can stand, in green and red, with the range still shown; to put sensors on roofs; and to see the height of a sensor where it is placed, mast and roof together.
+
+- [x] The squares round the cursor (`render/placing-view.js`), asked of `spotProblem` (`sim/spot.js`), which is the part of placing that depends only on the spot. Controls has a switch, **Where it can stand**.
+- [x] Roofs: `canRoof`, `roofOn` and `roofM`, carried over from PR 16 under the same names, as that branch and PR 17 conflict in 12 files. Added here: `roofAt` measures to the roof that is drawn, a system may not stand in the metre beside a wall, and in a pack with outlines a drawn building is solid wherever it stands.
+- [x] The read-out at the cursor in the system list (`heightAt` in `ui/ToolPicker.jsx`): can it stand, why not, and the antenna height.
+- [x] Fixed: `usePack` in `game.js` left the outlines behind, so the running game drew boxes. `tests/outlines-game.test.js` loads a pack as the game does.
+- [ ] Not carried over from PR 16: the wizard counting roofs among its suggested spots. When PR 16 and PR 17 are merged, take either side for the roof rule: the names are the same.
+- [ ] Which systems may stand on a roof was my choice on 11 November (small and medium sensors and jammers). Alex has asked for sensors on roofs; effectors other than jammers stay on the ground until he says otherwise.
+- [ ] Frame rate on London with outlines is still not measured.

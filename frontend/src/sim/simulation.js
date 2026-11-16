@@ -15,6 +15,7 @@ import { SITE_POS, u } from './units.js';
 import { DEFAULT_MIX } from './attack-mix.js';
 import { affordable, createLedger, resetLedger, tally } from './economy.js';
 import * as laydown from './laydown.js';
+import { spotProblem } from './spot.js';
 import { designLocked } from './lock.js';
 import { siteIsFree } from './attack-area.js';
 import * as people from './people.js';
@@ -276,6 +277,8 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     currentLaydown: () => w.startLaydown || laydown.captureLaydown(w),
     run(steps) { state.started = true; for (let i = 0; i < steps && !state.over; i++) step(); },
     canPlace: (x, z, def) => !laydown.placementProblem(w, x, z, def),
+    whyNot: (x, z, def) => laydown.placementProblem(w, x, z, def), // the reason a click here would be refused, or null
+    spotProblem: (x, z, def) => spotProblem(w, x, z, def), // the same for the spot alone, whatever the budget or the pack: the placing preview asks it of every square
     canPlacePeople: (x, z, protection) => !people.peopleProblem(w, x, z, protection),
     designLocked: () => designLocked(w),
     unwired: () => laydown.unwired(w),

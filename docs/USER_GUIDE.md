@@ -47,6 +47,12 @@ By default you defend a power station, and systems must stand between 250 m and 
 
 Press **Deploy**, then click a kind of system on the left, such as Radar, to open its list of systems: generic small, medium and large ones, and real products such as the Blighter A400 or Rapid Ranger. Drag one onto the map, or click it and then click the ground. A number key picks that kind's systems in turn (see [Keys](#keys)). Pick a row to see the settings for the next one you place.
 
+While a system is picked, the ground round the cursor is drawn in squares: green where it can stand, red where it cannot (a building, water, steep ground, too near the site or another system). The squares are 2 m across when you zoom in, fine enough to show a street or a courtyard, and grow as you pull back. The ring that follows the cursor still shows the range the spot would really get. Turn the squares off with **Where it can stand** in Controls.
+
+Small and medium sensors and jammers can stand on a roof: over a building the squares are drawn up on its roof, green for a system that may stand there and red for one that may not. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground. A system cannot stand in the metre beside a wall.
+
+With a system picked, its list also says, for the spot under the cursor, whether it can stand there and why not, and how high its antenna would be: the roof and its mast added up, for example "Antenna 39 m above the street: a 24 m roof and its 15 m mast". A placed system's panel says the same.
+
 ![Eleven systems placed around the site, with their ranges drawn over the terrain](screenshots/laydown.jpg)
 
 There are nine kinds:

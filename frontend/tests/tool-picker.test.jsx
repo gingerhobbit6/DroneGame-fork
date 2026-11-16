@@ -212,15 +212,23 @@ describe('what a spot really gets', () => {
     const cursor = game.cursor;
     game.cursor = () => ({ x: 30, z: 0 });
     act(() => game.bump());
-    expect($('#picker-here').textContent).toContain('At the cursor:');
+    expect($('#picker-here').textContent).toContain('Range there:');
+    expect($('#picker-stand').textContent).toBe('Can stand at the cursor');
+    expect($('#picker-height').textContent).toBe('Antenna 25 m above the ground, on its mast');
+    game.cursor = () => ({ x: 1, z: 0 }); // inside the station's 150 m
+    act(() => game.bump());
+    expect($('#picker-stand').textContent).toMatch(/^Cannot stand at the cursor: Too close to the station/);
+    expect($('#picker-stand').className).toBe('cannot-stand');
     game.cursor = cursor;
   });
 
-  it('leaves out weapons that fly over the ground', () => {
+  it('leaves the range out for weapons that fly over the ground, but still says whether one can stand there', () => {
     show();
     act(() => game.setTool('missile'));
     game.cursor = () => ({ x: 30, z: 0 });
     act(() => game.bump());
-    expect($('#picker-here')).toBeNull();
+    expect($('#picker-here').textContent).not.toContain('Range there');
+    expect($('#picker-stand').textContent).toBe('Can stand at the cursor');
+    expect($('#picker-height').textContent).toBe('Stands on the ground');
   });
 });
