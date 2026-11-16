@@ -37,6 +37,9 @@ def test_the_api_matches_the_documented_table(client):
         f"{API}/packs/build": ["GET", "POST"],
         f"{API}/packs/downloads": ["GET"],
         f"{API}/packs/{{name}}": ["GET"],
+        f"{API}/lab": ["GET"],
+        f"{API}/lab/laydowns/{{name}}": ["GET"],
+        f"{API}/lab/report": ["GET"],
     }
 
 
@@ -109,8 +112,19 @@ class TestLaydowns:
         assert made.status_code == 201
         assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["patrol"] == route
 
+    def test_rules_of_engagement_and_riders_are_kept_with_the_laydown(self, client):
+        rules = {"missile": ["fpv", "unknown"]}
+        rider = {"id": "jammer", "x": 5.0, "z": 5.0, "uplink": None, "cellBand": "B8", "jam": None, "vehicle": "patria", "rider": True}
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "structures": [rider], "engageRules": rules}))
+        assert made.status_code == 201
+        spec = client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]
+        assert spec["engageRules"] == rules and spec["structures"] == [rider]
+        for bad in ({"tank": ["fpv"]}, {"missile": []}, {"missile": ["NOT A DRONE"]}, {"missile": "fpv"}):
+            assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "engageRules": bad})).status_code == 422, bad
+        assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "structures": [{**rider, "rider": False}]})).status_code == 422
+
     def test_a_system_parked_on_a_vehicle_is_kept_with_the_laydown(self, client):
-        parked = {"id": "jammer", "x": 5.0, "z": 5.0, "uplink": None, "cellBand": "B8", "jam": None, "vehicle": "mule"}
+        parked = {"id": "jammer", "x": 5.0, "z": 5.0, "uplink": None, "cellBand": "B8", "jam": None, "vehicle": "themis"}
         made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "structures": [parked]}))
         assert made.status_code == 201
         assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["structures"] == [parked]
@@ -118,13 +132,41 @@ class TestLaydowns:
         assert client.post(f"{API}/laydowns", json=tank).status_code == 422
 
     def test_a_patrol_column_is_kept_with_the_laydown(self, client):
-        column = [{"vehicle": "hilux", "system": "gun_hmg", "gap": 40}, {"vehicle": "mule", "system": "jammer_s", "gap": -25.5}]
+        column = [{"vehicle": "hilux", "system": "gun_hmg", "gap": 40}, {"vehicle": "themis", "system": "jammer_s", "gap": -25.5}]
         made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": column}))
         assert made.status_code == 201
         assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["patrolColumn"] == column
 
+    def test_a_vehicle_carries_up_to_three_systems_in_a_column(self, client):
+        column = [{"vehicle": "patria", "system": "radar_a800", "also": ["gun_hmg", "jammer_s"], "gap": 40}]
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": column}))
+        assert made.status_code == 201
+        assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["patrolColumn"] == column
+        four = [{**column[0], "also": ["gun_hmg", "jammer_s", "rf"]}]
+        assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": four})).status_code == 422
+
+    def test_a_dismounted_patrol_saves_its_soldiers_kit_spacing_and_type(self, client):
+        column = [{"vehicle": "foot", "system": "rf_rfpatrol", "also": ["gun_droneround"], "gap": -10, "side": 0, "soldier": 2}]
+        plan = {"width": 200, "formation": "wedge", "type": "dismounted", "spacing": 8}
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": column, "patrolPlan": plan}))
+        assert made.status_code == 201
+        spec = client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]
+        assert spec["patrolColumn"] == column and spec["patrolPlan"] == plan
+        empty = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": [], "patrolPlan": plan}))
+        assert empty.status_code == 201  # soldiers alone, carrying nothing
+
+    def test_a_laydown_written_before_the_themis_had_its_own_id_still_loads(self, client):
+        old = {"id": "jammer", "x": 5.0, "z": 5.0, "uplink": None, "cellBand": "B8", "jam": None, "vehicle": "mule"}
+        column = [{"vehicle": "mule", "system": "jammer_s", "gap": -25.5}]
+        made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "structures": [old], "patrol": [[10, 10], [30, 10]], "patrolColumn": column}))
+        assert made.status_code == 201
+        spec = client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]
+        assert spec["structures"][0]["vehicle"] == "themis" and spec["patrolColumn"][0]["vehicle"] == "themis"
+
     @pytest.mark.parametrize("column", [
-        [],
+        [{"vehicle": "foot", "system": "rf_rfpatrol", "gap": 0, "soldier": i} for i in range(25)],
+        [{"vehicle": "foot", "system": "rf_rfpatrol", "gap": 0, "soldier": 100}],
+        [{"vehicle": "foot", "system": "rf_rfpatrol", "gap": 0, "soldier": 3}, {"vehicle": "foot", "system": "rf_chuyka", "gap": 0, "soldier": 3}],
         [{"vehicle": "tank", "system": "gun_hmg", "gap": 0}],
         [{"vehicle": "hilux", "system": "nuke", "gap": 0}],
         [{"vehicle": "hilux", "system": "gun_hmg", "gap": 201}],
@@ -142,7 +184,8 @@ class TestLaydowns:
         spec = client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]
         assert (spec["patrolColumn"], spec["patrolPlan"]) == (column, plan)
 
-    @pytest.mark.parametrize("plan", [{"width": 10, "formation": "file"}, {"width": 2000, "formation": "file"}, {"width": 200, "formation": "blob"}, {"width": 200}, {"width": 200, "formation": "file", "speed": 9}])
+    @pytest.mark.parametrize("plan", [{"width": 10, "formation": "file"}, {"width": 2000, "formation": "file"}, {"width": 200, "formation": "blob"}, {"width": 200}, {"width": 200, "formation": "file", "speed": 9},
+                                      {"width": 200, "formation": "file", "type": "mounted", "spacing": 5}, {"width": 200, "formation": "file", "type": "dismounted", "spacing": 60}, {"width": 200, "formation": "file", "spacing": 60}])
     def test_a_bad_patrol_plan_is_refused(self, client, plan):
         assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolPlan": plan})).status_code == 422
 

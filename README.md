@@ -1,4 +1,6 @@
-# Site Guard
+# Bombadil
+
+Bombadil was called Site Guard until November 2026, and some file names, folders and settings still say so. Its name and version are `PRODUCT` in `frontend/src/sim/config/world.js`.
 
 A counter-drone defence game and command-and-control simulator. You place and network real sensors and weapons around a site you choose, then watch a fusion node detect, track and engage inbound drones using [SAPIENT](docs/SAPIENT.md) (BSI Flex 335 v2.0) messages.
 
@@ -14,7 +16,7 @@ A counter-drone defence game and command-and-control simulator. You place and ne
 
 ## About this app
 
-Site Guard puts you in charge of defending a site against small drones: first-person-view (FPV) strike drones, fibre-optic drones that emit no radio, fixed-wing strike drones, and the spotters that guide them. You have one fixed budget. Every radar, RF detector, camera, acoustic sensor, jammer, interceptor, missile, gun and laser costs money, and so does every shot. No single system handles every drone.
+Bombadil puts you in charge of defending a site against small drones: first-person-view (FPV) strike drones, fibre-optic drones that emit no radio, fixed-wing strike drones, and the spotters that guide them. You have one fixed budget. Every radar, RF detector, camera, acoustic sensor, jammer, interceptor, missile, gun and laser costs money, and so does every shot. No single system handles every drone.
 
 The heart of it is the gap between where drones really are and where your system believes they are. The fusion node is never told which drone a detection came from. It builds tracks from noisy, delayed and sometimes missing reports, so it can lag, merge two drones, or chase a ghost. A truth overlay shows both at once.
 
@@ -101,7 +103,7 @@ npm --prefix frontend run build
 uv --directory backend run --no-dev python -m app
 ```
 
-Then open <http://localhost:8200> and press **Create account**. The first two commands are only needed once, or again after changing the frontend. The app runs entirely on your machine and is reachable only from this computer. It works offline, apart from the live map styles, which you can turn off.
+Then open <http://localhost:8200> and press **Create account**. The first two commands are only needed once, or again after changing the frontend. The app runs entirely on your machine and, unless you choose otherwise, is reachable only from this computer. To play from a phone or another computer on your own Tailscale network, see [DEVELOPING.md](docs/DEVELOPING.md#running-it) and read [SECURITY_NOTES.md](docs/SECURITY_NOTES.md) first. It works offline, apart from the live map styles, which you can turn off.
 
 To work on the code, run the backend as above and the Vite development server in a second terminal; the game is then at <http://localhost:5199> and reloads as you edit:
 

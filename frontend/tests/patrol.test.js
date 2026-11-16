@@ -47,12 +47,12 @@ describe('the route', () => {
 });
 
 describe('the column', () => {
-  const COLUMN = [{ vehicle: 'mule', system: 'gun_hmg', gap: 25, side: 0 }, { vehicle: 'hilux', system: 'rf', gap: -30, side: -20 }, { vehicle: 'patria', system: 'missile_paladin', gap: -60, side: 15 }];
+  const COLUMN = [{ vehicle: 'themis', system: 'gun_hmg', gap: 25, side: 0 }, { vehicle: 'hilux', system: 'rf', gap: -30, side: -20 }, { vehicle: 'patria', system: 'missile_paladin', gap: -60, side: 15 }];
 
   it('brings each vehicle with its system, at its place in the formation and on the vehicle mast', () => {
     expect(sim.commands.setPatrol(ROUTE, COLUMN)).toBeNull();
     const p = sim.getPatrol();
-    expect(p.escorts.map(({ s }) => [s.def.id, s.def.vehicle])).toEqual([['gun_hmg', 'mule'], ['rf', 'hilux'], ['missile_paladin', 'patria']]);
+    expect(p.escorts.map(({ s }) => [s.def.id, s.def.vehicle])).toEqual([['gun_hmg', 'themis'], ['rf', 'hilux'], ['missile_paladin', 'patria']]);
     for (const { s, gap, side } of p.escorts) { const q = placeIn(p, gap, side); expect([s.pos.x, s.pos.z]).toEqual([q.x, q.z]); }
     expect(p.escorts[1].s.def.mount).toBe(PATROL_VEHICLES.hilux.mast);
   });
@@ -68,14 +68,17 @@ describe('the column', () => {
   });
 
   it('refuses what a vehicle cannot carry, too many vehicles, and a vehicle too far out', () => {
-    expect(columnProblem([{ vehicle: 'mule', system: 'missile_paladin', gap: 0 }])).toMatch(/cannot carry/);
+    expect(columnProblem([{ vehicle: 'themis', system: 'missile_paladin', gap: 0 }])).toMatch(/cannot carry/);
     expect(columnProblem([{ vehicle: 'hilux', system: 'missile_skysabre', gap: 0 }])).toMatch(/cannot ride/);
     expect(columnProblem([{ vehicle: 'toString', system: 'rf', gap: 0 }])).toMatch(/Choose a vehicle/);
     expect(columnProblem([{ vehicle: 'hilux', system: 'rf', gap: 250 }])).toMatch(/within 200 m/);
-    expect(columnProblem(Array(7).fill(COLUMN[0]))).toMatch(/1 to 6/);
-    expect(columnProblem([])).toMatch(/1 to 6/);
+    expect(columnProblem(Array(7).fill(COLUMN[0]))).toMatch(/6 vehicles at most/);
+    expect(columnProblem([])).toBeNull(); // soldiers alone, carrying nothing
+    const bearer = (soldier) => [{ vehicle: 'foot', system: 'rf_rfpatrol', gap: 0, soldier }];
+    expect(columnProblem(bearer(FOOT.groupSize - 1))).toBeNull();
+    expect(columnProblem(bearer(FOOT.groupSize))).toMatch(/soldier in the patrol/); // there is no such soldier to carry it
     expect(columnProblem([{ vehicle: 'hilux', system: 'rf', gap: 0, side: 120 }])).toMatch(/100 m to the side/);
-    expect(sim.commands.setPatrol(ROUTE, [{ vehicle: 'mule', system: 'missile_paladin', gap: 0 }])).toMatch(/cannot carry/);
+    expect(sim.commands.setPatrol(ROUTE, [{ vehicle: 'themis', system: 'missile_paladin', gap: 0 }])).toMatch(/cannot carry/);
     expect(sim.getPatrol()).toBeNull();
   });
 });
@@ -175,6 +178,13 @@ describe('walking', () => {
     expect(sim.state.zoneCentre).toEqual(at); // the fusion node measures from it
   });
 
+  it('walks when a mounted patrol has no vehicle to ride in', () => {
+    expect(sim.commands.setPatrol(ROUTE, [], { width: 200, formation: 'file', type: 'mounted', spacing: 20 })).toBeNull();
+    sim.commands.startWave();
+    sim.run(200);
+    expect(sim.getPatrol().dist * 20).toBeCloseTo(FOOT.walkSpeed * 200 * 0.05, 3);
+  });
+
   it('halts while its weapon is engaging', () => {
     sim.commands.startWave();
     const p = sim.getPatrol();
@@ -225,7 +235,7 @@ describe('a whole run', () => {
     sim.commands.setPatrol(ROUTE);
     const spec = sim.currentLaydown();
     expect(spec.patrol).toEqual(ROUTE);
-    expect(spec.patrolPlan).toEqual({ width: 200, formation: 'file' });
+    expect(spec.patrolPlan).toEqual({ width: 200, formation: 'file', type: 'mixed', spacing: 5 });
     expect(spec.structures).toEqual([]);
     expect(spec.people).toBeUndefined();
     sim.commands.reset('clear');

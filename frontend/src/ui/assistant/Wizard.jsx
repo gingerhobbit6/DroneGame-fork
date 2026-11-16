@@ -12,7 +12,7 @@ import { useMovable } from '../useMovable.js';
 import { liveStats } from '../../sim/stats.js';
 import { StatsHeadline } from '../RunStats.jsx';
 
-const DOCK_TAB = { network: 'network', coverage: 'plan', refine: 'systems' };
+const DOCK_TAB = { network: 'network', coverage: 'propagation', refine: 'systems' };
 const Icon = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6.5" /><path d="M8 8 L13 4" /><circle cx="8" cy="8" r="1" /></svg>;
 
 export function WizardButton() {
@@ -122,7 +122,7 @@ export function Wizard({ openDock, closeDock }) {
     );
   }
   return (
-    <section id="wizard" className="panel" aria-label="Site Guard wizard" data-movable style={style}>
+    <section id="wizard" className="panel" aria-label="Bombadil wizard" data-movable style={style}>
       <div className="wz-head" title="Drag to move. Double-click to put it back." {...handle}>
         <Icon />
         <span>{live ? 'THE RUN IS LIVE' : moved ? `BACK TO STEP ${STEP_IDS.indexOf(moved) + 1} OF ${STEP_IDS.length}` : `STEP ${step + 1} OF ${STEP_IDS.length}${optional ? ' · OPTIONAL' : ''}`}</span>

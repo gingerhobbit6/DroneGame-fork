@@ -3,13 +3,14 @@
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, JsonValue, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
 # Names the game uses. A test compares these with the frontend's config, so they cannot drift apart.
 SystemId = Literal[
     "radar", "radar_s", "radar_a400", "radar_a800", "radar_giraffe", "radar_l", "rf", "rf_s", "rf_elysion", "rf_airfence", "rf_l", "camera", "camera_s", "camera_l", "acoustic", "acoustic_s", "acoustic_l",
     "jammer", "jammer_s", "jammer_l", "jammer_auds", "jammer_neo", "jammer_jupiter", "jammer_sf", "jammer_mk4", "jammer_skywiper", "jammer_kvertus", "jammer_dgmk3", "jammer_dgtac", "interceptor", "interceptor_s", "interceptor_l", "interceptor_p1",
     "missile", "missile_s", "missile_l", "missile_rr", "missile_hvm", "missile_paladin", "missile_skysabre", "gun_hmg", "gun_s", "gun_50", "gun_l", "gun_skyranger", "gun_gepard",
+    "gun_shotgun", "gun_droneround", "rf_rfpatrol", "rf_chuyka", "camera_podview", "camera_spyke", "camera_skyspyke", "radar_xenta", "jammer_vepr",
     "laser", "laser_s", "laser_l", "laser_rfdew",
 ]
 Uplink = Literal["starlink", "cellular"]
@@ -19,10 +20,17 @@ JamBand = Literal["control900", "control24", "video58", "gnss"]
 DroneTypeId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
 MAX_ATTACK_TYPES = 64
 Protection = Literal["open", "building", "bunker"]
-PatrolVehicle = Literal["patria", "hilux", "mule"]  # PATROL_VEHICLES in frontend/src/sim/config/patrol.js
+VehicleName = Literal["patria", "hilux", "themis"]  # PATROL_VEHICLES in frontend/src/sim/config/patrol.js
+# A laydown file or an offline run written before the THeMIS got its own id still loads (RENAMED_VEHICLES in patrol.js)
+_renamed = BeforeValidator(lambda v: {"mule": "themis"}.get(v, v) if isinstance(v, str) else v)
+PatrolVehicle = Annotated[VehicleName, _renamed]
+EscortCarrier = Annotated[Literal["patria", "hilux", "themis", "foot"], _renamed]  # ESCORT_CARRIERS in frontend/src/sim/config/patrol.js: the vehicles, and a soldier on foot
 MAX_ESCORTS = 6
 MAX_ESCORT_GAP = 200  # metres along the route, ahead of the people or (negative) behind
 MAX_ESCORT_SIDE = 100  # metres to the right of the people or (negative) to the left
+MAX_FOOT_BEARERS = 24  # soldiers carrying systems in a column (MAX_FOOT_BEARERS in frontend/src/sim/config/patrol.js)
+PatrolType = Literal["dismounted", "mounted", "mixed"]  # PATROL_TYPES in frontend/src/sim/config/patrol.js
+PATROL_SPACING = {"dismounted": (2, 30), "mounted": (10, 80), "mixed": (2, 30)}  # metres between members: `spacing` in PATROL_TYPES
 PATROL_WIDTH = (20, 1000)  # metres: CORRIDOR in frontend/src/sim/route.js
 Formation = Literal["file", "staggered", "wedge"]  # FORMATIONS in frontend/src/sim/formation.js
 
@@ -80,6 +88,7 @@ class PlacedSystem(Strict):
     name: UnitName | None = Field(default=None, exclude_if=lambda v: v is None)
     callsign: Callsign | None = Field(default=None, exclude_if=lambda v: v is None)
     vehicle: PatrolVehicle | None = Field(default=None, exclude_if=lambda v: v is None)  # parked on one from a deployment pack
+    rider: Literal[True] | None = Field(default=None, exclude_if=lambda v: v is None)  # a second or third system on the vehicle beside it
 
 
 class PlacedPeople(Strict):
@@ -94,10 +103,26 @@ class PlacedPeople(Strict):
 class Escort(Strict):
     """One vehicle in a patrol's column: what it is, the system it carries, and its place in the formation."""
 
-    vehicle: PatrolVehicle
+    vehicle: EscortCarrier
     system: SystemId
+    also: list[SystemId] | None = Field(default=None, min_length=1, max_length=2, exclude_if=lambda also: also is None)  # up to 2 more on the same vehicle (MAX_ON_VEHICLE)
     gap: Annotated[float, Field(ge=-MAX_ESCORT_GAP, le=MAX_ESCORT_GAP)]
     side: Annotated[float, Field(ge=-MAX_ESCORT_SIDE, le=MAX_ESCORT_SIDE)] | None = Field(default=None, exclude_if=lambda side: side is None)  # older columns have none
+    soldier: Annotated[int, Field(ge=0, le=99)] | None = Field(default=None, exclude_if=lambda soldier: soldier is None)  # a soldier on foot: their place in the formation
+
+
+def _column_sizes(column: list[Escort] | None) -> list[Escort] | None:
+    """Up to MAX_ESCORTS vehicles and MAX_FOOT_BEARERS soldiers carrying systems, as columnProblem in frontend/src/sim/patrol.js."""
+    if column is not None:
+        foot = sum(e.vehicle == "foot" for e in column)
+        placed = [e.soldier for e in column if e.vehicle == "foot" and e.soldier is not None]
+        if len(set(placed)) < len(placed):
+            raise ValueError("each soldier has one place in the column")
+        if len(column) - foot > MAX_ESCORTS:
+            raise ValueError(f"a patrol takes {MAX_ESCORTS} vehicles at most")
+        if foot > MAX_FOOT_BEARERS:
+            raise ValueError(f"{MAX_FOOT_BEARERS} soldiers at most can carry systems")
+    return column
 
 
 class PatrolPlan(Strict):
@@ -105,6 +130,15 @@ class PatrolPlan(Strict):
 
     width: Annotated[float, Field(ge=PATROL_WIDTH[0], le=PATROL_WIDTH[1])]
     formation: Formation
+    type: PatrolType | None = Field(default=None, exclude_if=lambda t: t is None)  # older plans have none, and are mixed
+    spacing: Annotated[float, Field(ge=2, le=150)] | None = Field(default=None, exclude_if=lambda spacing: spacing is None)  # metres between members
+
+    @model_validator(mode="after")
+    def spacing_suits_the_type(self) -> "PatrolPlan":
+        low, high = PATROL_SPACING[self.type or "mixed"]
+        if self.spacing is not None and not low <= self.spacing <= high:
+            raise ValueError(f"a {self.type or 'mixed'} patrol's spacing is {low} to {high} m")
+        return self
 
 
 class LaydownSpec(Strict):
@@ -120,9 +154,11 @@ class LaydownSpec(Strict):
     # a patrol's route from its start to its end (see docs/PATROL_MODE.md); the game checks it again on the ground when it is restored
     patrol: list[Annotated[list[Coordinate], Field(min_length=2, max_length=2)]] | None = Field(default=None, min_length=2, max_length=MAX_ZONE_POINTS, exclude_if=lambda patrol: patrol is None)
     # the vehicles that escort it; a patrol saved before there was a choice gets the default column
-    patrolColumn: list[Escort] | None = Field(default=None, min_length=1, max_length=MAX_ESCORTS, exclude_if=lambda column: column is None)
+    patrolColumn: Annotated[list[Escort] | None, AfterValidator(_column_sizes)] = Field(default=None, min_length=0, max_length=MAX_ESCORTS + MAX_FOOT_BEARERS, exclude_if=lambda column: column is None)
     # its corridor and formation; a patrol saved before there was a choice gets the default plan
     patrolPlan: PatrolPlan | None = Field(default=None, exclude_if=lambda plan: plan is None)
+    # rules of engagement: for a weapon, the drone types it must not fire at ("unknown" is a track no sensor has named). cleanRules in engage-rules.js
+    engageRules: dict[SystemId, Annotated[list[DroneTypeId], Field(min_length=1, max_length=MAX_ATTACK_TYPES + 1)]] | None = Field(default=None, max_length=MAX_SYSTEMS, exclude_if=lambda rules: rules is None)
 
 
 FigureGroup = Annotated[dict[FigureKey, Annotated[dict[FigureKey, Figure], Field(max_length=MAX_FIGURES_PER_ITEM)]], Field(max_length=MAX_FIGURES_PER_ITEM)]

@@ -51,7 +51,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     seed, terrainSeed, ...freshRun(), started: false, autoStart: false, conditions: 'day',
     packed: false, kit: null, // packed: a deployment pack is in use, so the budget only counts; kit: how many of each system it holds
   };
-  const w = { state, drones: [], structures: [], missiles: [], people: [], peopleUid: 0, peopleRev: 0, patrol: null, ledger: createLedger(), emit, droneUid: 0, startLaydown: null, startFigures: null, runEnded: false };
+  const w = { state, drones: [], structures: [], missiles: [], people: [], peopleUid: 0, peopleRev: 0, patrol: null, ledger: createLedger(), emit, droneUid: 0, startLaydown: null, startFigures: null, runEnded: false, engageRules: {} };
   laydown.applyConditions(w, 'day'); // the conditions are module state that physics reads: a new simulation starts on a clear day
   w.rec = createRecorder(() => state.time);
   w.net = createNetwork({
@@ -61,6 +61,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     onFalseAlarm(id) { tally((w.ledger.falseAlarms[state.wave] ||= {}), id); },
     zone: () => state.zone, // the drawn area's outline, or null
     expected: () => state.attack, // the drones the waves send: what an unnamed track is judged to be
+    engageRules: () => w.engageRules, // which weapons may fire at which drone types (engage-rules.js)
     monitoring: () => state.wave > 0 || state.sandbox, // the fusion node only chases lost contact once the attack has started
     onApprovalRequest() { emit('approvalRequest'); emit('toast', 'Engagement request: your decision is needed'); },
     onApprovalDecided() { emit('approvalDecided'); },
@@ -124,6 +125,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     // settings from before the rebuild that still apply, so the log alone can reproduce the run
     log.push({ step: 0, name: 'setAuthority', args: [FUSION.authority] }, { step: 0, name: 'setAutoStart', args: [state.autoStart] });
     if (state.packed) log.push({ step: 0, name: 'setPacked', args: [state.kit ?? true] });
+    if (Object.keys(w.engageRules).length) log.push({ step: 0, name: 'setEngageRules', args: [structuredClone(w.engageRules)] }); // they outlive the rebuild
   }
 
   // A run that has started is reported once, however it ends.
@@ -149,6 +151,17 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     setWorld(world);
     resetRun('load');
     laydown.restoreLaydown(w, spec);
+    return null;
+  }
+  // Lay a saved laydown out round this site instead, on whatever ground the run is on now: a real map, say, for a laydown made on
+  // generated ground. Positions keep their offsets from the site. Any system that cannot stand on this ground is left out, with a note.
+  function loadLaydownHere(spec) {
+    const problem = state.packed ? null : laydown.costProblem(spec);
+    if (problem) return problem;
+    endRun();
+    resetRun('load');
+    const left = laydown.restoreLaydown(w, spec, true);
+    if (left) emit('toast', `${left} system${left === 1 ? ' was' : 's were'} left out: in water, on a building, on steep ground or off this map`);
     return null;
   }
   function setWorld(terrainSeed) {
@@ -196,6 +209,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     setAttack: (ids) => laydown.setAttack(w, ids),
     setConditions: (name) => laydown.setConditions(w, name),
     place: (id, x, z, settings, vehicle) => laydown.place(w, id, x, z, settings, vehicle),
+    move: (s, x, z) => laydown.move(w, s, x, z),
     sell: (x, z) => laydown.sell(w, x, z),
     placePeople: (x, z, count, protection, role) => people.placePeople(w, x, z, count, protection, role),
     removePeople: (id) => people.removePeople(w, id),
@@ -218,6 +232,8 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     configureUnit: (s, key, value) => laydown.configureUnit(w, s, key, value),
     renameUnit: (s, name, callsign) => laydown.renameUnit(w, s, name, callsign),
     autoWire: () => laydown.autoWire(w),
+    setEngageRules: (rules) => { w.engageRules = rules ?? {}; emit('engageRules'); }, // part of the laydown: kept across runs and saved with it
+    wireAll: (kind) => laydown.wireAll(w, kind),
     clearAll: () => laydown.clearWires(w),
     enterSandbox: () => enterSandbox(w),
     exitSandbox: () => { resetRun('keep'); emit('toast', 'Sandbox closed: run reset, laydown kept'); },
@@ -226,6 +242,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     launchSandboxAttack: (attack) => launchSandboxAttack(w, attack),
     clearSandboxDrones: () => clearSandboxDrones(w),
     loadLaydown,
+    loadLaydownHere,
     // figures change results, so changing them is logged like any other input
     setFigure: (kind, id, key, value) => setFigure(kind, id, key, value),
     resetFigure: (kind, id, key) => resetFigure(kind, id, key),
@@ -262,6 +279,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     canPlacePeople: (x, z, protection) => !people.peopleProblem(w, x, z, protection),
     designLocked: () => designLocked(w),
     unwired: () => laydown.unwired(w),
+    engageRules: () => w.engageRules,
     spotterBonus: () => spotterBonus(w),
     report: () => deploymentReport(w),
     // for scripted experiments and tests: no budget or placement checks
