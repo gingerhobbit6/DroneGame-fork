@@ -12,6 +12,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from shapely.geometry import mapping
 
+from . import roofs
 from .grid import CELL, Window
 from .source_limits import read_shapefile, safe_archive_members
 
@@ -116,6 +117,18 @@ def building_box(window: Window, envelope) -> list[float] | None:
     return [*to_scene(window, *middle), round(float(np.hypot(*along)), 1), round(float(np.hypot(*across)), 1), 8, round(float(np.arctan2(along[1], along[0])), 3)]
 
 
+def grid_heights(window: Window, houses, bldg: np.ndarray) -> np.ndarray:
+    """A height for each house from the 20 m grid: the 90th percentile of the building heights at the posts inside its outline, so a
+    wide building is not just as tall as the post under its middle. NaN for a house with no built post inside it."""
+    ids = np.zeros(bldg.shape, "int32")
+    solid = [(mapping(s), n) for n, s in enumerate(houses, 1) if not s.is_empty]
+    if solid:
+        rasterize(solid, out=ids, transform=from_origin(window.west - CELL / 2, window.top + CELL / 2, CELL, CELL))
+    keys = np.arange(len(houses), dtype="int64")
+    counted = roofs.count_roofs(np.zeros(bldg.shape, "float32"), np.where(bldg > 0, bldg, np.nan).astype("float32"), ids, keys)
+    return roofs.roof_heights(keys, [(counted["roofs"], counted["roof_counts"])])
+
+
 def roads_kept(window: Window, roads) -> np.ndarray:
     """The roads the game can draw: all of them, or for a city the nearest the middle. Only simple lines are drawn."""
     kept = shapely.get_type_id(roads) == 1  # LineString
@@ -129,18 +142,29 @@ def roads_kept(window: Window, roads) -> np.ndarray:
     return kept
 
 
-def feature_lists(window: Window, houses, power, roads, road_fields, names, name_fields, bldg: np.ndarray) -> dict:
+def feature_lists(window: Window, houses, power, roads, road_fields, names, name_fields, bldg: np.ndarray, heights: np.ndarray | None = None) -> dict:
+    """What the game draws. `heights` is each house's own height from the 1 m lidar (terrain.lidar). Where that is NaN or absent, the
+    height is the 20 m grid's inside the house's outline, then the grid's under its middle, then the assumed 8 m.
+
+    "shapes" is each building's outline, in the order of "buildings": it is for packfile.write_pack, not one of the features written."""
     check_counts(window, power, roads, names)
-    rows = []
-    for row in map(lambda e: building_box(window, e), shapely.oriented_envelope(houses)):
+    rows, source = [], []
+    own = grid_heights(window, houses, bldg)
+    if heights is not None:
+        own = np.where(np.isfinite(heights), heights, own)
+    for n, row in enumerate(map(lambda e: building_box(window, e), shapely.oriented_envelope(houses))):
         if row:
             i, j = int(round((row[0] + window.half) / CELL)), int(round((row[1] + window.half) / CELL))
-            if 0 <= i < window.side and 0 <= j < window.side and bldg[j, i]:
+            if np.isfinite(own[n]):
+                row[4] = max(1, int(own[n]))  # a footprint the lidar finds flat is still drawn, as a slab
+            elif 0 <= i < window.side and 0 <= j < window.side and bldg[j, i]:
                 row[4] = int(bldg[j, i])
             rows.append(row)
-    if len(rows) > MAX_BUILDINGS:  # a city has more: keep the nearest. Line of sight still has them all, from the bldg grid
-        rows.sort(key=lambda r: r[0] ** 2 + r[1] ** 2)
-        del rows[MAX_BUILDINGS:]
+            source.append(n)
+    # Nearest the middle first, always: a city has more than the game draws, and packfile.py may cut the list again for size, so both
+    # cuts keep the start of this order and a building's outline stays beside it. Line of sight still has them all, from the bldg grid
+    order = sorted(range(len(rows)), key=lambda n: rows[n][0] ** 2 + rows[n][1] ** 2)[:MAX_BUILDINGS]
+    rows, shapes = [rows[n] for n in order], np.asarray(houses, dtype=object)[[source[n] for n in order]]
     lines = []
     line_points = 0
     for line in power:
@@ -164,4 +188,4 @@ def feature_lists(window: Window, houses, power, roads, road_fields, names, name
             if len(str(kind)) > 64 or len(str(height)) > 32:
                 raise ValueError("place name labels are too long")
             name_rows.append([str(text)[:80], str(kind), str(height), *to_scene(window, point.x, point.y)])
-    return {"buildings": rows, "lines": lines, "roads": road_rows, "names": name_rows}
+    return {"buildings": rows, "lines": lines, "roads": road_rows, "names": name_rows, "shapes": shapes}

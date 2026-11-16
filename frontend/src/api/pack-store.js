@@ -2,8 +2,10 @@
 // so a pack keeps working when the save server is stopped. Pack files are untrusted, so everything is checked before use.
 
 import { parsePack } from '../sim/world-pack.js';
+import { readOutlines } from '../sim/outlines.js';
 
-const MAGIC = 'SGMAP', VERSION = 1, HEAD = 10;
+const MAGIC = 'SGMAP', VERSIONS = [1, 2], HEAD = 10; // 2 added the outlines section; a version 1 pack has boxes only
+const MAX_OUTLINES = 16 * 1024 * 1024; // London's 500,000 buildings need 4.2 MB
 const MAX_HEADER = 1 << 20, MAX_RAW = 64 * 1024 * 1024; // the largest grid an 80 km pack could need: 4001 x 4001 heights of 4 bytes
 const MAX_FEATURES = 32 * 1024 * 1024; // MAX_FEATURES in tools/mapbuild/mapbuild/packfile.py: the densest real pack, 70 km round Hereford, has 15.6 MB
 const MAX_PIXELS = 8192 * 8192; // an 80 km satellite picture at 10 m is 8000 pixels square
@@ -49,7 +51,7 @@ export async function decodePack(buffer) {
   if (buffer.byteLength > MAX_FILE) throw new Error('This map pack is too large.');
   const bytes = new Uint8Array(buffer);
   if (bytes.length < HEAD || String.fromCharCode(...bytes.subarray(0, 5)) !== MAGIC) throw new Error('This is not a Bombadil map pack.');
-  if (bytes[5] !== VERSION) throw new Error('This map pack was made by a different version of the game.');
+  if (!VERSIONS.includes(bytes[5])) throw new Error('This map pack was made by a different version of the game.');
   const length = new DataView(buffer).getUint32(6, true);
   if (length > MAX_HEADER || HEAD + length > bytes.length) throw new Error('This map pack is damaged.');
   const header = JSON.parse(new TextDecoder().decode(bytes.subarray(HEAD, HEAD + length)));
@@ -57,7 +59,7 @@ export async function decodePack(buffer) {
   const start = HEAD + length;
   const sections = header.sections, names = new Set(), spans = [];
   let pictureCount = 0, pictureBytes = 0;
-  if (sections.length < 5 || sections.length > MAX_PICTURES + 5) throw new Error('This map pack has too many pictures or missing sections.');
+  if (sections.length < 5 || sections.length > MAX_PICTURES + 6) throw new Error('This map pack has too many pictures or missing sections.');
   for (const s of sections) {
     if (!s || typeof s.name !== 'string' || names.has(s.name) ||
         !Number.isSafeInteger(s.offset) || !Number.isSafeInteger(s.length) || s.offset < 0 || s.length <= 0 ||
@@ -67,7 +69,7 @@ export async function decodePack(buffer) {
       pictureCount++;
       pictureBytes += s.length;
       if (s.length > MAX_RAW || pictureCount > MAX_PICTURES || pictureBytes > MAX_PICTURE_BYTES) throw new Error('This map pack has too many or oversized pictures.');
-    } else if (!['ground', 'canopy', 'bldg', 'cover', 'features'].includes(s.name)) throw new Error('This map pack has an unknown section.');
+    } else if (!['ground', 'canopy', 'bldg', 'cover', 'features', 'outlines'].includes(s.name)) throw new Error('This map pack has an unknown section.');
     spans.push(s);
   }
   spans.sort((a, b) => a.offset - b.offset);
@@ -91,6 +93,8 @@ export async function decodePack(buffer) {
   const feature = section('features');
   const features = JSON.parse(new TextDecoder().decode(await gunzip(slice(feature), feature.rawLength, MAX_FEATURES)));
   const pack = parsePack(header, grids, features);
+  const shaped = header.sections.find((x) => x.name === 'outlines');
+  if (shaped) pack.outlines = readOutlines(await gunzip(slice(shaped), shaped.rawLength, MAX_OUTLINES), features.buildings);
   const pictures = [];
   const picturedArea = { osmap: 0, satellite: 0 };
   for (const s of sections) {

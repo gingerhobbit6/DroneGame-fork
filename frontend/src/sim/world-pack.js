@@ -121,8 +121,11 @@ export function cutWorld(pack, e0, n0, world = worldId(pack.hash, e0, n0)) {
   // features are in metres from the pack's middle, so they move to be relative to the site
   const dx = e0 - header.east, dz = header.north - n0;
   const inside = (x, z) => Math.abs(x) <= R && Math.abs(z) <= R;
-  const buildings = [];
-  for (const [x, z, w, d, h, angle] of features.buildings) if (inside(x - dx, z - dz)) buildings.push({ x: x - dx, z: z - dz, w, d, h, angle });
+  // o: where the building's true outline is in the pack's outlines, for one that has an outline. The rest are their boxes.
+  const buildings = [], shaped = pack.outlines?.ringStart;
+  features.buildings.forEach(([x, z, w, d, h, angle], o) => {
+    if (inside(x - dx, z - dz)) buildings.push(shaped && shaped[o + 1] > shaped[o] ? { x: x - dx, z: z - dz, w, d, h, angle, o } : { x: x - dx, z: z - dz, w, d, h, angle });
+  });
   const lines = [];
   for (const line of features.lines) {
     const kept = line.map(([x, z]) => ({ x: x - dx, z: z - dz })).filter((p) => inside(p.x, p.z));
@@ -130,5 +133,5 @@ export function cutWorld(pack, e0, n0, world = worldId(pack.hash, e0, n0)) {
   }
   const towers = pickMasts(grids, mulberry32(hashSeed(`${world}:masts`)), 2 - H0); // not real masts: OS open data has none
   const geo = { e0, n0, H0, packEast: header.east, packNorth: header.north, lonFit: header.lonFit, latFit: header.latFit, geoidSeparation: header.geoidSeparation, tier: header.tier, lidarHalf: header.lidarHalf || 0 };
-  return makeWorld({ seed: world, ...grids, buildings, lines, towers, station: [], geo });
+  return makeWorld({ seed: world, ...grids, buildings, lines, towers, station: [], geo, outlines: pack.outlines || null });
 }

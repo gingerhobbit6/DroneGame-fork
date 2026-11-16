@@ -7,6 +7,7 @@ import { terrainState } from '../sim/terrain.js';
 import { clamp } from '../sim/world.js';
 import { mulberry32, hashSeed } from '../sim/rng.js';
 import { MAX_LINES, MAX_LINE_POINTS } from '../sim/world-pack.js';
+import { outlineMeshes } from './outline-view.js';
 
 const MPU = () => WORLD.metresPerUnit;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -120,21 +121,32 @@ export function buildWorldView(scene, data, siteMat) {
     group.add(trees);
   }
 
-  // ---------- hamlet buildings ----------
-  if (data.buildings.length) {
-    const houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), data.buildings.length);
+  // ---------- buildings ----------
+  // Boxes for hamlets and for a real map's plain houses. A real building that is not a box has its true outline (outline-view.js).
+  const palette = [0xc9c2b4, 0xb88a6a, 0xd8d4cc, 0x9aa3ad];
+  const boxed = data.buildings.reduce((count, b) => count + (b.o === undefined), 0);
+  if (boxed) {
+    const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    box.setIndex([...box.index.array].filter((_, i) => i < 18 || i >= 24)); // no underside, the fourth of a box's six faces: a city has 400,000 of them on the ground
+    const houses = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0xffffff }), boxed);
     scenery.push(houses);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
-    const palette = [0xc9c2b4, 0xb88a6a, 0xd8d4cc, 0x9aa3ad];
+    let at = 0;
     data.buildings.forEach((b, n) => {
+      if (b.o !== undefined) return;
       p.set(u(b.x), u(data.groundAt(b.x, b.z)), u(b.z));
       sc.set(u(b.w * vs), u(b.h * vs), u(b.d * vs));
       q.setFromAxisAngle(UP, b.angle || 0);
       m4.compose(p, q, sc);
-      houses.setMatrixAt(n, m4);
-      houses.setColorAt(n, col.setHex(palette[n % palette.length]));
+      houses.setMatrixAt(at, m4);
+      houses.setColorAt(at++, col.setHex(palette[n % palette.length]));
     });
     group.add(houses);
+  }
+  if (boxed < data.buildings.length) {
+    const shaped = outlineMeshes(data, u, palette);
+    scenery.push(...shaped);
+    group.add(...shaped);
   }
 
   // ---------- power lines ----------

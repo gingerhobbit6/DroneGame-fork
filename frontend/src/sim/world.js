@@ -4,6 +4,7 @@
 // grids: { N (points per side), cell (m), R (m from the centre to an edge), ground Float32Array, canopy, bldg and cover Uint8Arrays }
 
 import { TERRAIN, COMMS } from './config/index.js';
+import { onOutline } from './outlines.js';
 
 export const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
 const WALL_GAP = 1; // metres a system must stand clear of a wall
@@ -39,7 +40,7 @@ export function pickMasts({ N, cell, R, ground }, rng, minGround) {
 // Can a camera, laser, gun or eye see along a line of sight los() traced? Through a little canopy, but not much.
 export const clearSight = (r) => r.clear && r.canopy <= TERRAIN.opticalCanopyTol;
 
-export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null }) {
+export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null, outlines = null }) {
   const at = (i, j) => j * N + i;
 
   function groundAt(x, z) { // bilinear
@@ -83,7 +84,7 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
   function fileBuildings() {
     filed = new Map();
     for (const b of buildings) {
-      const r = Math.hypot(b.w, b.d) / 2 + WALL_GAP;
+      const r = Math.hypot(b.w, b.d) / 2 + WALL_GAP; // an outline never reaches past its box: readOutlines refuses one that does
       for (let x = Math.floor((b.x - r) / 100); x <= Math.floor((b.x + r) / 100); x++) {
         for (let z = Math.floor((b.z - r) / 100); z <= Math.floor((b.z + r) / 100); z++) {
           const k = square(x * 100, z * 100);
@@ -96,6 +97,7 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
   function buildingAt(x, z) {
     if (!filed) fileBuildings();
     return (filed.get(square(x, z)) ?? []).find((b) => {
+      if (b.o !== undefined) return onOutline(outlines, b, x, z, WALL_GAP); // its true shape, so its courtyards and the street beside it are free
       const dx = x - b.x, dz = z - b.z, c = Math.cos(b.angle || 0), s = Math.sin(b.angle || 0);
       return Math.abs(dx * c - dz * s) <= b.w / 2 + WALL_GAP && Math.abs(dx * s + dz * c) <= b.d / 2 + WALL_GAP;
     }) || null;
@@ -103,7 +105,9 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
 
   return {
     seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo, // geo: where a real world is on the grid, or null
+    outlines, // the true shape of each building that has an `o`, as outlines.js reads them, or null
     groundAt, cellOf, los, onBuilding, buildingAt,
+    indoors: (b, x, z) => b.o === undefined || onOutline(outlines, b, x, z), // whether a point in a building's box is under its roof
     coverAt: (x, z) => cover[cellOf(x, z)],
     canopyAt: (x, z) => canopy[cellOf(x, z)],
     bldgAt: (x, z) => bldg[cellOf(x, z)],

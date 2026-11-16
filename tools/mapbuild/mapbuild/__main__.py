@@ -82,7 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     grids = packfile.Grids(ground, canopy, bldg, cover)
     packfile.check(grids)
 
-    feature_lists = features.feature_lists(window, source.houses, source.power, source.roads, source.road_fields, source.names, source.name_fields, bldg)
+    heights = source.lidar.get("heights") if source.lidar else None
+    if heights is not None:
+        say(f"buildings: {int(np.isfinite(heights).sum())} of {len(heights)} have a height from the lidar inside their own outline")
+    feature_lists = features.feature_lists(window, source.houses, source.power, source.roads, source.road_fields, source.names, source.name_fields, bldg, heights)
+    shapes = feature_lists.pop("shapes")
     if len(feature_lists["buildings"]) < len(source.houses):
         say(f"buildings: the {len(feature_lists['buildings'])} nearest the middle are drawn; line of sight has all {len(source.houses)}")
     map_pictures = estonia.base_map(window, say) if estonian else pictures.os_map(args.data, window, say)
@@ -105,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         "tier": "lidar" if args.lidar_km else "terrain50", "lidarHalf": args.lidar_km * 500, "built": date.today().isoformat(), "credits": credits,
         **position,
     }
-    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say)
+    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say, shapes)
     say(f"wrote {args.out}: {os.path.getsize(args.out) / 1e6:.1f} MB, hash {written['gridsSha256'][:16]}, fit error {written['fitErrorM']} m")
     return 0
 

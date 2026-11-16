@@ -926,3 +926,14 @@ A review of the workflow and the SAPIENT panel, played by hand as a new player o
   - The approval card has no range, no "show me" and no countdown.
   - Refusals only toast, for 2.6 seconds, one at a time.
   - "Clear map" on the results card is one click; Remove takes the nearest system within 150 m and says nothing; an unsaved laydown is lost when the page reloads.
+
+## Real buildings on real maps, agreed 16 November 2026
+
+Alex asked for London to stand as it really does, as boxes on a 20 m grid made realistic placing hard. Research found no open 3D model of London to use, so the work is to stop discarding the shape in the data already downloaded. Three stages; Alex said yes to the first.
+
+- [x] **Stage 1: true outlines with a height each.** Pack format version 2 adds an `outlines` section (`tools/mapbuild/mapbuild/outlines.py`, `frontend/src/sim/outlines.js`). The game draws outlined buildings as walls and a roof with courtyards open (`render/outline-view.js`) and places against the outline (`buildingAt` in `sim/world.js`). A build with lidar gives each building the 90th percentile of the 1 m lidar inside its outline (`roofs.py`). `python -m mapbuild.reshape` gives an existing British pack its outlines with no downloads, keeping its ground. No reference digest moved: line of sight and the grids are untouched.
+  - [ ] Blocked: a fresh London build, for heights from the 1 m lidar. The Environment Agency service refused this machine (HTTP 429) on 16 November. Try again another day, or put Survey Data Catalogue tiles in `os/lidar_tiles`. Until then London is the reshaped pack, with heights from its 20 m grid, capped at 255 m.
+  - [ ] The reshaped London pack is version 2, which a game without this change refuses. Move it into `packs/` once this is merged everywhere it is played.
+  - [ ] Frame rate on London was not measured: the browser pane was hidden. Triangles went from about 6.0 to about 6.3 million, now in 3 km tiles the view can skip.
+- [ ] **Stage 2: split the blocks.** OS OpenMap Local draws a terrace or a city block as one outline (median 970 m2 in the middle of London, 3,000 outlines where OpenStreetMap has 17,583 buildings and 5,641 building parts). Cut them with OpenStreetMap footprints and parts, each with its own lidar height. OpenStreetMap is ODbL, so a pack using it must carry that licence and credit: decide before building.
+- [ ] **Stage 3: a finer grid for sight lines.** A 2 to 4 m building grid over the middle few km, so streets, squares and courtyards are open to line of sight (51% of the open ground in the middle of London is solid on the 20 m grid). The building grid is 8-bit, so 11 London posts sit at 255 m: widen it here. This changes results on real maps: bump GAME_VERSION and re-record.

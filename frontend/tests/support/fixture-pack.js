@@ -46,9 +46,25 @@ export async function gridsHash({ ground, canopy, bldg, cover }) {
   return hex(await crypto.subtle.digest('SHA-256', await new Blob([ground, canopy, bldg, cover]).arrayBuffer()));
 }
 
+// The outlines section, as tools/mapbuild/mapbuild/outlines.py writes it. shapes: for each building, its rings of [east, south] corners in
+// metres from the building, or nothing for one whose box is its shape.
+export function encodeOutlines(shapes) {
+  const rings = shapes.flatMap((s) => s || []), corners = rings.flat(), at = 12 + shapes.length + (shapes.length % 2);
+  const bytes = new Uint8Array(at + 2 * rings.length + 4 * corners.length), view = new DataView(bytes.buffer);
+  [shapes.length, rings.length, corners.length].forEach((count, i) => view.setUint32(4 * i, count, true));
+  shapes.forEach((s, i) => { bytes[12 + i] = (s || []).length; });
+  rings.forEach((ring, i) => view.setUint16(at + 2 * i, ring.length, true));
+  corners.forEach(([x, z], i) => { view.setInt16(at + 2 * rings.length + 4 * i, Math.round(x * 10), true); view.setInt16(at + 2 * rings.length + 4 * i + 2, Math.round(z * 10), true); });
+  return bytes;
+}
+
+// The fixture's first building as it would really stand: 40 m by 30 m round a 20 m by 10 m courtyard, square to the grid.
+export const COURTYARD = [[[-20, -15], [20, -15], [20, 15], [-20, 15]], [[-10, -5], [10, -5], [10, 5], [-10, 5]]];
+
 // The same layout as tools/mapbuild/mapbuild/packfile.py. `change` can damage the header before it is written.
-export async function encodePack({ change = () => {}, pictures = [] } = {}) {
-  const { header, grids, features } = fixtureParts();
+// outlines: the bytes of an outlines section, which makes it a version 2 pack. features: changes to the fixture's own.
+export async function encodePack({ change = () => {}, pictures = [], outlines = null, features: changed = {} } = {}) {
+  const { header, grids, features: own } = fixtureParts(), features = { ...own, ...changed };
   const sections = [], blobs = [];
   let offset = 0;
   const add = (name, blob, rawLength, extra = {}) => { sections.push({ name, offset, length: blob.length, rawLength, ...extra }); blobs.push(blob); offset += blob.length; };
@@ -58,13 +74,14 @@ export async function encodePack({ change = () => {}, pictures = [] } = {}) {
   }
   const text = new TextEncoder().encode(JSON.stringify(features));
   add('features', await gzip(text), text.length);
+  if (outlines) add('outlines', await gzip(outlines), outlines.length);
   pictures.forEach((p, i) => add(`picture${i}`, p.data, p.data.length, { layer: p.layer, west: p.west, top: p.top, width: p.width, height: p.height, type: p.type }));
   const final = { ...header, gridsSha256: await gridsHash(grids), sections };
   change(final);
   const head = new TextEncoder().encode(JSON.stringify(final));
   const start = new Uint8Array(10);
   start.set(new TextEncoder().encode('SGMAP'));
-  start[5] = 1;
+  start[5] = outlines ? 2 : 1;
   new DataView(start.buffer).setUint32(6, head.length, true);
   return new Blob([start, head, ...blobs]).arrayBuffer();
 }
