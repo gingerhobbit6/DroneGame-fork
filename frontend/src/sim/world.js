@@ -4,6 +4,7 @@
 // grids: { N (points per side), cell (m), R (m from the centre to an edge), ground Float32Array, canopy, bldg and cover Uint8Arrays }
 
 import { TERRAIN, COMMS } from './config/index.js';
+import { onOutline } from './outlines.js';
 
 export const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
 const WALL_GAP = 1; // metres a system must stand clear of a wall
@@ -43,15 +44,10 @@ export const clearSight = (r) => r.clear && r.canopy <= TERRAIN.opticalCanopyTol
 // run of 11 November 2026, 12% of the time a drone was in range, against 58% from the nearest roof). Small and medium ones can be
 // carried up; launchers, guns, lasers, anything large and anything on a vehicle stay on the ground. A game rule.
 export const canRoof = (def) => (def.role === 'sensor' || def.kind === 'jammer') && def.size !== 'L' && !def.vehicle && def.id !== 'perimeter';
-// How far above the ground, in metres, this system stands at a point of this world: the roof's height where it may stand on a
-// building. A real map knows each building's own height, so the system sits on the roof that is drawn, and a low roof beside a
-// taller block sees little past it. Other worlds only have the grid's height.
-export function roofOn(world, def, xm, zm) {
-  if (!canRoof(def) || !world.onBuilding(xm, zm)) return 0;
-  return world.buildingAt(xm, zm)?.h || world.bldgAt(xm, zm);
-}
+// How far above the ground, in metres, this system stands at a point of this world: the roof's height where it may stand on one.
+export const roofOn = (world, def, xm, zm) => (canRoof(def) ? world.roofAt(xm, zm) : 0);
 
-export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null }) {
+export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo = null, outlines = null, landmarks = [] }) {
   const at = (i, j) => j * N + i;
 
   function groundAt(x, z) { // bilinear
@@ -81,12 +77,20 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
     return { clear: true, blocker: null, canopy: canopyLen };
   }
 
-  // Whether a point is on a building. A real map has true outlines, so a gap between houses counts as free even though its 20 m grid
-  // cell is marked. Other worlds only have the grid.
-  function onBuilding(x, z) {
-    if (!bldg[cellOf(x, z)]) return false;
-    if (!geo || !buildings.length) return true;
-    return !!buildingAt(x, z);
+  // Whether a point is on a building, or within a metre of its wall. A real map draws its buildings, so a gap between houses counts
+  // as free even though its 20 m grid cell is marked. A pack with outlines draws every building to its true shape, so there a drawn
+  // building is solid wherever it stands. An older pack's boxes are not, so a cell the grid left unmarked stays free under them, as
+  // it was when laydowns were made on it. Other worlds only have the grid.
+  const drawn = geo && buildings.length;
+  const onBuilding = (x, z) => (drawn && outlines ? !!buildingAt(x, z) : !!bldg[cellOf(x, z)] && (!drawn || !!buildingAt(x, z)));
+  // How high the roof is above the ground at a point, in metres, or 0 where there is none: off a building, or beside one but not
+  // under its roof. A real map's building is drawn with a level roof, its height above the ground at its middle, so on a slope the
+  // roof is further above the ground at its downhill end: measured so, whatever stands on it stands on the roof that is drawn.
+  function roofAt(x, z) {
+    if (!onBuilding(x, z)) return 0;
+    const b = buildingAt(x, z, 0);
+    if (!drawn) return b ? b.h : bldg[cellOf(x, z)];
+    return b ? Math.max(1, groundAt(b.x, b.z) + b.h - (b.roof || 0) - groundAt(x, z)) : 0; // a pointed roof's eaves: nothing stands on its slope
   }
   // Buildings filed by 100 m square on first use: a real map can hold half a million, too many to scan for every point asked about.
   // Each is filed under every square its footprint can reach, in list order, so the first match is the one a full scan finds.
@@ -95,7 +99,7 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
   function fileBuildings() {
     filed = new Map();
     for (const b of buildings) {
-      const r = Math.hypot(b.w, b.d) / 2 + WALL_GAP;
+      const r = Math.hypot(b.w, b.d) / 2 + WALL_GAP; // an outline never reaches past its box: readOutlines refuses one that does
       for (let x = Math.floor((b.x - r) / 100); x <= Math.floor((b.x + r) / 100); x++) {
         for (let z = Math.floor((b.z - r) / 100); z <= Math.floor((b.z + r) / 100); z++) {
           const k = square(x * 100, z * 100);
@@ -105,17 +109,22 @@ export function makeWorld({ seed, N, cell, R, ground, canopy, bldg, cover, build
       }
     }
   }
-  function buildingAt(x, z) {
+  // The building at a point, or within `gap` metres of its wall: with no gap, the building whose roof is over the point.
+  function buildingAt(x, z, gap = WALL_GAP) {
     if (!filed) fileBuildings();
     return (filed.get(square(x, z)) ?? []).find((b) => {
+      if (b.o !== undefined) return onOutline(outlines, b, x, z, gap); // its true shape, so its courtyards and the street beside it are free
       const dx = x - b.x, dz = z - b.z, c = Math.cos(b.angle || 0), s = Math.sin(b.angle || 0);
-      return Math.abs(dx * c - dz * s) <= b.w / 2 + WALL_GAP && Math.abs(dx * s + dz * c) <= b.d / 2 + WALL_GAP;
+      return Math.abs(dx * c - dz * s) <= b.w / 2 + gap && Math.abs(dx * s + dz * c) <= b.d / 2 + gap;
     }) || null;
   }
 
   return {
     seed, N, cell, R, ground, canopy, bldg, cover, buildings, lines, towers, station, geo, // geo: where a real world is on the grid, or null
-    groundAt, cellOf, los, onBuilding, buildingAt,
+    outlines, // the true shape of each building that has an `o`, as outlines.js reads them, or null
+    landmarks, // { text, x, z }: the names of notable buildings, from a real map's OpenStreetMap buildings
+    groundAt, cellOf, los, onBuilding, buildingAt, roofAt,
+    indoors: (b, x, z) => b.o === undefined || onOutline(outlines, b, x, z), // whether a point in a building's box is under its roof
     coverAt: (x, z) => cover[cellOf(x, z)],
     canopyAt: (x, z) => canopy[cellOf(x, z)],
     bldgAt: (x, z) => bldg[cellOf(x, z)],

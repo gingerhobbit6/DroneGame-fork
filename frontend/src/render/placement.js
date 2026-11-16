@@ -7,6 +7,7 @@ import { BEARINGS, predictRange, usesPath } from '../sim/site-range.js';
 import { standingAt } from '../sim/sensor-model.js';
 import { terrainState } from '../sim/terrain.js';
 import { u, hereU, roofM } from '../sim/units.js';
+import { createPlacingView } from './placing-view.js';
 import { drapedRing } from './terrain-view.js';
 import { view } from './view.js';
 import { labelLift, ringThickness } from './structure-view.js';
@@ -142,6 +143,7 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
   const ghostMarker = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.5, 16), ghostMat);
   ghostMarker.scale.setScalar(drawnUnit());
   ghost.add(ghostMarker);
+  const placing = createPlacingView({ scene, problemAt: (x, z) => sim.spotProblem(x, z, ghostDef) });
 
   function refresh() {
     if (ghostRing) { ghost.remove(ghostRing.mesh); ghostRing.mesh.geometry.dispose(); ghostRing = null; }
@@ -160,7 +162,7 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
 
   function update() {
     const tool = getTool();
-    if (ghostRing || tool === 'sell' || tool === 'people') {
+    if (ghostRing || tool === 'sell' || tool === 'people' || tool === 'move') {
       ghost.visible = mouseOnGround && !!tool && sim.state.started;
       ghost.position.set(mouseGround.x, mouseGround.y + 0.1, mouseGround.z);
       ghostMarker.scale.setScalar(tool === 'people' ? camera.position.distanceTo(ghost.position) * PEOPLE_MARKER : drawnUnit()); // people are tiny, so it must not hide them up close
@@ -175,9 +177,12 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
         ghostRing.update(mouseGround.x, mouseGround.z); // re-drape the ring over the ground under the cursor
         if (!ghostRadii || predicting) ghostAt = { x: mouseGround.x, z: mouseGround.z }; // a spot skipped to throttle is predicted once the cursor rests
       }
-      const ok = tool === 'sell' || (tool === 'people' ? sim.canPlacePeople(mouseGround.x, mouseGround.z, view.people.protection) : sim.canPlace(mouseGround.x, mouseGround.z, ghostDef));
-      ghostMat.color.set(tool === 'sell' ? 0xff9800 : ok ? 0x66ff66 : 0xff5252);
+      const ok = tool === 'sell' || tool === 'move' || (tool === 'people' ? sim.canPlacePeople(mouseGround.x, mouseGround.z, view.people.protection) : sim.canPlace(mouseGround.x, mouseGround.z, ghostDef));
+      ghostMat.color.set(tool === 'sell' ? 0xff9800 : tool === 'move' ? 0x40c4ff : ok ? 0x66ff66 : 0xff5252);
     } else ghost.visible = false;
+    // where it can stand, round the cursor. Asked again when the systems standing change, as each keeps others off the ground beside it
+    const standing = sim.structures.reduce((sum, s) => sum + s.pos.x + s.pos.z, sim.structures.length);
+    placing.update(ghost.visible && ghostRing && ghostDef && view.placing ? mouseGround : null, camera.position.distanceTo(ghost.position) * WORLD.metresPerUnit, `${tool}:${standing}`);
   }
 
   return { refresh, update, cursor: () => (mouseOnGround ? { x: mouseGround.x, z: mouseGround.z } : null) };

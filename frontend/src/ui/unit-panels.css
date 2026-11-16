@@ -45,6 +45,8 @@
 .up-sides button[aria-pressed="true"] { background: #2f4468; border-color: #5c7bb0; color: #fff; font-weight: 700; }
 .up-summary { padding: 3px 0 6px; color: #dbe4f0; }
 .up-summary b { color: #fff; }
+.up-summary .can-stand { color: #7ee79a; }
+.up-summary .cannot-stand { color: #ff8f8f; }
 .up-field { display: grid; grid-template-columns: minmax(0, 1fr) 76px 24px; align-items: center; gap: 2px 6px; padding: 4px 0; border-top: 1px solid #263754; color: #dbe4f0; }
 .up-field input, .up-field select { width: 100%; box-sizing: border-box; background: #0b1424; color: #fff; border: 1px solid #2f4468; border-radius: 4px; padding: 2px 4px; font-size: 12px; }
 .up-field input[type=text] { grid-column: 2 / 4; }

@@ -1,6 +1,6 @@
 # Backend API
 
-The HTTP API of the Site Guard backend: every route, what it accepts and returns, its status codes, and the rules that apply to all of them. It is for developers working on the frontend client, the backend or the tests. The route list was generated from the running application's OpenAPI schema on 2026-11-09 and checked against the code.
+The HTTP API of the Bombadil backend: every route, what it accepts and returns, its status codes, and the rules that apply to all of them. It is for developers working on the frontend client, the backend or the tests. The route list was generated from the running application's OpenAPI schema on 2026-11-09 and checked against the code.
 
 ## Contents
 
@@ -13,6 +13,7 @@ The HTTP API of the Site Guard backend: every route, what it accepts and returns
 - [Runs](#runs)
 - [Figure sets](#figure-sets)
 - [Map packs and builds](#map-packs-and-builds)
+- [Lab results](#lab-results)
 - [Health, schema and the game](#health-schema-and-the-game)
 - [Shared types and limits](#shared-types-and-limits)
 - [Limits and simplifications](#limits-and-simplifications)
@@ -71,6 +72,9 @@ The HTTP API of the Site Guard backend: every route, what it accepts and returns
 | GET | `/api/v1/packs/build` | Yes | 200 |
 | POST | `/api/v1/packs/build` | Yes | 202 |
 | GET | `/api/v1/packs/{name}` | Yes | 200 |
+| GET | `/api/v1/lab` | Yes | 200 |
+| GET | `/api/v1/lab/laydowns/{name}` | Yes | 200 |
+| GET | `/api/v1/lab/report` | Yes | 200 |
 | GET | `/api/v1/openapi.json` | No | 200 |
 
 Which routers need a session is set where they are included ([`main.py:45`](../backend/app/main.py#L45)). The unit routes check it through their own dependency ([`routes/units.py:17`](../backend/app/routes/units.py#L17)), which also gives them the account id.
@@ -180,8 +184,9 @@ A laydown is a saved set of placed systems, wiring, people, the area to defend a
 | `people` | Optional. Up to 50 `{ x, z: Coordinate, count: 1 to 500, protection: Protection, role?: "military" }` |
 | `zone` | Optional. 3 to 32 points `[x, z]` of `Coordinate`: the area to defend |
 | `patrol` | Optional. 2 to 32 points `[x, z]`: a patrol route ([PATROL_MODE.md](PATROL_MODE.md)) |
-| `patrolColumn` | Optional. 1 to 6 escorts `{ vehicle: PatrolVehicle, system: SystemId, gap: -200 to 200 m, side?: -100 to 100 m }` |
-| `patrolPlan` | Optional. `{ width, formation }`: `width` 20 to 1,000 m, `formation` one of `file`, `staggered` or `wedge` |
+| `patrolColumn` | Optional. Up to 6 vehicles and 24 soldiers carrying systems: `{ vehicle: "patria", "hilux", "themis" or "foot", system: SystemId, also?: up to 2 more SystemId, gap: -200 to 200 m, side?: -100 to 100 m, soldier?: 0 to 99 }`. `soldier` is a carrier on foot's place in the formation, and no two share one |
+| `patrolPlan` | Optional. `{ width, formation, type?, spacing? }`: `width` 20 to 1,000 m, `formation` one of `file`, `staggered` or `wedge`, `type` one of `dismounted`, `mounted` or `mixed` (the default), `spacing` 2 to 30 m between members, or 10 to 80 m mounted |
+| `engageRules` | Optional. Rules of engagement: `{ SystemId: [drone type or "unknown", ...] }`, the drone types each weapon must not fire at. Left out when everything is allowed |
 
 `PlacedSystem` ([`schemas.py:70`](../backend/app/schemas.py#L70)):
 
@@ -272,6 +277,18 @@ The disk checks run before a build starts and again every second while it runs; 
 
 **Fetching a file.** `name` must match `^[A-Za-z0-9_-]{1,64}\.sgmap$` and be a file in the packs folder; anything else is `404` ([`services/packs.py:18`](../backend/app/services/packs.py#L18)), so a request cannot reach any other file.
 
+## Lab results
+
+Read-only, for what [`frontend/tools/lab`](../frontend/tools/lab/lab.mjs) writes in `frontend/lab-results/` (set `SITE_GUARD_LAB` to read another folder). The Lab tab in the game uses these ([`routes/lab.py`](../backend/app/routes/lab.py)).
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /lab` | | `200` `{ "laydowns": [{ file, name, world, systems, lab }], "report": bool }`. One row per readable laydown file in `laydowns/`, those with a measured result first, best first. `lab` is what the search recorded for it (sites, waves on unseen seeds, cost, cost per £1 destroyed), or `null` |
+| `GET /lab/laydowns/{name}` | | `200` the laydown file, as JSON. `{name}` must be a plain `.json` file name in that folder, and the file must hold a laydown, or it is `404` |
+| `GET /lab/report` | | `200` the lab's report page, or `404` if none has been built |
+
+The report is one self-contained page with its own inline script and style. It is the only response sent with a looser `Content-Security-Policy`: it may run its own inline script and style, and may load or connect to nothing ([`security.py`](../backend/app/security.py)).
+
 ## Health, schema and the game
 
 | Route | Response |
@@ -300,7 +317,7 @@ From [`schemas.py`](../backend/app/schemas.py) and [`account_schemas.py`](../bac
 | `JamBand` | `control900`, `control24`, `video58`, `gnss` | [`schemas.py:17`](../backend/app/schemas.py#L17) |
 | `DroneTypeId` | `^[a-z][a-z0-9_]{0,31}$`. Shape only: the game keeps only ids it knows | [`schemas.py:19`](../backend/app/schemas.py#L19) |
 | `Protection` | `open`, `building`, `bunker` | [`schemas.py:21`](../backend/app/schemas.py#L21) |
-| `PatrolVehicle` | `patria`, `hilux`, `mule` | [`schemas.py:22`](../backend/app/schemas.py#L22) |
+| `PatrolVehicle` | `patria`, `hilux`, `themis` | [`schemas.py:22`](../backend/app/schemas.py#L22) |
 | `Callsign` | `^[A-Za-z0-9][A-Za-z0-9 -]{0,11}$` | [`schemas.py:63`](../backend/app/schemas.py#L63) |
 | `Settings` | Up to 16 entries `{ FigureKey: value }`, where a value is a number from -150 to 10^12, a choice `^[a-z]{1,16}$`, up to 3 arcs `[from, to]` of whole degrees 0 to 359, or 1 to 4 `JamBand`. Shape and coarse bounds only: the game clamps each to the system's own limits on load | [`schemas.py:79`](../backend/app/schemas.py#L79) |
 

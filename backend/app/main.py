@@ -15,6 +15,7 @@ from app.db.connection import open_database
 from app.routes.api import router
 from app.routes.auth import router as auth_router
 from app.routes.auth import signed_in
+from app.routes.lab import router as lab_router
 from app.routes.packs import router as packs_router
 from app.routes.units import router as units_router
 from app.security import ALLOWED_HOSTS, RequestGuard, SecurityHeaders
@@ -41,7 +42,7 @@ def create_app(db_path: Path | None = None, game: Path = DEFAULT_GAME) -> FastAP
             running_builder.stop()
 
     # Interactive docs are off because they load scripts from a CDN, and this works offline. The schema is at /api/v1/openapi.json.
-    app = FastAPI(title="Site Guard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json")
+    app = FastAPI(title="Bombadil", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json")
     app.state.db_path = path
     app.state.packs = PackLibrary()
     app.state.pack_builder = PackBuilder(app.state.packs)
@@ -49,6 +50,7 @@ def create_app(db_path: Path | None = None, game: Path = DEFAULT_GAME) -> FastAP
     app.include_router(auth_router)
     app.include_router(router, dependencies=[Depends(signed_in)])
     app.include_router(packs_router, dependencies=[Depends(signed_in)])
+    app.include_router(lab_router, dependencies=[Depends(signed_in)])
     app.include_router(units_router)
 
     @app.exception_handler(NotFound)

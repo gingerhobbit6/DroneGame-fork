@@ -1,6 +1,6 @@
 # User guide
 
-How to play Site Guard, from signing in to reading the debrief. It is for players and for anyone demonstrating the game. The numbers behind each system, drone and model are in the reference documents linked throughout, so this guide stays about what to do.
+How to play Bombadil, from signing in to reading the debrief. It is for players and for anyone demonstrating the game. The numbers behind each system, drone and model are in the reference documents linked throughout, so this guide stays about what to do.
 
 ## Contents
 
@@ -47,6 +47,14 @@ By default you defend a power station, and systems must stand between 250 m and 
 
 Press **Deploy**, then click a kind of system on the left, such as Radar, to open its list of systems: generic small, medium and large ones, and real products such as the Blighter A400 or Rapid Ranger. Drag one onto the map, or click it and then click the ground. A number key picks that kind's systems in turn (see [Keys](#keys)). Pick a row to see the settings for the next one you place.
 
+While a system is picked, the ground round the cursor is drawn in squares: green where it can stand, red where it cannot (a building, water, steep ground, too near the site or another system). The squares are 2 m across when you zoom in, fine enough to show a street or a courtyard, and grow as you pull back. The ring that follows the cursor still shows the range the spot would really get. Turn the squares off with **Where it can stand** in Controls.
+
+On a real map built with OpenStreetMap buildings, notable buildings carry their names a little above their roofs, such as Elizabeth Tower or the Ministry of Defence, and towers and spires have their real heights and pointed tops. The names are easiest to read with the camera close in. A sensor placed on a building with a pointed roof stands at its eaves.
+
+Small and medium sensors and jammers can stand on a roof: over a building the squares are drawn up on its roof, green for a system that may stand there and red for one that may not. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground. A system cannot stand in the metre beside a wall.
+
+With a system picked, its list also says, for the spot under the cursor, whether it can stand there and why not, and how high its antenna would be: the roof and its mast added up, for example "Antenna 39 m above the street: a 24 m roof and its 15 m mast". A placed system's panel says the same.
+
 ![Eleven systems placed around the site, with their ranges drawn over the terrain](screenshots/laydown.jpg)
 
 There are nine kinds:
@@ -69,9 +77,9 @@ Where a system stands changes what it really sees. The ring on the map follows t
 
 Rounds can miss. The Unit panel gives each weapon's chance against each drone, close in and at its limit, or for a laser the time to burn through. Sensor error grows as the signal weakens, and a poor track lowers a shot's chance. Most hit chances are labelled assumptions, because few are published.
 
-The attack is built from four generic drone types: first-person-view (FPV) strike drones, fibre-optic strike drones that fly low and emit no radio, fixed-wing strike drones, and fixed-wing spotters that make strikes hit harder. They get harder to hit and jam each wave. Press **Attack** in the top right to choose what the waves send: tick any mix of the generic types and the real Russian, Iranian, Chinese and commercial drones, which take turns in the place of their type. The choice saves with the laydown and locks when the first wave starts. Every drone and its figures are in [DRONES.md](DRONES.md).
+The attack is built from four generic drone types: first-person-view (FPV) strike drones, fibre-optic strike drones that fly low and emit no radio, fixed-wing strike drones, and fixed-wing spotters that make strikes hit harder. They get harder to hit and jam each wave. Press **Enemy** in the Run panel to choose what the waves send: tick any mix of the generic types and the real Russian, Iranian, Chinese and commercial drones, which take turns in the place of their type. The choice saves with the laydown and locks when the first wave starts. Every drone and its figures are in [DRONES.md](DRONES.md).
 
-**Attack** (top right, and its own step in the wizard) chooses which drones come and how many. *Waves that grow* is the standard attack: wave 1 sends 5 drones, wave 2 sends 8 and wave 3 sends 12, with fixed-wing strikes from wave 2 and fibre-optic strikes and a spotter from wave 3. The drones you tick take turns in the place of their type; ticking more types does not send more drones. *Exact numbers* sends what you type, every wave: tick a drone, give a number from 1 to 30, and each type's drones launch 20 seconds apart, each from its own direction. Either way the enemy adapts each wave, and the choice locks with the laydown and is saved with it. The sandbox's *Launch that wave's attack* sends the same.
+**Enemy** (in the Run panel, and its own step in the wizard) chooses which drones come and how many. *Waves that grow* is the standard attack: wave 1 sends 5 drones, wave 2 sends 8 and wave 3 sends 12, with fixed-wing strikes from wave 2 and fibre-optic strikes and a spotter from wave 3. The drones you tick take turns in the place of their type; ticking more types does not send more drones. *Exact numbers* sends what you type, every wave: tick a drone, give a number from 1 to 30, and each type's drones launch 20 seconds apart, each from its own direction. Either way the enemy adapts each wave, and the choice locks with the laydown and is saved with it. The sandbox's *Launch that wave's attack* sends the same.
 
 Each drone you tick also has a **skill**: novice, trained or expert. Trained is the drone as its figures give it. An expert is flown as the enemy would fly it four waves later: harder to hit, harder to jam, and low in its height band, where ground and buildings hide it. A novice is the other way: easier to hit and jam, and high. A fibre-optic drone cannot be jammed at any skill. These are game rules, not measured figures.
 
@@ -81,6 +89,9 @@ Drones launch a long way out: quadcopters 12 to 15 km from what you defend, fixe
 
 A sensor at street level sees almost nothing: buildings block its line of sight to everything but a drone nearly overhead. (Line of sight is traced from the top of a system's mast to where the drone really is, height included.) In one London run the sensors had a clear view of a drone for 12% of the time it was within their range; from the nearest roofs it would have been 58%. So small and medium sensors and jammers can be placed on a building: click its roof. They stand at the building's own height, the Unit panel says how high, and from there they usually have the open sky a Starlink link needs. Launchers, guns, lasers, anything large and anything on a vehicle stay on the ground.
 
+To move a system, click it and press **Move** in its panel, then click where it should go: it keeps its settings, wiring and name, and costs nothing. A vehicle moves with everything on it. The **Sell** tool, or **Remove** in a system's panel, takes a system away; the Sell tool also takes away a group of people you click, as does the × beside each group in the People list. Until the first wave starts, all of this can be changed.
+
+A vehicle parked from a deployment pack can carry up to three systems: place another system beside it and it goes on board, if the vehicle can carry it, one heavy system at most. A camera placed beside a radar goes on the radar's mast, as on Roke's CORTEXA GUARDIAN.
 ## 2. Network it
 
 Every system is a SAPIENT node, and an unwired one cannot report or be tasked. Open **SAPIENT > Network > Auto-wire**, or wire each one to Starlink or cellular by hand. Links depend on the sky, the terrain, cell towers and your own jammers. Click a system or a wire to see its link and the packets on it, or step through the simulation one packet at a time. See [SAPIENT.md](SAPIENT.md).
@@ -89,7 +100,7 @@ Every system is a SAPIENT node, and an unwired one cannot report or be tasked. O
 
 ## 3. Check what it can see
 
-The **Plan** tab maps sensor coverage for a chosen drone. In this example the laydown sees very little of a fibre-optic drone at 18 m, while a spotter at 450 m is almost entirely covered. **Spectrum** shows where your jamming overlaps your own links.
+**Plan** (from the Run panel) maps sensor coverage for a chosen drone. In this example the laydown sees very little of a fibre-optic drone at 18 m, while a spotter at 450 m is almost entirely covered. **Spectrum** shows where your jamming overlaps your own links.
 
 ![Sensor coverage for a low, RF-silent drone, mostly red beyond the immediate site](screenshots/coverage.jpg)
 
@@ -115,7 +126,7 @@ With the truth overlay on, click a drone to open the **Selected drone** panel: w
 
 ## 6. Read the messages
 
-The **Messages** tab shows the SAPIENT messages between nodes, filterable by node and by type. Status reports and raw detections are nine messages in ten, so they start hidden and the list opens on the decisions: tasks, their answers and alerts. Click the **Status** or **Detect** chip to show them. **Freeze** stops new messages joining the list while you read it, and the filters still work. Tick **Explain** for a plain-English note beside each field, or use **Inject fault** to see how errors are reported. **Learn** walks through the protocol using messages from your own run.
+**SAPIENT nodes** lists every node and, below it, the SAPIENT messages between them, filterable by node and by type. Status reports and raw detections are nine messages in ten, so they start hidden and the list opens on the decisions: tasks, their answers and alerts. Click the **Status** or **Detect** chip to show them. **Freeze** stops new messages joining the list while you read it, and the filters still work. Tick **Explain** for a plain-English note beside each field, or use **Inject fault** to see how errors are reported. **Learn** walks through the protocol using messages from your own run.
 
 ![A fused detection report with a plain-English note on each field](screenshots/messages.jpg)
 
@@ -127,11 +138,11 @@ Pause at any moment and scrub back through the run. Markers on the timeline show
 
 ## 8. Count the cost
 
-The **Cost** tab compares what you spent with what the attack cost the enemy, broken down by system, effector and drone type. The sandbox can also launch the real drones, and their public figures, with how solid each one is, are in the **Sources** tab.
+**Target engagement** sets which weapons may fire at which drones and, beside it, Magazine depth compares what you spent with what the attack cost the enemy, broken down by system, effector and drone type. The sandbox can also launch the real drones, and their public figures, with how solid each one is, are in the **Sources** tab.
 
 ![The Cost tab showing the budget, cost exchange and shots fired per effector](screenshots/cost.jpg)
 
-When the site falls, the run is saved to your history in the **Runs** tab. You can retry the same laydown or start a new one, and laydowns are kept in the **Saved** tab.
+When the site falls, the run is saved to your history under Past runs in **Saved runs**. You can retry the same laydown or start a new one, and laydowns are kept in the **Saved** tab. A laydown made on other ground, generated or a different real map, has **Load here** beside **Load**: it lays the laydown out round the site you are on now, keeping each system's distance and bearing from it, and leaves out any that would stand in water, on a building, on steep ground or off the map. The **Lab** tab has the same button for the lab's laydowns.
 
 ![The Site Lost card after 12 full waves](screenshots/gameover.jpg)
 
@@ -139,13 +150,13 @@ The same scenario seed, terrain seed and laydown give the same run. Time between
 
 ## 9. Question the numbers
 
-The **Sources** tab shows the evidence and confidence behind each figure, labelled as published, price or game rule, and every figure can be edited. Changes take effect at once and can be saved as a named set, exported or imported. The figures come from public sources, mostly vendor claims and press reports, and many are labelled assumptions. This is a game and a teaching tool, not a model to base real decisions on.
+**The Lab** holds the lab's laydowns, the game's tuning and **Sources**, which shows the evidence and confidence behind each figure, labelled as published, price or game rule, and every figure can be edited. Changes take effect at once and can be saved as a named set, exported or imported. The figures come from public sources, mostly vendor claims and press reports, and many are labelled assumptions. This is a game and a teaching tool, not a model to base real decisions on.
 
 ![The Sources tab with editable figures, each labelled as published, price or game rule](screenshots/sources.jpg)
 
 ## Deployment packs
 
-A deployment pack is a military unit, from a fireteam to a battalion, with a callsign and the real sensors, effectors, vehicles and groups of people assigned to it. Build packs in your profile. Press **Deploy** on a pack and the game lists its kit in a tray at the top of the toolbar, with how many of each are left to place. Drag each onto the map. A pack's systems come out of the same budget as any other. A vehicle is placed with one of the pack's systems on board, chosen in the tray, and stands it at the vehicle's mast height. With a pack deployed, a patrol's column takes only the pack's vehicles. Packs belong to your account; laydowns, runs and figure sets are shared by every account on this computer.
+A deployment pack is a military unit, from a fireteam to a battalion, with a callsign and the real sensors, effectors, vehicles and groups of people assigned to it. Build packs in your profile. Press **Deploy** on a pack and the game lists its kit in a tray at the top of the toolbar, with how many of each are left to place. Drag each onto the map. A pack's systems come out of the same budget as any other. A vehicle is placed with one of the pack's systems on board, chosen in the tray, and stands it at the vehicle's mast height. With a pack deployed, a patrol's column takes only the pack's vehicles. To go back to buying systems one by one, choose **No pack** in your profile, or **None** in the start screen's pack list. Packs belong to your account; laydowns, runs and figure sets are shared by every account on this computer.
 
 ## Simulated people
 

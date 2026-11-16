@@ -151,7 +151,7 @@ export function pathReport(def, droneDef, world, x, z, bearing, alt = typicalAlt
   }
   const loss = isRadio(def) ? pathLoss(world, a, b, ghz) : null;
   return {
-    D, ghz, alt, points, blocker, open, mast: antennaHeight(def),
+    D, ghz, alt, points, blocker, open, mast: antennaHeight(def), roof: roofOn(world, def, x, z),
     free: ghz ? freeSpaceLoss(D, ghz) : null, loss,
     reach: reachOnPath(def, droneDef, world, a, b),
   };

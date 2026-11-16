@@ -18,12 +18,17 @@ const UNMAPPED_ROOM = 16; // metres across, for a marked grid cell with no build
 export const bunkerSide = (count) => Math.sqrt(count * FLOOR_SPACE) + 2 * WALL_INSET;
 
 // People spread over a rectangle in metres, turned to match a building. Spots are kept in scene units.
-function inRoom(rng, count, w, d, angle, cx, cz) {
+// `indoors(x, z)` is for a building that does not fill its box: a spot in its courtyard or the street is drawn again, a few times at most.
+function inRoom(rng, count, w, d, angle, cx, cz, indoors = null) {
   const c = Math.cos(angle), s = Math.sin(angle), spots = new Float32Array(count * 2);
   const across = Math.max(w - 2 * WALL_INSET, 1), deep = Math.max(d - 2 * WALL_INSET, 1);
   for (let i = 0; i < count; i++) {
-    const lx = (rng() - 0.5) * across, lz = (rng() - 0.5) * deep;
-    spots[i * 2] = u(cx + lx * c + lz * s); spots[i * 2 + 1] = u(cz - lx * s + lz * c);
+    let x, z, tries = 0;
+    do {
+      const lx = (rng() - 0.5) * across, lz = (rng() - 0.5) * deep;
+      x = cx + lx * c + lz * s; z = cz - lx * s + lz * c;
+    } while (indoors && !indoors(x, z) && ++tries < 40);
+    spots[i * 2] = u(x); spots[i * 2 + 1] = u(z);
   }
   return spots;
 }
@@ -44,7 +49,7 @@ function layOut(x, z, count, protection) {
   if (protection === 'open') return inTheOpen(rng, count, xm, zm);
   if (protection === 'bunker') return inRoom(rng, count, bunkerSide(count), bunkerSide(count), 0, xm, zm);
   const b = terrainState.data.buildingAt(xm, zm);
-  return b ? inRoom(rng, count, b.w, b.d, b.angle || 0, b.x, b.z) : inRoom(rng, count, UNMAPPED_ROOM, UNMAPPED_ROOM, 0, xm, zm);
+  return b ? inRoom(rng, count, b.w, b.d, b.angle || 0, b.x, b.z, b.o === undefined ? null : (px, pz) => terrainState.data.indoors(b, px, pz)) : inRoom(rng, count, UNMAPPED_ROOM, UNMAPPED_ROOM, 0, xm, zm);
 }
 
 // look: what the drawing seeds each person's clothes from, so a group that moves keeps its look.

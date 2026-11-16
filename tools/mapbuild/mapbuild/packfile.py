@@ -11,8 +11,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import outlines
+
 MAGIC = b"SGMAP"
-VERSION = 1
+VERSION = 2  # 2 added the outlines section, which a game that reads only version 1 refuses
 MAX_FEATURES = 32 * 1024 * 1024  # MAX_FEATURES in frontend/src/api/pack-store.js: the game refuses a pack with more
 MAX_PICTURES = 100
 MAX_PICTURE_BYTES = 256 * 1024 * 1024
@@ -54,6 +56,31 @@ def grids_hash(grids: Grids) -> str:
     return digest.hexdigest()
 
 
+def encode_features(features: dict) -> bytes:
+    return json.dumps(features, separators=(",", ":")).encode()
+
+
+def thin_buildings(features: dict, limit: int) -> dict:
+    """The features, drawing fewer buildings if they would be over `limit` bytes. A dense town can have more than the game reads.
+
+    The buildings nearest the middle are kept, as with the count cap in features.py. Line of sight is unaffected: it reads the
+    building grid, which has every building. If the buildings are not what makes it too big, the features come back unchanged."""
+    rows = features.get("buildings")
+    total = len(encode_features(features))
+    if total <= limit or not rows:
+        return features
+    bare = len(encode_features({**features, "buildings": []}))
+    if bare > limit:
+        return features
+    rows = sorted(rows, key=lambda r: r[0] ** 2 + r[1] ** 2)
+    keep = int((limit - bare) / ((total - bare) / len(rows)) * 0.97)  # each building costs about the same; a little to spare
+    while True:
+        thinned = {**features, "buildings": rows[:keep]}
+        if len(encode_features(thinned)) <= limit:
+            return thinned
+        keep = int(keep * 0.95)
+
+
 def _remove_leftovers(folder: str, prefix: str) -> None:
     """A build killed at its time or storage limit runs no finally, so its temporary file would stay and count against the storage limit."""
     leftover = re.compile(re.escape(prefix) + r"[a-z0-9_]{8}\.part")  # only the names tempfile gives this pack, so nothing else in the folder is touched
@@ -69,8 +96,10 @@ def _remove_leftovers(folder: str, prefix: str) -> None:
                 pass
 
 
-def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict]) -> dict:
-    """pictures: { layer, west, top, width, height (metres), type, data }. Returns the header written."""
+def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict], say=None, shapes=None) -> dict:
+    """pictures: { layer, west, top, width, height (metres), type, data }. Returns the header written. `say` is told of any thinning.
+
+    shapes: the outline of each building in the features, in their order, nearest the middle first (features.feature_lists)."""
     folder, prefix = os.path.dirname(os.path.abspath(path)), f".{os.path.basename(path)}."
     _remove_leftovers(folder, prefix)
     check(grids)
@@ -86,10 +115,20 @@ def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: 
 
     for name, data in grids.raw():
         add(name, gzip.compress(data, 6, mtime=0), len(data))
-    text = json.dumps(features, separators=(",", ":")).encode()
+    text = encode_features(features)
+    if len(text) > MAX_FEATURES:
+        thinned = thin_buildings(features, MAX_FEATURES)
+        if say and thinned is not features:
+            say(f"buildings: the buildings, roads and names came to {len(text) / 1e6:.0f} MB, over the {MAX_FEATURES / 1e6:.0f} MB the game reads, "
+                f"so the {len(thinned['buildings'])} buildings nearest the middle are drawn, of {len(features['buildings'])}. Line of sight still has them all")
+        features, text = thinned, encode_features(thinned)
     if len(text) > MAX_FEATURES:
         raise ValueError(f"the buildings, roads and names come to {len(text) / 1e6:.0f} MB, more than the game reads: build a smaller pack")
     add("features", gzip.compress(text, 6, mtime=0), len(text))
+    if shapes is not None:
+        rows = features.get("buildings", [])
+        shaped = outlines.encode(rows, shapes[:len(rows)], header["east"], header["north"])  # thinning keeps the nearest, which come first
+        add("outlines", gzip.compress(shaped, 6, mtime=0), len(shaped))
     for index, picture in enumerate(pictures):
         meta = {k: v for k, v in picture.items() if k != "data"}
         add(f"picture{index}", picture["data"], len(picture["data"]), **meta)
