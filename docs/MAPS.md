@@ -22,13 +22,13 @@ This document covers the ground Bombadil plays on: generated ground made from a 
 
 ## Two kinds of ground
 
-Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:13`](../frontend/src/sim/config/world.js#L13)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
+Both kinds give the rules the same thing: a square world 54 km across (`WORLD.radius` of 27,000 m, [`world.js:16`](../frontend/src/sim/config/world.js#L16)), sampled every 20 m into four grids. A *post* is one sample point of those grids. The four grids are ground height, canopy (tree) height, building height and a cover class (0 open, 1 woodland, 2 built, 3 power line corridor, 4 water). Line of sight, detection, placement and drone flight all read these grids, so the rules never see a picture. How line of sight uses them is in [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md).
 
 | | Generated ground | Real map |
 |---|---|---|
 | Identity | Terrain seed, any string | `pack:<32 hex>:<easting>:<northing>:real` ([`world-pack.js:9`](../frontend/src/sim/world-pack.js#L9)) |
 | Posts | 2,701 x 2,701 | 2,701 x 2,701, cut from a larger pack |
-| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:30`](../frontend/src/sim/config/world.js#L30)) | Real latitude and longitude from the pack's fit |
+| Positions sent over [SAPIENT](SAPIENT.md) | A fictional origin at latitude 0, longitude 0 ([`world.js:33`](../frontend/src/sim/config/world.js#L33)) | Real latitude and longitude from the pack's fit |
 | Bearing datum | True north | Grid north ([`core.js:12`](../frontend/src/sim/network/core.js#L12)) |
 | Base maps | Its own colouring only | Eight, plus overlays |
 | Needs a download | No | A pack, built once or imported |
@@ -39,7 +39,7 @@ Pictures, base maps and overlays never reach the rules, so changing them mid-run
 
 [`generateTerrain`](../frontend/src/sim/terrain.js#L54) makes the ground from the terrain seed, which is separate from the scenario seed. Change it under **Advanced: scenario and terrain seeds** on the start card, or with `?terrain=` in the address. The default is `1` ([`simulation.js:40`](../frontend/src/sim/simulation.js#L40)). The same seed always gives the same ground, and the last ground made is kept, as making a 54 km world takes seconds (3.9 to 4.6 s in Node, measured in [REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md#54-km-worlds)).
 
-What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:43`](../frontend/src/sim/config/world.js#L43):
+What it contains, from [`terrain.js`](../frontend/src/sim/terrain.js) and `TERRAIN` in [`world.js:46`](../frontend/src/sim/config/world.js#L46):
 
 | Feature | How it is made |
 |---|---|
@@ -185,9 +185,10 @@ OS files come from the OS Data Hub download API, only from `api.os.uk` over http
 From these the builder makes the grids ([`terrain.py`](../tools/mapbuild/mapbuild/terrain.py), [`features.py`](../tools/mapbuild/mapbuild/features.py)):
 
 - **Cover:** OS woodland is class 1, buildings 2, a 50 m corridor round power lines 3, and water 4. A missing Terrain 50 tile is open sea, which OS tidal water does not reach.
-- **With lidar:** ground is the mean of the 1 m DTM in each 20 m cell. Anything at least 5 m tall (the 90th percentile of DSM minus DTM) that is not a building or water is trees, which catches hedgerows and tree belts outside OS woods. A building's height is the 90th percentile inside OS footprints covering at least 10% of the cell, if 2 m or more.
+- **With lidar:** ground is the mean of the 1 m DTM in each 20 m cell. Anything at least 5 m tall (the 90th percentile of DSM minus DTM) that is not a building or water is trees, which catches hedgerows and tree belts outside OS woods. A building's height on the grid is the 90th percentile inside OS footprints covering at least 10% of the cell, if 2 m or more. Each drawn building also gets one height of its own, the 90th percentile of the 1 m lidar inside its whole outline ([`roofs.py`](../tools/mapbuild/mapbuild/roofs.py)), so a tower is as tall as the lidar found it and not as tall as the cell under its middle. A footprint the lidar finds flat is drawn 1 m tall.
 - **Without lidar:** Terrain 50 ground, trees assumed 16 m tall inside OS woodland, and buildings 8 m tall ([`terrain.py:171`](../tools/mapbuild/mapbuild/terrain.py#L171)).
-- **Features:** each building as a rotated box, pylons every 260 m along each power line, roads simplified to 5 m, and place names.
+- **Features:** each building as a rotated box, listed nearest the middle first, pylons every 260 m along each power line, roads simplified to 5 m, and place names.
+- **Outlines:** the true shape of each building that fills less than 98% of its box, simplified to 0.5 m, with its courtyards ([`outlines.py`](../tools/mapbuild/mapbuild/outlines.py)). A building with more than 1,024 corners or 255 rings keeps its box, as the game would refuse it; none of London's 500,000 does. OS OpenMap Local draws a terrace or a city block as one outline, so in a city centre one "building" is often a whole block: the 4 km round the middle of London has 3,000 outlines with a median of 970 m² each.
 - **Satellite:** Earth Search is asked for Sentinel-2 scenes over the pack from May to September of the last two years, under 10% cloud. Scenes are read clearest first; each must cover a quarter of the pack. The builder stops once it has five and every pixel is seen three times, takes the median of each pixel to remove leftover cloud, and saves a JPEG at 10 m a pixel. With fewer than two usable scenes, or if the search or a scene cannot be fetched, the pack has no satellite layer and the build still finishes ([`pictures.py:114`](../tools/mapbuild/mapbuild/pictures.py#L114)).
 
 ### What an Estonian build downloads and does
@@ -236,6 +237,40 @@ Downloads are kept, so later builds in the same area fetch only lidar, map tiles
 - `--saved-lidar-only` builds now from the squares already kept, asking for nothing; the rest of the ground gets Terrain 50.
 - LiDAR tile files from the [Survey Data Catalogue](https://environment.data.gov.uk/survey) (the 1 m Composite DTM and First Return DSM, 5 km GeoTIFF tiles, both for each tile) go in `os/lidar_tiles`, as zips or `.tif` files. The next build takes every square they cover from them ([`lidar_tiles.py`](../tools/mapbuild/mapbuild/lidar_tiles.py)). For a large area the catalogue asks for a request through its support desk, with the order details file it gives, and sends the tiles. Files are never refreshed once present, and nothing in the app deletes downloads or packs. The only free-space check is for Estonia: the builder refuses to start fetching missing national files with less than 8 GB free ([`estonia_files.py:25`](../tools/mapbuild/mapbuild/estonia_files.py#L25)).
 
+### Giving an older pack its outlines
+
+A British pack built before format version 2 can be given its building outlines without building it again, and without asking any service for anything ([`reshape.py`](../tools/mapbuild/mapbuild/reshape.py)):
+
+```bash
+uv --directory tools/mapbuild run python -m mapbuild.reshape --pack ~/site-guard-maps/packs/london.sgmap --data ~/site-guard-maps/os --out ~/site-guard-maps/reshaped/london.sgmap
+```
+
+It keeps the pack's grids, pictures, position and name exactly, and refuses to finish if the ground's fingerprint would change, so every world and laydown saved on the pack still loads. Two things in a loaded laydown can differ: a group of people placed in a building that now has an outline is spread again under its real roof, and anything that stood on open ground a box used to cover is no longer "on a building". Buildings, roads, names and power lines are read again from the OS OpenMap Local in `--data`. It will not write over the pack it reads. London took 92 seconds on the development machine on 16 November 2026 and came to 210.5 MB (207.7 MB before): 107,659 of its 500,000 drawn buildings have an outline, and the rest are boxes.
+
+The 1 m lidar a pack was made from is not kept, so a reshaped pack takes each building's height from the pack's own 20 m building grid instead: the 90th percentile of the grid's building heights at the posts inside its outline, or the height at the post under its middle for a building too small to hold a post ([`grid_heights`](../tools/mapbuild/mapbuild/features.py)). That is the tallest the grids can say, 255 m. A pack built afresh with lidar gets the height from the 1 m lidar itself.
+
+Until a game with this change is what everyone runs, keep a version 2 pack out of the shared `packs/` folder: an older game refuses it, and as it has the same ground as the pack it came from, the game lists only one of the two.
+
+### OpenStreetMap buildings and landmarks
+
+OS OpenMap Local draws a city block as one building: the Palace of Westminster, with Elizabeth Tower, is one 22,000 m² outline 35 m tall, and 10 Downing Street sits inside a 24,500 m² block. OpenStreetMap maps the buildings people know, and their parts. A British build or a reshape can take them from an OpenStreetMap extract with `--osm` ([`osm.py`](../tools/mapbuild/mapbuild/osm.py)):
+
+```bash
+uv --directory tools/mapbuild run python -m mapbuild.reshape --pack ~/site-guard-maps/packs/london.sgmap --data ~/site-guard-maps/os --osm ~/site-guard-maps/osm/greater-london-latest.osm.pbf --out ~/site-guard-maps/outlines/packs/london.sgmap
+```
+
+Geofabrik's [Greater London extract](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html) is about 130 MB. The builder reads it with GDAL's OSM driver and its own settings file ([`osmconf.ini`](../tools/mapbuild/mapbuild/osmconf.ini)), and nothing is fetched.
+
+- **Which buildings are drawn.** Every OpenStreetMap building and `building:part` in the pack, each piece of a building in several pieces on its own. A building with parts inside it gives way to its parts, as in OpenStreetMap's own 3D renderers. An OS block gives way where OpenStreetMap buildings cover at least half of it; elsewhere, including past the edge of the extract, the OS block stays.
+- **Heights.** The `height` tag in metres (a height in feet is ignored), else `building:levels` at 3 m a storey, else the pack's own heights as for any building. `min_height` (or `building:min_level`) lifts a part off the ground, such as a spire on a tower or a walkway. A `roof:shape` of `pyramidal`, `dome`, `onion` or `cone` is drawn rising to a point, `roof:height` tall, or half the part's width where that is not tagged. Other roof shapes are drawn flat. Nothing stands on a pointed roof's slope: a system placed there stands at the eaves.
+- **Landmarks.** A building or part with a name and a `wikidata` or `wikipedia` tag gets a name row of kind `Landmark`. The game labels at most 150 within 1.5 km of the site, biggest building first, a little above their tops, in letters 14 m tall, so they read when the camera is near and fade from across the city. A name closer than 60 m (or 15% of its distance from the site) to one already shown is left out, so a row of houses like Downing Street gets one label, not four. They are not painted on the ground picture.
+
+London rebuilt this way on 16 Nov 2026 (Geofabrik's Greater London extract of that day, 130 MB): 1.22 million OpenStreetMap buildings and parts, 341,000 OS blocks gave way to them, 5,006 landmark names, 4,296 raised or pointed parts among the 500,000 drawn, outlines 8.8 MB, about 4.5 minutes to reshape.
+- **Licence.** OpenStreetMap is under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The pack's header carries the credit `osm`, shown with every base map. A pack built with OpenStreetMap is a Produced Work of it: anyone you give the pack to may ask for the buildings in it under the ODbL, and changes to the OpenStreetMap data itself would have to be shared alike. Keep the extract it was built from, or say which one it was.
+- **What does not change.** The grids and so the ground's fingerprint: saved worlds and laydowns still load, and line of sight still reads the 20 m building grid. Buildings with no height tag take the 20 m grid's height, not the 1 m lidar's, even in a fresh build.
+- **Limits.** In the middle 4 km of London OpenStreetMap has about six times as many buildings as OS OpenMap Local (17,583 against 3,000), and the game draws at most 500,000, nearest the pack's middle first, so fewer of the outer suburbs are drawn. The outlines section stops at the game's 16 MiB: past that the buildings furthest from the middle are drawn as boxes. A part that loses its outline that way is a box from the ground.
+- **Checks on the file.** Only a `.osm.pbf` with an OpenStreetMap header block, or a `.osm` file, reaches GDAL; at most 2.5 GB and 3 million buildings and parts. Tag values are read as plain numbers and capped at 1,000 m, names cut to 80 characters, and the game checks every row again.
+
 ## Installing, importing and exporting packs
 
 - **On the server:** put a `.sgmap` file in `packs/`. Its name must be letters, digits, `_` or `-`, at most 64 characters, then `.sgmap` ([`packs.py:14`](../backend/app/services/packs.py#L14)). The server lists packs by reading only their headers, and serves the file as it is. The browser checks it.
@@ -251,7 +286,7 @@ One file, written by [`packfile.py`](../tools/mapbuild/mapbuild/packfile.py) and
 | Bytes | Content |
 |---|---|
 | 0 to 4 | `SGMAP` |
-| 5 | Format version, 1 |
+| 5 | Format version: 2, which added the outlines section. The game also reads version 1, whose buildings are boxes only. A game from before version 2 refuses a version 2 pack as "made by a different version of the game". |
 | 6 to 9 | Header length, unsigned 32-bit little-endian |
 | 10 onwards | JSON header, then the sections, each at an offset counted from the end of the header |
 
@@ -266,7 +301,9 @@ One file, written by [`packfile.py`](../tools/mapbuild/mapbuild/packfile.py) and
 | `bldg` | 8-bit | Building height in metres, 0 for none |
 | `cover` | 8-bit | 0 open, 1 woodland, 2 built, 3 power line corridor, 4 water |
 
-**Features:** one gzip JSON section with `buildings` (`[x, z, width, depth, height, angle]`), `lines` (pylon positions), `roads` (`[class, points]`), `names` (`[text, kind, size, x, z]`) and, for Estonia near the border, `beyond` (outlines of ground the basic map leaves blank). Positions are metres from the pack's middle, x east and z south.
+**Features:** one gzip JSON section with `buildings` (`[x, z, width, depth, height, angle]`, or for an OpenStreetMap part off the ground or with a pointed roof, `[..., base, roof]`: metres from the ground to its foot and of its pointed roof, which together are at most its height), `lines` (pylon positions), `roads` (`[class, points]`), `names` (`[text, kind, size, x, z]`, with kind `Landmark` for a notable building) and, for Estonia near the border, `beyond` (outlines of ground the basic map leaves blank). Positions are metres from the pack's middle, x east and z south. A building's height is its own from the lidar where there is one, and can pass the grids' 255 m.
+
+**Outlines:** one gzip binary section, `outlines`, little-endian, read by [`outlines.js`](../frontend/src/sim/outlines.js). Three unsigned 32-bit counts: buildings (the same as in the features), rings and corners. Then one byte a building for its number of rings, 0 meaning its box is its shape; a zero byte if that leaves an odd length; an unsigned 16-bit corner count for each ring; and two signed 16-bit numbers a corner, tenths of a metre east and south of that building's own `x` and `z`. A building's first ring is its outer wall and the rest are courtyards.
 
 **Pictures:** sections `picture0` onwards, stored as they are, each with `layer` (`osmap` or `satellite`), `west`, `top`, `width`, `height` in metres, and `type` (`image/png` or `image/jpeg`).
 
@@ -282,6 +319,7 @@ One file, written by [`packfile.py`](../tools/mapbuild/mapbuild/packfile.py) and
 | Fingerprint | The grids must match `gridsSha256` |
 | Heights | Every one finite and within 20,000 m |
 | Features | At most 32 MiB unpacked; at most 500,000 buildings, each side at most 1,000 m; every road and name well formed |
+| Outlines | At most 16 MiB unpacked; one entry for each building in the features; its length must be exactly what its counts need; every ring at least 3 corners; at most 1,024 corners a building; no corner outside the building's own box, give or take a metre |
 | Position | Centre on a 20 m post, with a valid fit and geoid separation |
 | Pictures | Known layer and type, at most 64 MiB, and at most 8,192 x 8,192 pixels by their own header, or they are left out |
 
@@ -348,6 +386,7 @@ Credits travel inside each pack's header, so an exported pack carries its own, a
 | Estonian Land and Spatial Development Board data | [Its open data licence](https://geoportaal.maaruum.ee/opendata-licence), which asks for the owner, title, age, and the licence to travel with the data | Estonian basic map (year)... with the licence address, and "Elevation data 2020-2023" ([`estonia.py:296`](../tools/mapbuild/mapbuild/estonia.py#L296)) |
 | Copernicus DEM GLO-30 ([on AWS](https://registry.opendata.aws/copernicus-dem/)) | Free, with a notice and a no-liability sentence | The full notice, whatever the base map ([`copernicus.py:23`](../tools/mapbuild/mapbuild/copernicus.py#L23)) |
 | GeoNames ([export](https://www.geonames.org/export/)) | CC BY 4.0 | Place names past the border: GeoNames, geonames.org, CC BY 4.0 |
+| OpenStreetMap buildings, parts and landmark names (`--osm`) | [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/): credit, and share alike | Buildings and landmark names © OpenStreetMap contributors, under the Open Database Licence 1.0, whatever the base map |
 | OpenStreetMap tiles | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Map © OpenStreetMap contributors, on the live map and start map |
 | EOxCloudless, start map only | [CC BY-NC-SA 4.0](https://cloudless.eox.at), non-commercial only | Shown by Leaflet. The code notes it must go if the app ever makes money ([`site-map.js:13`](../frontend/src/ui/site-map.js#L13)). |
 
@@ -377,7 +416,8 @@ Licence wording here is a summary of the sources' own terms, not legal advice.
 
 ## Limits and simplifications
 
-- **The ground is 20 m posts.** Thin gaps in hedges and narrow streets do not show, and buildings are boxes. Terrain 50 has a stated 4 m RMSE, and assumed heights report a clear line more often than lidar does ([REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md#measured-m0-test-areas)).
+- **The ground is 20 m posts.** Thin gaps in hedges and narrow streets do not show to line of sight, which reads only the grids: a cell with a tenth of a building in it blocks sight as a whole. Buildings are drawn, and block placing, by their true outlines, so a system can stand in a street or a courtyard that sight lines still treat as solid. In the middle of London about half the open ground is solid to sight in this way.
+- **A building is one outline with one flat roof.** A tower on a wide podium, or a city block of mixed heights, stands at the 90th percentile of the lidar inside it, so the podium is drawn as tall as the tower when the tower is over a tenth of the footprint. A building in several separate parts keeps its box. Packs built before version 2, which is every pack until it is rebuilt, have boxes only. Terrain 50 has a stated 4 m RMSE, and assumed heights report a clear line more often than lidar does ([REAL_MAPPING_PLAN.md](REAL_MAPPING_PLAN.md#measured-m0-test-areas)).
 - **The map picture is softer than its source.** The 4,096 pixel canvas gives about 13.2 m a pixel over a 54 km world, below the OS map's 2.5 m. Satellite is 10 m at best.
 - **Lidar width is recorded per pack, not per post,** so near the Welsh and Scottish borders the start card and start map can claim lidar where the builder fell back to assumed heights.
 - **3D trees are drawn only within 4.5 km of the site,** on any ground ([`terrain-view.js:96`](../frontend/src/render/terrain-view.js#L96)). Further out, woods show only in the map picture, though they still count for sight lines.
@@ -404,6 +444,8 @@ Disk use, checked against the code on 9 November 2026:
 - [`tools/mapbuild/mapbuild/download.py`](../tools/mapbuild/mapbuild/download.py), [`estonia_files.py`](../tools/mapbuild/mapbuild/estonia_files.py), [`copernicus.py`](../tools/mapbuild/mapbuild/copernicus.py), [`geonames.py`](../tools/mapbuild/mapbuild/geonames.py): fetching and checking source files.
 - [`terrain.py`](../tools/mapbuild/mapbuild/terrain.py), [`features.py`](../tools/mapbuild/mapbuild/features.py), [`estonia.py`](../tools/mapbuild/mapbuild/estonia.py), [`beyond.py`](../tools/mapbuild/mapbuild/beyond.py): grids, cover and features for each country.
 - [`pictures.py`](../tools/mapbuild/mapbuild/pictures.py): the OS map and the satellite composite. [`fit.py`](../tools/mapbuild/mapbuild/fit.py): the position fit. [`packfile.py`](../tools/mapbuild/mapbuild/packfile.py): writing a pack.
+- [`roofs.py`](../tools/mapbuild/mapbuild/roofs.py): each building's own height from the lidar. [`outlines.py`](../tools/mapbuild/mapbuild/outlines.py): the outlines section. [`reshape.py`](../tools/mapbuild/mapbuild/reshape.py): giving an older pack its outlines. [`osm.py`](../tools/mapbuild/mapbuild/osm.py): OpenStreetMap buildings, parts and landmarks.
+- [`frontend/src/sim/outlines.js`](../frontend/src/sim/outlines.js): reading and checking the outlines section, and whether a point is on an outline. [`frontend/src/render/outline-view.js`](../frontend/src/render/outline-view.js): drawing outlined buildings and parts. [`landmark-view.js`](../frontend/src/render/landmark-view.js): landmark names.
 - [`backend/app/services/packs.py`](../backend/app/services/packs.py), [`routes/packs.py`](../backend/app/routes/packs.py): listing, serving and building packs. The endpoints are in [API.md](API.md).
 - [`frontend/src/api/pack-store.js`](../frontend/src/api/pack-store.js): decoding, checking, listing and importing packs.
 - [`frontend/src/sim/world-pack.js`](../frontend/src/sim/world-pack.js): checking a pack for the rules and cutting a world. [`terrain.js`](../frontend/src/sim/terrain.js): generated ground.

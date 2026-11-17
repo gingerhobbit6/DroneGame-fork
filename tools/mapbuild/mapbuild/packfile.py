@@ -11,8 +11,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import outlines
+
 MAGIC = b"SGMAP"
-VERSION = 1
+VERSION = 2  # 2 added the outlines section, which a game that reads only version 1 refuses
 MAX_FEATURES = 32 * 1024 * 1024  # MAX_FEATURES in frontend/src/api/pack-store.js: the game refuses a pack with more
 MAX_PICTURES = 100
 MAX_PICTURE_BYTES = 256 * 1024 * 1024
@@ -94,8 +96,10 @@ def _remove_leftovers(folder: str, prefix: str) -> None:
                 pass
 
 
-def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict], say=None) -> dict:
-    """pictures: { layer, west, top, width, height (metres), type, data }. Returns the header written. `say` is told of any thinning."""
+def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict], say=None, shapes=None) -> dict:
+    """pictures: { layer, west, top, width, height (metres), type, data }. Returns the header written. `say` is told of any thinning.
+
+    shapes: the outline of each building in the features, in their order, nearest the middle first (features.feature_lists)."""
     folder, prefix = os.path.dirname(os.path.abspath(path)), f".{os.path.basename(path)}."
     _remove_leftovers(folder, prefix)
     check(grids)
@@ -121,6 +125,10 @@ def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: 
     if len(text) > MAX_FEATURES:
         raise ValueError(f"the buildings, roads and names come to {len(text) / 1e6:.0f} MB, more than the game reads: build a smaller pack")
     add("features", gzip.compress(text, 6, mtime=0), len(text))
+    if shapes is not None:
+        rows = features.get("buildings", [])
+        shaped = outlines.encode(rows, shapes[:len(rows)], header["east"], header["north"])  # thinning keeps the nearest, which come first
+        add("outlines", gzip.compress(shaped, 6, mtime=0), len(shaped))
     for index, picture in enumerate(pictures):
         meta = {k: v for k, v in picture.items() if k != "data"}
         add(f"picture{index}", picture["data"], len(picture["data"]), **meta)

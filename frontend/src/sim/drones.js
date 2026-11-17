@@ -1,7 +1,8 @@
 // The enemy: launching drones, how they fly and get jammed, and what happens when they are destroyed or get through.
 
 import { Vector3 } from 'three';
-import { WORLD, SITE, DRONES, ADAPT, PATROL } from './config/index.js';
+import { WORLD, SITE, DRONES, PATROL } from './config/index.js';
+import { flown } from './attack-mix.js';
 import { jamming } from './jamming.js';
 import { rand, gauss } from './rng.js';
 import { u, hdist, clamp, groundM, hereU, onMap } from './units.js';
@@ -24,9 +25,8 @@ export function spawnDrone(w, type, bearing, rolls = {}) {
   const def = DRONES[type];
   tally(w.ledger.launched, type); // the attacker pays for every drone it launches
   // the enemy adapts: later waves spawn harder to hit and harder to jam
-  const k = Math.max(effWave(w) - 1, 0) * (def.adapt ?? 1);
-  const evade = Math.max(Math.min(ADAPT.evadeFloor, def.evade), def.evade * (1 - ADAPT.evadePerWave * k));
-  const jamResist = Math.max(def.jamResist, Math.min(ADAPT.jamResistCap, def.jamResist + ADAPT.jamResistPerWave * k));
+  // and each type is flown at the skill chosen for it (attack-mix.js)
+  const { evade, jamResist, height } = flown(def, effWave(w), w.state.attackSkill[type]);
 
   // chance is pre-rolled by the wave's seeded stream; ad-hoc spawns (console, tests) draw from the sim stream
   const jitter = rolls.jitter ?? (rand() - 0.5) * 0.3;
@@ -36,7 +36,7 @@ export function spawnDrone(w, type, bearing, rolls = {}) {
   const { x: sx, z: sz } = launchPoint(w.state.zoneCentre, a, launchDistance(def, dist));
   // metres above the ground at the spawn point: the roll picks one of its height bands, if it flies more than one, then a height in it
   const bands = def.altModes ?? [def.alt], b = Math.min(bands.length - 1, Math.floor(altFrac * bands.length)), [lo, hi] = bands[b];
-  const agl = lo + (altFrac * bands.length - b) * (hi - lo);
+  const agl = lo + (height[0] + (altFrac * bands.length - b) * (height[1] - height[0])) * (hi - lo);
   const y = hereU(sx, sz) + u(agl);
   const pos = new Vector3(sx, y, sz);
   const aim = w.state.zone && def.role !== 'spotter' ? chooseAim(w, rand) : null; // only a drawn area uses a random draw, so runs without one are unchanged

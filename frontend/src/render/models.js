@@ -57,18 +57,15 @@ function foot(g, color) {
 
 const rotorMat = new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide });
 let darkMat = null; // made with the first drone, after game-view.js has made the models' reflection
-const unseenMat = new THREE.MeshBasicMaterial({ color: 0x8a94a3, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide });
 
-// One shared model per drone type, plus a grey copy for drones that no sensor has (shown when the truth overlay is on).
+// One shared model per drone type.
 const droneTemplates = {};
-export function droneTemplate(type, unseen) {
-  const key = type + (unseen ? ':unseen' : '');
-  if (droneTemplates[key]) return droneTemplates[key];
+export function droneTemplate(type) {
+  if (droneTemplates[type]) return droneTemplates[type];
   const def = DRONES[type];
   darkMat ??= modelMat(0x26282c, 0.6, 0.2); // carbon frames, motors and blades
-  const body = unseen ? unseenMat : modelMat(paintOf(def), 0.5);
-  const g = buildDrone(def, unseen ? { body, dark: body, spin: body } : { body, dark: darkMat, spin: rotorMat });
-  if (!unseen) g.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; });
-  droneTemplates[key] = g;
+  const g = buildDrone(def, { body: modelMat(paintOf(def), 0.5), dark: darkMat, spin: rotorMat });
+  g.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; });
+  droneTemplates[type] = g;
   return g;
 }

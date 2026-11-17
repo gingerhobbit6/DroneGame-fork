@@ -1,6 +1,6 @@
 // Building each wave's attack and launching it on schedule.
 
-import { WAVES } from './config/index.js';
+import { DRONES, WAVES } from './config/index.js';
 import { DEFAULT_MIX, slotsFor } from './attack-mix.js';
 import { waveStream } from './rng.js';
 import { spawnDrone } from './drones.js';
@@ -24,7 +24,7 @@ export function startWave(w, beginRun) {
   }
   if (state.wave === 0) beginRun();
   state.wave++;
-  state.queue = makeWave(state.wave, waveStream(state.seed, state.wave), state.attack);
+  state.queue = makeWave(state.wave, waveStream(state.seed, state.wave), state.attack, state.attackCounts);
   state.waveTime = 0;
   state.waveActive = true;
   state.autoTimer = -1;
@@ -58,11 +58,18 @@ export function updateWaves(w, dt, beginRun) {
 // Returns [{ t, type, bearing, dist, jitter, altFrac }] sorted by spawn time (seconds into the wave). `dist` is how far across its
 // launch band (WORLD.launchBand) a drone starts. `rng` is the wave's own seeded stream (rng.js waveStream), so a wave looks the same
 // however it is reached. `mix` is the drone types ticked (attack-mix.js): each slot's drones take turns, starting at a different one
-// each wave so every one is seen.
-export function makeWave(n, rng, mix = DEFAULT_MIX) {
+// each wave so every one is seen. `counts` is the player's exact numbers ({ type: how many }, attack-mix.js cleanCounts): every wave
+// then sends exactly those, each type's drones WAVES.fpvGap seconds apart and each from its own direction, with spotters first.
+export function makeWave(n, rng, mix = DEFAULT_MIX, counts = null) {
   const slots = slotsFor(mix), take = (list, i) => list[(i + n) % list.length];
   const out = [];
   const plan = (spawn) => { const dist = rng(); out.push({ dist, ...spawn }); }; // a drone on its own starts where this roll puts it
+  if (counts) {
+    for (const [type, count] of Object.entries(counts)) {
+      for (let i = 0; i < count; i++) plan({ t: DRONES[type].role === 'spotter' ? 0 : i * WAVES.fpvGap, type, bearing: rng() * Math.PI * 2, jitter: 0, altFrac: rng() });
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
   const groups = Math.min(1 + Math.floor(n / 3), 3);
   const sites = Array.from({ length: groups }, () => ({ bearing: rng() * Math.PI * 2, dist: rng() })); // launch areas: a group comes from one
   const add = (slot, count, start, span) => {

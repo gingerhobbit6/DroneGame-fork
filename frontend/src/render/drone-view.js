@@ -1,5 +1,5 @@
-// Draws the drones: the real position when the truth overlay is on (colour if tracked, grey if nobody has it), as a model, or
-// zoomed out a hostile air map symbol (symbols.js). When it is off, only the fused tracks (belief-view.js) are visible. Views
+// Draws the drones: the real position when the truth overlay is on, as a model in its own paint, or with map symbols on and
+// zoomed out a hostile air map symbol (symbols.js), grey if nobody has it. When it is off, only the fused tracks (belief-view.js) are visible. Views
 // are created and removed to match the simulation's list.
 
 import * as THREE from 'three';
@@ -8,7 +8,7 @@ import { hereU } from '../sim/units.js';
 import { droneTemplate } from './models.js';
 import { drawScale } from './drone-models.js';
 import { hexCss } from './labels.js';
-import { SYMBOL_PX, asSymbol, droneTagHeight, haloSprite, styleDrone, symbolScale, symbolSprite } from './symbols.js';
+import { SYMBOL_PX, asSymbol, droneTagHeight, styleDrone, symbolScale, symbolSprite } from './symbols.js';
 import { view } from './view.js';
 import { createTrail } from './trail.js';
 
@@ -21,12 +21,10 @@ export function createDroneViews(scene, sim, labels, camera) {
   function create(d) {
     const def = d.def;
     const group = new THREE.Group();
-    const model = droneTemplate(d.type, false).clone();
-    const unseen = droneTemplate(d.type, true).clone();
-    unseen.visible = false;
-    const symbol = symbolSprite('hostile:uav', 16), halo = haloSprite();
-    group.add(halo, model, unseen, symbol);
-    const rotors = [...model.children, ...unseen.children].filter((c) => c.name === 'rotor');
+    const model = droneTemplate(d.type).clone();
+    const symbol = symbolSprite('hostile:uav', 16);
+    group.add(model, symbol);
+    const rotors = model.children.filter((c) => c.name === 'rotor');
 
     const bar = new THREE.Group(); // the models are in metres, so the bar sits and sizes by the drone's span
     bar.position.y = def.size * 0.5; bar.scale.setScalar(def.size * 0.3);
@@ -51,7 +49,7 @@ export function createDroneViews(scene, sim, labels, camera) {
       fibre.frustumCulled = false;
       scene.add(fibre);
     }
-    const v = { group, model, unseen, symbol, halo, top: 0, rotors, bar, fill, fillMat, drop, dropMat, fibre, trail: createTrail(scene, def.color), hp: d.hp, phase: (d.uid * 1.7) % 6, label: labels.make(def.label, hexCss(def.color), 'dlabel') };
+    const v = { group, model, symbol, top: 0, rotors, bar, fill, fillMat, drop, dropMat, fibre, trail: createTrail(scene, def.color), hp: d.hp, phase: (d.uid * 1.7) % 6, label: labels.make(def.label, hexCss(def.color), 'dlabel') };
     views.set(d, v);
     return v;
   }
@@ -60,7 +58,7 @@ export function createDroneViews(scene, sim, labels, camera) {
     v.label.remove();
     scene.remove(v.group);
     if (v.fibre) { scene.remove(v.fibre); v.fibre.geometry.dispose(); v.fibre.material.dispose(); }
-    v.fillMat.dispose(); v.dropMat.dispose(); v.trail.dispose(); v.symbol.material.dispose(); v.symbol.geometry.dispose(); v.halo.material.dispose(); v.halo.geometry.dispose();
+    v.fillMat.dispose(); v.dropMat.dispose(); v.trail.dispose(); v.symbol.material.dispose(); v.symbol.geometry.dispose();
     views.delete(d);
   }
 
@@ -93,7 +91,7 @@ export function createDroneViews(scene, sim, labels, camera) {
       v.group.position.copy(d.pos);
       v.group.position.y = d.pos.y + Math.sin(performance.now() / 300 + v.phase) * 0.01 * d.def.size * k;
       v.group.rotation.y = d.heading;
-      if (d.def.bank) { v.model.rotation.z = d.bank; v.unseen.rotation.z = d.bank; }
+      if (d.def.bank) v.model.rotation.z = d.bank;
       v.drop.scale.y = Math.max(d.pos.y - hereU(d.pos.x, d.pos.z), 0) / v.group.scale.y;
       v.bar.lookAt(camera.position);
       if (v.fibre) {
@@ -108,7 +106,7 @@ export function createDroneViews(scene, sim, labels, camera) {
     sync,
     updateLabels() {
       for (const [d, v] of views) {
-        v.label.style.opacity = d.detected || d === view.drone ? '1' : '0.7';
+        v.label.style.opacity = d.detected || d === view.drone ? '1' : '0.5'; // fainter while no sensor has it, as in the replay
         v.label.classList.toggle('selected', d === view.drone);
         labels.place(v.label, d.pos.x, d.pos.y + Math.max(v.top, 0.004 * view.zoom), d.pos.z, view.labels && view.truth && view.replayT == null);
       }

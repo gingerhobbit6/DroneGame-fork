@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react';
 import { DRONES, STRUCTURES, TOOLBAR, WORLD } from '../sim/config/index.js';
 import { money } from '../sim/economy.js';
-import { predictRange, usesPath } from '../sim/site-range.js';
+import { antennaHeight, predictRange, usesPath } from '../sim/site-range.js';
+import { roofM } from '../sim/units.js';
 import { standingAt } from '../sim/sensor-model.js';
 import { terrainState } from '../sim/terrain.js';
 import { fieldsFor, settingValue, unitDef } from '../sim/unit-config.js';
@@ -19,11 +20,30 @@ import { useAccount } from './account/pack.js';
 import { Movable } from './Movable.jsx';
 
 
-// What the spot under the cursor really gets, against the open-field figure.
-function AtCursor({ def, spot, centre }) {
-  if (!spot || !usesPath(def)) return null;
-  const p = predictRange(standingAt(def, centre, spot), DRONES.fpv, terrainState.data, spot.x * WORLD.metresPerUnit, spot.z * WORLD.metresPerUnit);
-  return <div className="up-summary" id="picker-here">At the cursor: <b>{km(p.mean)}</b>, {km(p.min)} to {km(p.max)}, seeing {Math.round(p.covered * 100)}% of the open-field area</div>;
+const metres = (v) => `${Math.round(v * 10) / 10} m`;
+
+// How high the system's antenna, or its muzzle, would be at a spot: the roof it would stand on and its own mast, added up.
+export function heightAt(def, spot) {
+  const m = WORLD.metresPerUnit, roof = roofM(def, spot.x * m, spot.z * m), mast = antennaHeight(def);
+  const what = def.mount != null ? 'Antenna' : 'Muzzle';
+  if (!roof && !mast) return 'Stands on the ground';
+  if (!roof) return `${what} ${metres(mast)} above the ground${def.mount != null ? ', on its mast' : ''}`;
+  return `${what} ${metres(roof + mast)} above the street: a ${metres(roof)} roof and its ${metres(mast)} mast`;
+}
+
+// What the spot under the cursor is like for the system picked: whether it can stand there and why not, how high it would be, and for
+// one that depends on its line of sight, the range it would really get against the open-field figure.
+function AtCursor({ def, spot, centre, sim }) {
+  if (!spot) return null;
+  const why = sim.whyNot(spot.x, spot.z, def);
+  const p = usesPath(def) ? predictRange(standingAt(def, centre, spot), DRONES.fpv, terrainState.data, spot.x * WORLD.metresPerUnit, spot.z * WORLD.metresPerUnit) : null;
+  return (
+    <div className="up-summary" id="picker-here">
+      <span id="picker-stand" className={why ? 'cannot-stand' : 'can-stand'}>{why ? `Cannot stand at the cursor: ${why}` : 'Can stand at the cursor'}</span>
+      <br /><span id="picker-height">{heightAt(def, spot)}</span>
+      {p && <><br />Range there: <b>{km(p.mean)}</b>, {km(p.min)} to {km(p.max)}, seeing {Math.round(p.covered * 100)}% of the open-field area</>}
+    </div>
+  );
 }
 
 function Settings({ tool }) {
@@ -33,7 +53,7 @@ function Settings({ tool }) {
     <>
       <p className="up-desc">{STRUCTURES[tool].desc}</p>
       <div className="up-summary">Next one placed: <b>{(def.range / 1000).toFixed(1)} km</b> in an open field · <b>{money(def.cost)}</b></div>
-      <AtCursor def={def} spot={game.cursor?.()} centre={game.sim.state.zoneCentre} />
+      <AtCursor def={def} spot={game.cursor?.()} centre={game.sim.state.zoneCentre} sim={game.sim} />
       {fieldsFor(tool).map((f) => (
         <UnitField
           key={`${tool}-${f.key}`}

@@ -5,7 +5,7 @@ import { SENSING, TERRAIN, muzzleHeight } from './config/index.js';
 import { earthBulge, freeSpaceLoss, fresnelRadius, pathLoss, reachFactor } from './propagation.js';
 import { coverKey, inCover } from './sensor-model.js';
 import { bandGhz, bandReach, heardBand } from './rf-model.js';
-import { clearSight } from './world.js';
+import { clearSight, roofOn } from './world.js';
 
 // How much ground clutter hides low flyers from radar, by ground cover (open, forest, built, power-line corridor):
 // the radar's low-flyer range is multiplied by this.
@@ -125,7 +125,7 @@ function calculate(def, droneDef, world, x, z, alt, open) {
   const first = new Float32Array(BEARINGS);
   const far = open > alt ? Math.sqrt(open * open - alt * alt) : 0;
   const steps = Math.min(STEPS, Math.ceil(far / world.cell)) || 1;
-  const a = { x, y: world.groundAt(x, z) + antennaHeight(def), z }, b = { x: 0, y: 0, z: 0 };
+  const a = { x, y: world.groundAt(x, z) + roofOn(world, def, x, z) + antennaHeight(def), z }, b = { x: 0, y: 0, z: 0 };
   let seen = 0, total = 0, limited = false;
   const looks = Array.from({ length: BEARINGS }, (_, i) => inCover(def, (i * 360) / BEARINGS, 0));
   for (let i = 0; i < BEARINGS; i++) {
@@ -162,7 +162,7 @@ export function pathReport(def, droneDef, world, x, z, bearing, alt = typicalAlt
   const D = Math.max(world.cell, Math.min(full, Math.max(0, edge)));
   const n = Math.min(120, Math.ceil(D / world.cell));
   const ghz = isRadio(def) ? pathGhz(def, droneDef) : null;
-  const a = { x, y: world.groundAt(x, z) + antennaHeight(def), z };
+  const a = { x, y: world.groundAt(x, z) + roofOn(world, def, x, z) + antennaHeight(def), z };
   const b = { x: x + east * D, z: z + south * D, y: 0 };
   b.y = world.groundAt(b.x, b.z) + alt;
   const points = [];
@@ -177,7 +177,7 @@ export function pathReport(def, droneDef, world, x, z, bearing, alt = typicalAlt
   }
   const loss = isRadio(def) ? pathLoss(world, a, b, ghz) : null;
   return {
-    D, ghz, alt, points, blocker, open, mast: antennaHeight(def),
+    D, ghz, alt, points, blocker, open, mast: antennaHeight(def), roof: roofOn(world, def, x, z),
     free: ghz ? freeSpaceLoss(D, ghz) : null, loss,
     reach: reachOnPath(def, droneDef, world, a, b),
   };

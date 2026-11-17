@@ -47,7 +47,7 @@ describe('the people step', () => {
     expect(game.sim.people.map((g) => [g.count, g.protection])).toEqual([[25, 'bunker']]);
     expect($('#wz-people .people-list').textContent).toContain('25 civilians · In a bunker');
     fireEvent.click(button('Next'));
-    expect($('#wizard h2').textContent).toBe('Rehearse before it counts');
+    expect($('#wizard h2').textContent).toBe('Choose the attack');
     expect(game.getTool()).toBeNull();
   });
 });

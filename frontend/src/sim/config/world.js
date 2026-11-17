@@ -20,10 +20,10 @@ export const WORLD = {
   // share of the band. Long-range one-way attack drones, the Shahed class, have launch: 'edge' and fly in from off the map.
   launchBand: { short: [12000, 15000], long: [12000, 26000] },
   timeScale: 5,          // game seconds per real second at 1x (distances are real-scale, so time is compressed)
-  droneVisualScale: 4,   // zoomed right out, drones are drawn at most this much larger than the models' units (render/drone-models.js)
+  droneVisualScale: 3,   // zoomed right out, drones are drawn at most this much larger than the models' units (render/drone-models.js)
   // Closer in, a drone or system keeps at least this share of the screen's height (a Shahed's span, a system's height),
   // until the camera is close enough to show it at true size.
-  droneOnScreen: 0.12, systemOnScreen: 0.05, // drones were 0.06, doubled so they are easier to see
+  droneOnScreen: 0.07, systemOnScreen: 0.05, // drones were 0.06, then 0.12 to be easier to see, then 0.09 and 0.07 as too big (11 and 12 Nov 2026)
   rangeScale: 1,         // game range = published range x this. 1 = published figures.
 };
 export const WORLD_KM = (2 * WORLD.radius) / 1000; // the world's width, for wording

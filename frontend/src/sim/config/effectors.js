@@ -237,9 +237,9 @@ export const EFFECTORS = {
   missile_l: {
     product: 'NASAMS with AIM-120 AMRAAM', size: 'L', name: 'Large missile', short: 'MLL', model: 'missile', modelScale: 1.4, cost: 5000000, shotCost: 1169000, color: 0xc51162, role: 'effector', kind: 'missile', published: 25000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    engagePolicy: 'fixed-wing',
+    engagePolicy: 'fixed-wing', lastDitch: false, // over a million dollars a round: never at a quadcopter, nor at something close that nobody has named
     pk: 1, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: 400, magazine: 6, storage: 12, reloadTime: 600, minRange: 1000,
-    desc: 'Medium-range air-defence missile that reaches across the whole map. Each round costs over a million dollars, so the fusion node saves it for fixed-wing tracks.',
+    desc: 'Medium-range air-defence missile that reaches across the whole map. Each round costs over a million dollars, so the fusion node fires it only at tracks named as fixed-wing.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Medium-range surface-to-air missile launcher',
