@@ -15,6 +15,8 @@ import { WorldPicker } from './WorldPicker.jsx';
 import { ConditionsPicker } from './ConditionsPicker.jsx';
 import { PackPicker } from './account/PackPicker.jsx';
 import { Movable } from './Movable.jsx';
+import { DemoResult } from '../demo/DemoResult.jsx';
+import { DemoStart } from '../demo/DemoStart.jsx';
 
 const STAGES = [['1. See', 'Place sensors'], ['2. Stop', 'Place effectors'], ['3. Connect', 'Network it all'], ['4. Prove', 'Rehearse, then fight']];
 
@@ -114,9 +116,9 @@ export function Overlay({ openDock }) {
       const back = () => { game.getReplay()?.exit(); setReviewing(false); };
       return <button id="btn-results" className="primary" onClick={back}>Back to the results</button>;
     }
-    return <div id="overlay"><GameOverCard onReview={() => setReviewing(true)} /></div>;
+    return <div id="overlay">{view.demo && !view.advanced ? <DemoResult /> : <GameOverCard onReview={() => setReviewing(true)} />}</div>;
   }
   if (reviewing) setReviewing(false); // a new run has started
-  if (!state.started) return <div id="overlay"><StartCard openDock={openDock} /></div>;
+  if (!state.started) return <div id="overlay">{view.demo ? <DemoStart /> : <StartCard openDock={openDock} />}</div>;
   return null;
 }

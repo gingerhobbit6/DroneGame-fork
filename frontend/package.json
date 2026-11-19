@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "demo:dev": "vite --mode demo",
+    "demo:build": "node tools/build-demo.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "balance": "node tools/balance.js",

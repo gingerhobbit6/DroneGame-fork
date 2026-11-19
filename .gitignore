@@ -16,3 +16,8 @@ backend/data/
 
 # results of tools/lab runs
 frontend/lab-results/
+
+# the demo: its built folder, and the manifest the build script writes (maps, laydowns and maps.config.json in demo-maps are kept)
+frontend/dist-demo/
+frontend/Bombadil-Demo/
+frontend/demo-maps/index.json

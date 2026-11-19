@@ -58,7 +58,7 @@ export function nextBaseMap(current, source) {
   return ids[(ids.indexOf(current) + 1) % ids.length];
 }
 
-function Credits({ geo, source, here }) {
+export function Credits({ geo, source, here }) {
   const credits = source?.credits || {};
   const parts = [
     view.baseMap === 'live' ? 'Map © OpenStreetMap contributors' : null,

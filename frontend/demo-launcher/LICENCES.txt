@@ -1,0 +1,14 @@
+DATA IN THE DEMO MAPS
+
+Check these against the licences of the data you actually built the maps from before you hand the demo to anyone.
+
+Contains OS data © Crown copyright and database right. Ordnance Survey open data, under the Open Government Licence v3.0.
+Contains public sector information licensed under the Open Government Licence v3.0, including Environment Agency
+LiDAR composite DTM and first-return DSM data, © Environment Agency.
+Satellite pictures, where a map has one: Contains modified Copernicus Sentinel-2 data.
+Buildings and landmark names from OpenStreetMap, where a map has them: © OpenStreetMap contributors, under the Open Database
+Licence (ODbL 1.0), https://www.openstreetmap.org/copyright.
+
+Each map also shows its own credit line on screen, behind the © mark. Masts in the game are notional.
+
+The game and its figures are a teaching tool built from public sources, not a model to base real decisions on.

@@ -1,0 +1,36 @@
+/* the demo's simple screen. Same colours as the game: panels on the dark map, lime for what the guide adds */
+#simple-brand { position: fixed; top: 12px; left: 12px; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
+#simple-brand .brand-name { font: 700 18px/1 ui-monospace, 'Cascadia Code', Consolas, monospace; letter-spacing: 0.24em; color: #eef3ef; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 4px; }
+#btn-mode { position: fixed; top: 16px; left: 215px; z-index: 4; padding: 4px 10px; font-size: 12px; background: rgba(12, 20, 34, 0.9); }
+#simple-hud { top: 62px; left: 12px; width: 260px; }
+#simple-hud .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; }
+#simple-hud .hint { margin: 10px 0 0; font-size: 12px; line-height: 17px; color: #b9c7dc; }
+#simple-controls { top: 12px; right: 12px; width: 230px; display: flex; flex-direction: column; gap: 8px; }
+#simple-controls #btn-wave { padding: 12px; font-size: 16px; }
+#simple-speed { display: flex; gap: 4px; }
+#simple-speed button { flex: 1; padding: 6px 2px; }
+#simple-toolbar { top: 218px; right: 12px; width: 230px; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 230px); overflow-y: auto; }
+#simple-toolbar .hint { margin: 4px 0 0; font-size: 12px; color: #c6ff00; }
+.simple-card { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 0 8px; padding: 8px 10px; }
+.simple-card small { grid-column: 1 / -1; color: #9fb2cf; }
+.simple-card .price { color: #ffd54f; }
+button.quiet { background: transparent; }
+#demo-coach { bottom: 24px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); z-index: 6; border: 1.5px solid #c6ff00; display: flex; flex-direction: column; gap: 8px; }
+#demo-coach p { margin: 0; font-size: 14px; line-height: 20px; color: #dbe4f0; }
+#demo-coach .label { color: #c6ff00; }
+#author-bar { bottom: 12px; left: 12px; width: 260px; z-index: 6; border-color: #ffb300; }
+.demo-start { max-width: 760px; }
+.demo-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+.demo-map { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #101a2c; border: 1px solid #2f4468; border-radius: 10px; }
+.demo-map h2 { margin: 0; font-size: 16px; }
+.demo-map p { flex: 1; margin: 0; font-size: 13px; line-height: 18px; color: #9fb2cf; }
+.demo-result { max-width: 520px; }
+.demo-result .stats { display: flex; gap: 18px; margin: 10px 0; }
+.demo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.demo-actions button { margin-top: 0; }
+.demo-result details { margin-top: 8px; font-size: 12px; }
+@media (max-width: 900px) {
+  #simple-hud { width: 200px; }
+  #simple-controls, #simple-toolbar { width: 190px; }
+  #simple-toolbar { top: 230px; }
+}

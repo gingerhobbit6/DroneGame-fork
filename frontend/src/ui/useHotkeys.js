@@ -48,6 +48,7 @@ export function useHotkeys() {
         return;
       }
       if (e.key === 'Escape') { if (view.eye) game.lookFrom(null); else if (view.mapPanel) game.setViewOption('mapPanel', false); else if (game.getTool()) game.setTool(game.getTool()); else if (game.catalogue()) game.openCatalogue(game.catalogue(), false); else { game.select(null); game.selectDrone(null); } return; }
+      if (view.demo && !view.advanced) return; // the demo's simple screen keeps the camera, Space and Esc, and no other shortcut
       if (e.key === 'r' || e.key === 'R') { game.setViewOption('rings', !view.rings); return; }
       if (e.key === 't' || e.key === 'T') { game.setViewOption('truth', !view.truth); return; }
       if (e.key === 'l' || e.key === 'L') { game.setViewOption('labels', !view.labels); return; }
