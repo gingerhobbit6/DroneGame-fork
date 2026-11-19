@@ -16,3 +16,6 @@ backend/data/
 
 # results of tools/lab runs
 frontend/lab-results/
+
+# slimmed map packs for the demo build (tools/mapbuild/mapbuild/slim.py): build output
+/frontend/demo-maps/
