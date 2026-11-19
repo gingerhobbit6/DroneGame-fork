@@ -9,6 +9,7 @@ import { mulberry32, hashSeed } from '../sim/rng.js';
 import { MAX_LINES, MAX_LINE_POINTS } from '../sim/world-pack.js';
 import { outlineMeshes } from './outline-view.js';
 import { landmarkLabels } from './landmark-view.js';
+import { keeps, sceneryDensity, terrainStride } from './lite.js';
 
 const MPU = () => WORLD.metresPerUnit;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -17,7 +18,8 @@ const u = (m) => m / MPU();
 // ground height in scene units at a scene-unit position
 export const groundU = (xu, zu) => terrainState.data.groundAt(xu * MPU(), zu * MPU()) / MPU();
 
-export function buildWorldView(scene, data, siteMat) {
+// lite: the weak-machine look. A coarser ground mesh and thinner trees and houses; false (the default) is the full game, unchanged.
+export function buildWorldView(scene, data, siteMat, lite = false) {
   if (data.lines.length > MAX_LINES || data.lines.reduce((count, line) => count + line.length, 0) > MAX_LINE_POINTS) {
     throw new Error('This world has too many power-line points to draw.');
   }
@@ -28,7 +30,7 @@ export function buildWorldView(scene, data, siteMat) {
 
   // ---------- ground ----------
   // mesh vertex every few grid cells; the sim grid is finer. At most 540 segments a side keeps a 54 km world near 580,000 triangles
-  const stride = Math.max(1, TERRAIN.meshStride, Math.ceil((data.N - 1) / 540));
+  const stride = terrainStride(TERRAIN.meshStride, data.N, lite);
   const seg = Math.floor((data.N - 1) / stride);
   const geo = new THREE.PlaneGeometry(u(2 * R), u(2 * R), seg, seg).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -100,12 +102,14 @@ export function buildWorldView(scene, data, siteMat) {
   const crown = data.geo ? data.cell / 2 : 5 * vs;
   const treeSpots = [];
   const treeR = 4500;
+  let treeNo = 0; // lite keeps a share of them, fewer the farther from the site
   for (let j = 0; j < data.N; j += k) {
     for (let i = 0; i < data.N; i += k) {
       const x = -R + i * data.cell, z = -R + j * data.cell;
       if (x * x + z * z > treeR * treeR) continue;
       const idx = j * data.N + i;
       if (data.cover[idx] !== 1 || !data.canopy[idx]) continue;
+      if (lite && !keeps(treeNo++, sceneryDensity(Math.hypot(x, z), true))) continue;
       treeSpots.push({ x: x + (trng() - 0.5) * scatter, z: z + (trng() - 0.5) * scatter, h: data.canopy[idx] });
     }
   }
@@ -125,7 +129,10 @@ export function buildWorldView(scene, data, siteMat) {
   // ---------- buildings ----------
   // Boxes for hamlets and for a real map's plain houses. A real building that is not a box has its true outline (outline-view.js).
   const palette = [0xc9c2b4, 0xb88a6a, 0xd8d4cc, 0x9aa3ad];
-  const boxed = data.buildings.reduce((count, b) => count + (b.o === undefined), 0);
+  // lite keeps a share of the plain houses too, fewer the farther from the site; indexes into data.buildings keep their colours
+  const plain = [];
+  data.buildings.forEach((b, n) => { if (b.o === undefined && (!lite || keeps(plain.length, sceneryDensity(Math.hypot(b.x, b.z), true)))) plain.push(n); });
+  const boxed = plain.length;
   if (boxed) {
     const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     box.setIndex([...box.index.array].filter((_, i) => i < 18 || i >= 24)); // no underside, the fourth of a box's six faces: a city has 400,000 of them on the ground
@@ -133,18 +140,18 @@ export function buildWorldView(scene, data, siteMat) {
     scenery.push(houses);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
     let at = 0;
-    data.buildings.forEach((b, n) => {
-      if (b.o !== undefined) return;
+    for (const n of plain) {
+      const b = data.buildings[n];
       p.set(u(b.x), u(data.groundAt(b.x, b.z)), u(b.z));
       sc.set(u(b.w * vs), u(b.h * vs), u(b.d * vs));
       q.setFromAxisAngle(UP, b.angle || 0);
       m4.compose(p, q, sc);
       houses.setMatrixAt(at, m4);
       houses.setColorAt(at++, col.setHex(palette[n % palette.length]));
-    });
+    }
     group.add(houses);
   }
-  if (boxed < data.buildings.length) {
+  if (data.buildings.some((b) => b.o !== undefined)) {
     const shaped = outlineMeshes(data, u, palette);
     scenery.push(...shaped);
     group.add(...shaped);
