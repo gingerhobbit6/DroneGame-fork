@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { muzzle } from '../sim/effectors.js';
 import { u } from '../sim/units.js';
+import { particleShare, spawnCount } from './lite.js';
 import { SOFT_DOT, createParticles } from './particles.js';
 import { TRUE_UNIT, drawnUnit } from './system-parts.js';
 import { groundU } from './terrain-view.js';
@@ -41,10 +42,13 @@ const LOOK = {
 const rnd = (s) => (Math.random() * 2 - 1) * s;
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color(), _w = new THREE.Color();
 
-export function createEffects(scene, sim, camera) {
+// lite: the weak-machine look: smaller pools, fewer puffs for each effect, sparser trails, no debris and shorter lives. Off, nothing changes.
+export function createEffects(scene, sim, camera, lite = false) {
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; // short effects and no debris
-  const smoke = createParticles(scene, 'smoke', POOLS.smoke, THREE.NormalBlending, calm ? 0.4 : 1);
-  const glow = createParticles(scene, 'glow', POOLS.glow, THREE.AdditiveBlending, calm ? 0.4 : 1);
+  const life = calm ? 0.4 : lite ? 0.7 : 1;
+  const share = particleShare(lite), n$ = (n) => spawnCount(n, lite); // how many puffs of n
+  const smoke = createParticles(scene, 'smoke', Math.round(POOLS.smoke * share), THREE.NormalBlending, life);
+  const glow = createParticles(scene, 'glow', Math.round(POOLS.glow * share), THREE.AdditiveBlending, life);
   const unitAt = (p) => drawnUnit(view.eye ? camera.position.distanceTo(p) : undefined); // seen from a mast, sized by its own distance
   const grow = (p) => unitAt(p) / TRUE_UNIT;
 
@@ -94,14 +98,14 @@ export function createEffects(scene, sim, camera) {
     if (gun) glow.spawn(LOOK.muzzle, from.x, from.y, from.z, 0, 0, 0, g);
     else if (st.smoky) {
       glow.spawn(LOOK.launchFlash, from.x, from.y, from.z, 0, 0, 0, g);
-      for (let i = 0; i < 6; i++) smoke.spawn(LOOK.launch, from.x, from.y, from.z, rnd(u(8)), Math.random() * u(2), rnd(u(8)), g);
+      for (let i = 0; i < n$(6); i++) smoke.spawn(LOOK.launch, from.x, from.y, from.z, rnd(u(8)), Math.random() * u(2), rnd(u(8)), g);
     }
     if (!gun) { st.mesh = new THREE.Mesh(missileGeo, st.smoky ? missileMat : interceptorMat); scene.add(st.mesh); }
     return st;
   }
   // A puff every few metres along the path flown since the last one.
   function trail(st, m, g) {
-    const step = u(4) * g, d = _v.subVectors(m.pos, st.last).length();
+    const step = u(4) * g * (lite ? 2 : 1), d = _v.subVectors(m.pos, st.last).length();
     let n = Math.floor(d / step);
     if (n > 24) { st.last.addScaledVector(_v, 1 - (24 * step) / d); n = 24; } // after a long frame, smoke only the last stretch
     _v.setLength(step);
@@ -117,20 +121,20 @@ export function createEffects(scene, sim, camera) {
     _c.setHex(color); // the simulation's cue: a miss reads differently from a hit
     if (round ? round.gun : r < u(5)) { // a gun round: a flash, and a puff of smoke or a kick of dust
       glow.spawn(LOOK.burst, x, y, z, 0, 0, 0, g * (1 + r / u(10)), _c);
-      if (low) for (let i = 0; i < 2; i++) smoke.spawn(LOOK.kick, x, y, z, rnd(u(2)), u(3), rnd(u(2)), g);
+      if (low) for (let i = 0; i < n$(2); i++) smoke.spawn(LOOK.kick, x, y, z, rnd(u(2)), u(3), rnd(u(2)), g);
       else smoke.spawn(LOOK.puff, x, y, z, 0, 0, 0, g);
       return;
     }
     const d = 2 * Math.min(Math.max(r * 0.08, u(2.5)), u(12)), k = d * g, y0 = low ? y + 0.35 * k : y; // the fireball's diameter; on the ground it sits on it
     glow.spawn(LOOK.core, x, y0, z, 0, 0, 0, k, _w.copy(_c).lerp(WHITE, 0.6));
-    for (let i = 0; i < 3; i++) glow.spawn(LOOK.fire, x, y0, z, rnd(0.5), rnd(0.5), rnd(0.5), k, _c);
+    for (let i = 0; i < n$(3); i++) glow.spawn(LOOK.fire, x, y0, z, rnd(0.5), rnd(0.5), rnd(0.5), k, _c);
     if (low) {
-      for (let i = 0; i < 9; i++) { const a = (i / 9 + Math.random() * 0.1) * 2 * Math.PI; smoke.spawn(LOOK.dust, x, y, z, Math.sin(a), 0.3 + Math.random() * 0.4, Math.cos(a), k); }
+      for (let i = 0, nd = n$(9); i < nd; i++) { const a = (i / nd + Math.random() * 0.1) * 2 * Math.PI; smoke.spawn(LOOK.dust, x, y, z, Math.sin(a), 0.3 + Math.random() * 0.4, Math.cos(a), k); }
       scorchAt(x, z, d * 0.6);
       return;
     }
-    for (let i = 0; i < 6; i++) smoke.spawn(LOOK.smoke, x, y, z, rnd(0.3), 0.1 + rnd(0.2), rnd(0.3), k);
-    if (!calm) for (let i = 0; i < 8; i++) smoke.spawn(LOOK.debris, x, y, z, rnd(u(25)), u(5) + Math.random() * u(25), rnd(u(25)), g);
+    for (let i = 0; i < n$(6); i++) smoke.spawn(LOOK.smoke, x, y, z, rnd(0.3), 0.1 + rnd(0.2), rnd(0.3), k);
+    if (!calm && !lite) for (let i = 0; i < 8; i++) smoke.spawn(LOOK.debris, x, y, z, rnd(u(25)), u(5) + Math.random() * u(25), rnd(u(25)), g);
   });
 
   function update(real) {
@@ -173,6 +177,8 @@ export function createEffects(scene, sim, camera) {
 
   return {
     update,
+    // whether anything here is still moving, so a still scene can skip being drawn
+    busy: () => smoke.busy() || glow.busy() || shots.size > 0,
     clear() {
       shots.forEach(drop);
       smoke.clear();
