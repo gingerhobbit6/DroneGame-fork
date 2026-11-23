@@ -15,7 +15,10 @@ export function placeBeside(el, anchor, side = 'right', { gap = 10, stretch = fa
   if (el && (off || globalThis.matchMedia?.(COMPACT).matches)) { Object.assign(el.style, { left: '', right: '', top: '', bottom: '', maxHeight: '' }); return; }
   const a = document.getElementById(typeof anchor === 'function' ? anchor() : anchor)?.getBoundingClientRect();
   if (!el || !a) return;
-  const w = el.offsetWidth, top = Math.max(a.top, 12);
+  const w = el.offsetWidth;
+  // A desktop pane anchored near the lower edge can move up to show its contents.
+  const height = Math.min(el.scrollHeight || el.offsetHeight, innerHeight - 24);
+  const top = Math.max(12, stretch ? a.top : Math.min(a.top, innerHeight - 12 - height));
   const left = side === 'right' ? Math.min(a.right + gap, innerWidth - w - 12) : Math.max(12, a.left - gap - w);
   Object.assign(el.style, { left: `${left}px`, right: 'auto', top: `${top}px` });
   if (!stretch) Object.assign(el.style, { bottom: 'auto', maxHeight: `${innerHeight - top - 12}px` });
