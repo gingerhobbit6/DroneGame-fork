@@ -29,6 +29,20 @@ beforeEach(() => {
 afterEach(() => { view.zoom = OPENING_ZOOM; view.eye = null; view.symbols = false; });
 
 describe('map symbols', () => {
+  it('rebuilds multi-panel radar geometry when its arc is reconfigured', () => {
+    setUp(game.sim, { seed: '1', laydown: [['radar_s', 600, 0]] });
+    const scene = new THREE.Scene(), views = createStructureViews(scene, game.sim, labels);
+    const radar = game.sim.structures[0];
+    game.commands.configureUnit(radar, 'panels', 2);
+    game.commands.configureUnit(radar, 'arc', 90);
+    views.sync(0);
+    const holder = scene.children[0], first = holder.children.find(o => o.isGroup);
+    game.commands.configureUnit(radar, 'arc', 60); views.sync(0);
+    expect(holder.children.find(o => o.isGroup)).not.toBe(first);
+    expect(first.parent).toBeNull();
+    views.dispose();
+  });
+
   it('a system shows its friend symbol zoomed out and its model zoomed in, never a symbol from a mast', () => {
     setUp(game.sim, { seed: '1', laydown: [['radar', 600, 0], ['missile', -400, 300]] });
     const scene = new THREE.Scene();

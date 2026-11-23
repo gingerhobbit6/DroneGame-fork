@@ -125,7 +125,7 @@ def _unique_ids(lines: list) -> list:
 
 class UnitAssets(Strict):
     systems: Annotated[list[SystemLine], Field(max_length=MAX_UNIT_LINES), AfterValidator(_unique_ids)] = []
-    vehicles: Annotated[list[VehicleLine], Field(max_length=3), AfterValidator(_unique_ids)] = []
+    vehicles: Annotated[list[VehicleLine], Field(max_length=10), AfterValidator(_unique_ids)] = []
     people: list[PeopleLine] = Field(default=[], max_length=20)  # each line is one group, placed together
 
 

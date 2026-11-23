@@ -2,6 +2,8 @@
 
 Bombadil was called Site Guard until November 2026, and some file names, folders and settings still say so. Its name and version are `PRODUCT` in `frontend/src/sim/config/world.js`.
 
+Freddie's fork is integrated with the current vehicle mounts, detailed models and air traffic, including camera haze and fixed-raid sensor comparisons. [Integration notes](docs/FREDDIE_FORK_INTEGRATION.md) record the source revisions, save compatibility and verification.
+
 A counter-drone defence game and command-and-control simulator. You place and network real sensors and weapons around a site you choose, then watch a fusion node detect, track and engage inbound drones using [SAPIENT](docs/SAPIENT.md) (BSI Flex 335 v2.0) messages.
 
 ![Wave 5 in progress: drones approach the site while the fusion node tracks them and tasks interceptors](docs/screenshots/wave.jpg)
@@ -19,6 +21,10 @@ A counter-drone defence game and command-and-control simulator. You place and ne
 Bombadil puts you in charge of defending a site against small drones: first-person-view (FPV) strike drones, fibre-optic drones that emit no radio, fixed-wing strike drones, and the spotters that guide them. You have one fixed budget. Every radar, RF detector, camera, acoustic sensor, jammer, interceptor, missile, gun and laser costs money, and so does every shot. No single system handles every drone.
 
 The heart of it is the gap between where drones really are and where your system believes they are. The fusion node is never told which drone a detection came from. It builds tracks from noisy, delayed and sometimes missing reports, so it can lag, merge two drones, or chase a ghost. A truth overlay shows both at once.
+
+Every drone type, sensor, effector system and carrier has a Blender model in the 112-entry collection, alongside crewed aircraft and flying projectiles. Nearby equipment uses reduced copies, with simpler distant models and bounded soldier detail. The Airspace controls add civilian, grey-zone or wartime traffic; Off preserves the previous empty-airspace scenario. See [Model coverage](docs/MODEL_COVERAGE.md) for references and approximations, and [Live model integration](docs/LIVE_MODEL_INTEGRATION.md) for controls and limits.
+
+The ten configurable carriers have two to four named equipment positions. Choose compatible sensors and effectors in the pack tray or patrol column; the game draws one vehicle with its actual fitted loadout. Large systems reserve nearby positions. [Vehicle mounting](docs/VEHICLE_MOUNTING.md) explains the capacities, public references and game assumptions.
 
 It is built for three uses:
 
@@ -78,7 +84,7 @@ Three rules hold it together: the simulation has no DOM and no rendering, so a w
 | Layer | Technology | What it does here |
 |---|---|---|
 | Simulation | JavaScript (ES modules), no runtime dependencies | Rules, sensor and propagation models, Kalman filter tracking, SAPIENT messages. Runs in the browser or in Node |
-| 3D view | [three.js](https://threejs.org) 0.186 | Terrain, systems, drones, tracks and range rings |
+| 3D view | [three.js](https://threejs.org) 0.187 | Terrain, systems, drones, tracks and range rings |
 | Interface | [React](https://react.dev) 19, [Leaflet](https://leafletjs.com) 1.9 | Panels, the SAPIENT dock and the start screen's map |
 | Build | [Vite](https://vite.dev) 8 | Development server and production bundle |
 | Backend | Python 3.12+, [FastAPI](https://fastapi.tiangolo.com), Pydantic, Uvicorn | Accounts, saved data, map pack listing and builds, and serving the built game |
@@ -89,7 +95,7 @@ Three rules hold it together: the simulation has no DOM and no rendering, so a w
 
 ## How to run this app locally
 
-You need [Node.js](https://nodejs.org) 22.12 or later and [uv](https://docs.astral.sh/uv/), which installs a suitable Python by itself. From the project folder:
+You need [Node.js](https://nodejs.org) 22.22.2 or later on the 22 line, 24.15 or later on the 24 line, or 26 and later, and [uv](https://docs.astral.sh/uv/), which installs a suitable Python by itself. From the project folder:
 
 ```bash
 npm --prefix frontend ci
@@ -150,6 +156,19 @@ Real maps are optional. Packs you build are kept in `~/site-guard-maps`, and pac
 | [Architecture](docs/ARCHITECTURE.md) | Layers, the frame loop, determinism, replay, persistence, the backend and the builder |
 | [API](docs/API.md) | Every backend route, its limits and errors |
 | [Developing](docs/DEVELOPING.md) | Setup, the three test suites, reference digests, conventions, adding systems and drones |
+| [Apache asset study](docs/APACHE_ASSET_STUDY.md) | Blender source, interactive helicopter preview, export workflow and visual reference comparison |
+| [Orlan and Shahed studies](docs/DRONE_ASSET_STUDIES.md) | Photographic research, editable drone models, exports and interactive inspection |
+| [Russian drone collection](docs/RUSSIAN_DRONE_ASSETS.md) | The complete Russian-origin roster, photographed variants, Blender sources and inspection links |
+| [Chinese and COTS drone collection](docs/CHINA_COTS_ASSETS.md) | All seven Chinese and thirteen commercial entries, original Blender models, reference research and scale notes |
+| [Iranian drones and vehicles](docs/IRANIAN_DRONES_AND_VEHICLES.md) | Complete Iranian roster, three carrier vehicles and four complete vehicle-mounted systems |
+| [Additional mounted systems](docs/MOUNTED_SYSTEM_ASSETS.md) | Default mounted configurations, carrier provenance and complete exterior assemblies |
+| [Additional vehicle models](docs/ADDITIONAL_VEHICLE_ASSETS.md) | Boxer, MAN SV, Wolf, Jackal, Foxhound, Transit and DAF LF exterior studies |
+| [Crewed aircraft models](docs/CREWED_AIRCRAFT_ASSETS.md) | Dauphin, Chinook, Merlin, A400M, Typhoon and 747-8 exterior studies |
+| [Missiles and interceptor models](docs/PROJECTILE_ASSETS_AND_SPEEDS.md) | Ten projectile assets, public speed evidence, simulation changes and limitations |
+| [Detailed soldier prototype](docs/SOLDIER_RENDERING_PROTOTYPE.md) | Regular and manpack figures, bounded rendering and performance evidence |
+| [Live model integration](docs/LIVE_MODEL_INTEGRATION.md) | Detailed models in the game, performance budgets, carriers, projectiles and replay |
+| [Complete model coverage](docs/MODEL_COVERAGE.md) | All 112 models, remaining sensor/effector studies, comparable-product references and editable-source checks |
+| [Air traffic](docs/AIR_TRAFFIC_PLAN.md) | Civilian, grey-zone and wartime profiles, route scheduling and remaining limits |
 | [Decision records](docs/adr/) | Why the simulation runs in the browser, SQLite with JSON, the terrain path model, local accounts |
 
 **Assurance**

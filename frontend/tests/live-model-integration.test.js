@@ -6,6 +6,7 @@ import { createModelVisual, modelDetailVisible } from '../src/render/model-visua
 import { createStructureModel, structureAssetId } from '../src/render/structure-model.js';
 import { drawScale } from '../src/render/drone-models.js';
 import { drawnUnit, TRUE_UNIT } from '../src/render/system-parts.js';
+import { droneSymbol, trackSymbol } from '../src/render/symbols.js';
 import { OPENING_ZOOM, view } from '../src/render/view.js';
 
 const position = new Vector3();
@@ -47,20 +48,6 @@ describe('shared live model detail', () => {
     expect(assets.request).toHaveBeenCalledWith('camm');
   });
 
-  it('uses the drawn footprint of a drone, vehicle and sensor at the opening map zoom', () => {
-    camera.position.set(0, 300, 380); camera.lookAt(position);
-    for (const [id, scale] of [
-      ['orlan10', drawScale(DRONES.orlan10, OPENING_ZOOM)],
-      ['hilux', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
-      ['radar', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
-    ]) {
-      const spec = assetSpec(id);
-      expect(modelDetailVisible(spec, position, camera)).toBe(false);
-      expect(modelDetailVisible(spec, position, camera, false, scale), id).toBe(true);
-      expect(modelDetailVisible(spec, new Vector3(5000, 0, 0), camera, false, scale)).toBe(false);
-    }
-  });
-
   it('reuses one hierarchy until identity/visibility changes, then releases it', () => {
     const assets = library(), parent = new Group(), detail = createModelVisual(parent, assets);
     for (let i = 0; i < 20; i++) detail.sync({ id: 'camm', position, camera, seconds: .02 });
@@ -85,7 +72,7 @@ describe('shared live model detail', () => {
 });
 
 describe('mounted and complete vehicles', () => {
-  it('requests both the vehicle body and its visible sensor artwork at map zoom', () => {
+  it('requests the carrier and its sensor artwork at the opening map zoom', () => {
     const assets = library(false), def = { ...STRUCTURES.radar, vehicle: 'hilux' };
     const model = createStructureModel(def, assets);
     camera.position.set(0, 300, 380); camera.lookAt(position);
@@ -93,6 +80,11 @@ describe('mounted and complete vehicles', () => {
     expect(assets.request).toHaveBeenCalledWith('hilux');
     expect(assets.request).toHaveBeenCalledWith('radar');
     model.dispose();
+  });
+
+  it('uses the existing THeMIS artwork for both names', () => {
+    expect(structureAssetId({ vehicle: 'themis' })).toBe('mule');
+    expect(structureAssetId({ vehicle: 'mule' })).toBe('mule');
   });
 
   it('uses metre-authored dimensions and turns the head independently of the hull', () => {
@@ -109,10 +101,10 @@ describe('mounted and complete vehicles', () => {
   });
 
   it('replaces a carrier body while retaining its configured procedural equipment', () => {
-    const assets = library(), def = { ...STRUCTURES.camera, vehicle: 'hilux', mount: 8 };
+    const assets = library(), def = { ...STRUCTURES.camera, vehicle: 'boxer', mount: 8 };
     const model = createStructureModel(def, assets), s = { def, pos: position.clone(), heading: .2, aim: .8 };
     model.sync({ s, camera, unit: TRUE_UNIT });
-    expect(model.handle.spec).toBe(assetSpec('hilux'));
+    expect(model.handle.spec).toBe(assetSpec('boxer'));
     expect(model.parts.base.every(part => !part.visible)).toBe(true);
     expect(model.parts.head.parent.visible).toBe(true);
     expect(model.parts.head.rotation.y).toBeCloseTo(.6);
@@ -127,7 +119,42 @@ describe('mounted and complete vehicles', () => {
     expect(structureAssetId({ ...def, mount: def.mount + 3 })).toBeNull();
   });
 
-  it('displays the bundled artwork for Bombadil’s renamed THeMIS', () => {
-    expect(structureAssetId({ vehicle: 'themis' })).toBe('mule');
+  it('places a visual emitter in the detailed head frame without changing physical figures', () => {
+    const assets = library(), def = { ...STRUCTURES.laser_s }, holder = new Group();
+    const model = createStructureModel(def, assets), s = { def, pos: new Vector3(0, 0, 0), heading: .4, aim: 1 };
+    holder.position.set(2, 3, 4); holder.add(model.group);
+    model.sync({ s, camera, unit: TRUE_UNIT });
+    const emitter = new Group(); emitter.position.set(0, 3, 1);
+    model.parts.head.add(emitter); model.parts.emitter = emitter;
+    const at = new Vector3();
+    expect(model.emitterPosition(at)).toBe(true);
+    expect(at.x).toBeCloseTo(2 + Math.sin(1) / WORLD.metresPerUnit);
+    expect(at.y).toBeCloseTo(3 + 3 / WORLD.metresPerUnit);
+    expect(at.z).toBeCloseTo(4 + Math.cos(1) / WORLD.metresPerUnit);
+    expect(def.muzzleY).toBe(STRUCTURES.laser_s.muzzleY);
+    model.dispose(); expect(model.emitterPosition(at)).toBe(false);
   });
+});
+
+it('uses the drawn footprint of drones, vehicles and sensors when deciding detail visibility', () => {
+  camera.position.set(0, 300, 380); camera.lookAt(position);
+  for (const [id, scale] of [
+    ['orlan10', drawScale(DRONES.orlan10, OPENING_ZOOM)],
+    ['hilux', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
+    ['radar', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
+  ]) {
+    const spec = assetSpec(id);
+    expect(modelDetailVisible(spec, position, camera)).toBe(false);
+    expect(modelDetailVisible(spec, position, camera, false, scale), id).toBe(true);
+    expect(modelDetailVisible(spec, new Vector3(5000, 0, 0), camera, false, scale)).toBe(false);
+  }
+});
+
+it('keeps scenario allegiance distinct from sensor classification and aircraft appearance', () => {
+  const def = { model: 'plane', airframe: 'Fixed wing' };
+  expect(droneSymbol(def, true, 'friendly')).toBe('friendly-air:aircraft');
+  expect(droneSymbol(def, true, 'neutral')).toBe('neutral:aircraft');
+  expect(droneSymbol(def, false, 'friendly')).toBe('unseen:aircraft');
+  expect(trackSymbol({ status: 'confirmed', airframe: 'Unknown' })).toBe('unknown:uav');
+  expect(trackSymbol({ status: 'confirmed', airframe: 'Fixed wing', neutral: true })).toBe('neutral:aircraft');
 });

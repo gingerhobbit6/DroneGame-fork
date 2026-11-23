@@ -38,12 +38,12 @@ function crewSees(s, d) {
 // it has a target, pointed at it.
 export function crewTask(w, s, dt) {
   const jammer = s.def.fire === 'jam', reach = u(s.def.range);
-  const ok = (d) => !d.dead && !barsDrone(w.engageRules, s.def.id, d.def.id) && s.pos.distanceTo(d.pos) <= reach && (crewSees(s, d) || (jammer && alerts(s, d)));
+  const ok = (d) => !d.dead && !d.neutral && !barsDrone(w.engageRules, s.def.id, d.def.id) && s.pos.distanceTo(d.pos) <= reach && (crewSees(s, d) || (jammer && alerts(s, d)));
   if (s.task && !ok(s.task.drone)) s.task = null;
   s.scanT = (s.scanT ?? 0) - dt;
   if (s.scanT <= 0) {
     s.scanT = SCAN;
-    const warned = w.drones.some((d) => !d.dead && alerts(s, d));
+    const warned = w.drones.some((d) => !d.dead && !d.neutral && alerts(s, d));
     s.alertSince = warned ? (s.alertSince ?? w.state.time) : null;
     if (!s.task) {
       let best = null, bd = Infinity;

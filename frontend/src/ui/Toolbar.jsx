@@ -22,7 +22,7 @@ function PackRow() {
   );
 }
 
-// Vehicles: park a Patria, Hilux or THeMIS with a system on board. With a pack, only the pack's vehicles.
+// Vehicles: park a carrier with its fitted equipment. With a pack, only the pack's vehicles.
 function VehicleRow() {
   const game = useGame(), unit = useAccount()?.activeUnit, open = game.catalogue() === 'vehicles';
   const left = unit ? remaining(unit.assets, game.sim).vehicles.reduce((n, l) => n + l.left, 0) : null;
@@ -30,7 +30,7 @@ function VehicleRow() {
     <button data-catalogue="vehicles" className={`tool tool-vehicle${open ? ' active' : ''}`} aria-expanded={open}
       title="Park a vehicle with a system on board, raised to its mast height" onClick={() => game.openCatalogue('vehicles')}>
       <div className="n"><Icon path={ICONS.vehicle} size={14} />Vehicles</div><div className="c" />
-      <div className="k">{left == null ? Object.values(PATROL_VEHICLES).map((v) => v.name.split(' ').pop()).join(', ') : `${left} in your pack to place`}</div>
+      <div className="k">{left == null ? `${Object.keys(PATROL_VEHICLES).length} carriers, with fitted equipment` : `${left} in your pack to place`}</div>
     </button>
   );
 }

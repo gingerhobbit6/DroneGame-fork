@@ -4,14 +4,15 @@ import * as S from '../sapient.js';
 import { SENSING } from '../config/index.js';
 import { rand, gauss } from '../rng.js';
 import { terrainState } from '../terrain.js';
-import { errorScale, inClutter, reachFor, reachOnPath } from '../site-range.js';
-import { blindSpeed, classifiesAt, coverArc, elevationBand, inCover, outwardFrom } from '../sensor-model.js';
-import { IDENTIFY_PX, airframeConfidence, hasZoom, pixelsOn } from '../camera-model.js';
-import { LIBRARIES, bandGhz, covers, heardBand, libraryKnows } from '../rf-model.js';
+import { errorScale, inClutter, pixelReach, reachFor, reachOnPath, zoomedReach } from '../site-range.js';
+import { blindSpeed, coverArc, elevationBand, inCover, outwardFrom } from '../sensor-model.js';
+import { hasZoom } from '../camera-model.js';
+import { bandGhz, covers, heardBand } from '../rf-model.js';
 import { deafAt } from '../jamming.js';
 import { logSeen } from '../flight-log.js';
 import { RB_UNITS, rbDatum, round } from './core.js';
 import { clamp } from '../world.js';
+import { createClassification } from './classification.js';
 
 export { reachFor };
 
@@ -25,6 +26,7 @@ export const heardAt = (pos, vel, metres) => { const late = metres / SOUND_SPEED
 
 export function createSensors(core, feed) {
   const { ctx, mpu, T, nodes, tracker, fusion, send, deliver, antennaM, rel, bearingOf } = core;
+  const classification = createClassification(ctx);
 
   // A camera's view now: its track view on a cue, and its search view again once half its dwell there has found nothing.
   function viewOf(s) {
@@ -66,7 +68,7 @@ export function createSensors(core, feed) {
     pathReach = undefined;
     if (def.senses === 'perimeter') return r.hr < def.range ? 0.98 : 0;
     const zoom = pointing ? zoomOf(s) : 1; // coverage maps assume a camera's search view
-    const far = open * zoom;
+    const far = zoomedReach(def, d.def, open, zoom); // a zoomed camera's pixels reach further, until haze stops them
     if (!far || r.rng > far * SENSING.rangeCap) return 0;
     const b = bearingOf(r);
     if (!inCover(def, b.az, b.el)) return 0; // outside a radar's arc, or above or below its beam
@@ -76,7 +78,7 @@ export function createSensors(core, feed) {
     const p = inClutter(def, T3, dxm, dzm, dym - T3.groundAt(dxm, dzm), r.hr, speed) ? SENSING.clutterPenalty : 1; // lost in clutter
     const blind = blindSpeed(def);
     if (blind && d.vel && Math.abs((d.vel.x * r.east - d.vel.z * r.north + d.vel.y * r.up) * m) < blind * r.rng) return 0; // too slow, or crossing, for its clutter filter
-    const reach = (pathReach = reachTo(s, d, open, deaf)) * zoom;
+    const reach = zoomedReach(def, d.def, (pathReach = reachTo(s, d, open, deaf)), zoom);
     if (!reach) return 0;
     if (pointing && def.fov && !inView(s, r)) return 0;
     return p / (1 + Math.pow(r.rng / (reach * SENSING.pdEdge), SENSING.pdSlope));
@@ -89,24 +91,6 @@ export function createSensors(core, feed) {
     let n = 0;
     for (const s of nodes.values()) if (s.def.role === 'sensor' && s.def.id !== 'perimeter' && pd(s, probe, { pointing: false }) >= 0.5) n++;
     return n;
-  }
-
-  function classification(s, d, rng, reach) {
-    const id = s.def.kind || s.def.id;
-    const sub = (type, c, level, inner) => ({ type, confidence: round(c, 2), level, ...(inner ? { sub_class: [inner] } : {}) });
-    if (!d) return [{ type: 'Unknown', confidence: 0.4 }]; // a false alarm doesn't look like anything in particular
-    if (id === 'camera') { // it names the airframe once the drone covers enough pixels, and identified, its model (camera-model.js)
-      const px = pixelsOn(reach, rng), named = airframeConfidence(px), model = px >= IDENTIFY_PX ? sub(d.def.label ?? d.def.name, 0.9, 3) : null;
-      return [{ type: 'Air Vehicle', confidence: 0.95, sub_class: [sub('UAV', 0.9, 1, named ? sub(d.def.airframe, named, 2, model) : null)] }];
-    }
-    if (id === 'acoustic') return [{ type: 'Air Vehicle', confidence: 0.7, sub_class: [sub('UAV', 0.6, 1)] }]; // it sounds like a drone, not which one
-    if (id === 'rf') { // its library names the airframe of a link it knows, and takes any other moving emitter for a drone; with none, it is energy
-      if (!LIBRARIES[s.def.library].knows) return [{ type: 'Unknown', confidence: 0.5 }];
-      const model = d.def.protocol === 'commercial' ? sub(d.def.label ?? d.def.name, 0.9, 3) : null; // a DJI or Autel link says what the drone is
-      return [{ type: 'Air Vehicle', confidence: 0.85, sub_class: [sub('UAV', 0.8, 1, libraryKnows(s.def, d.def) ? sub(d.def.airframe, 0.9, 2, model) : null)] }];
-    }
-    if (classifiesAt(s.def, rng, reach)) return [{ type: 'Air Vehicle', confidence: 0.8, sub_class: [sub('UAV', 0.7, 1, sub(d.def.airframe, 0.6, 2))] }]; // rotors or wings, by micro-Doppler
-    return [{ type: 'Air Vehicle', confidence: 0.7, sub_class: [sub('UAV', 0.55, 1)] }];
   }
 
   // Where a false alarm appears: random direction and range inside what the sensor covers (a camera only inside its view).
@@ -135,7 +119,7 @@ export function createSensors(core, feed) {
     const r = d ? (def.kind === 'acoustic' ? heardFrom(s, d) : rel(s, d)) : falseGeometry(s);
     if (!r) return null;
     const b = bearingOf(r);
-    const reach = pathed * zoomOf(s), k = errorScale(def, r.rng, reach); // a weak signal gives a worse measurement, and the sensor knows it
+    const reach = d ? zoomedReach(def, d.def, pathed, zoomOf(s)) : pathed * zoomOf(s), k = errorScale(def, r.rng, reach); // a weak signal gives a worse measurement, and the sensor knows it
     const errAz = n.az * k, errEl = n.el * k, errRange = n.range * k;
     const azM = (b.az + gauss() * (errAz || 0) + 360) % 360;
     const elM = b.el + gauss() * (errEl || 0);
@@ -163,7 +147,7 @@ export function createSensors(core, feed) {
     const report = {
       report_id: S.ulid(), object_id: objectId,
       range_bearing: rb, detection_confidence: round(conf, 2),
-      classification: classification(s, d, r.rng, reach),
+      classification: classification(s, d, r.rng, d && def.kind === 'camera' && pathed ? pixelReach(def, d.def) * zoomOf(s) : reach), // pixels on it: haze limits the detection, not the pixels
     };
     if (def.sapient.signal) { // the band it heard the drone on, or for a false alarm any band it covers
       const bands = covers(def), band = d ? bandOn(s, d, deaf) : bands[Math.floor(rand() * bands.length)];

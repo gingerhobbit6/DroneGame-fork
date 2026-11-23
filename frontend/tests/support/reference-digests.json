@@ -1,27 +1,27 @@
 {
   "mixed-seed1": {
-    "digest": "c4372085",
+    "digest": "c7154cfc",
     "wave": 6,
-    "kills": 68,
-    "leaks": 2,
-    "health": 40,
-    "budget": 11052953
+    "kills": 52,
+    "leaks": 3,
+    "health": 0,
+    "budget": 11652953
   },
   "mixed-seed7": {
-    "digest": "436eca81",
+    "digest": "c82820e7",
     "wave": 6,
-    "kills": 71,
+    "kills": 73,
     "leaks": 0,
     "health": 100,
-    "budget": 10852953
+    "budget": 11052953
   },
   "mixed-gnss-seed42": {
-    "digest": "33482c2e",
+    "digest": "2d1c994",
     "wave": 4,
     "kills": 40,
     "leaks": 0,
     "health": 100,
-    "budget": 12007953
+    "budget": 12012953
   },
   "lasers-seed42": {
     "digest": "7a997a93",

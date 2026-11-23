@@ -48,8 +48,8 @@ describe('the chance a shot hits', () => {
 
   it('loses less to evasion the faster the round is than its target', () => {
     const kept = (def) => hitChance(def, { speed: 50, evade: 0.6 }, 1000) / hitChance(def, { speed: 50, evade: 1 }, 1000);
-    near(kept(sting), 0.8, 0.001); // 80 m/s: it has to match every turn
-    expect(kept(nasams)).toBeGreaterThan(0.9); // 400 m/s: it barely notices
+    near(kept(sting), 0.8, 0.001); // About 78 m/s: it has to match every turn
+    expect(kept(nasams)).toBeGreaterThan(0.9); // The much faster family reference reduces the evasion penalty
   });
 
   it('falls with range', () => {

@@ -5,6 +5,14 @@ import { FUSION } from '../config/index.js';
 import { round, classDepth } from './core.js';
 import { slowestSensor } from '../tracker.js';
 
+export const kindOf = cls => cls?.[0]?.sub_class?.[0]?.type;
+const sureness = cls => { let c = cls?.[0]; while (c?.sub_class?.[0]) c = c.sub_class[0]; return c?.confidence ?? 0; };
+export function replaces(had, now) {
+  const was = had ? classDepth(had) : -1, next = classDepth(now);
+  const preserve = kindOf(had) !== kindOf(now) || ['Bird', 'Crewed aircraft'].includes(kindOf(had));
+  return next > was || (next === was && !(preserve && sureness(had) > sureness(now)));
+}
+
 export function createFusion(core, { raiseAlert }) {
   const { ctx, mpu, T, tracker, fusion, gui, send, fromSite, siteDist } = core;
   let trackSeq = 0, fusedT = 0;
@@ -13,7 +21,7 @@ export function createFusion(core, { raiseAlert }) {
     const tr = tracker.ingest(f.meas, f.meas.t); // at the moment it was measured: a report that queued on a busy link describes the past
     if (!tr) return;
     tr.sources.set(s.nodeId, { ...f.source, lastT: T() });
-    if (!tr.cls || classDepth(f.source.cls) >= classDepth(tr.cls)) tr.cls = f.source.cls; // classification is remembered
+    if (replaces(tr.cls, f.source.cls)) tr.cls = f.source.cls; // conflicting kinds retain the stronger report
   }
 
   const confirmedTracks = () => [...tracker.tracks.values()].filter((tr) => tr.status === 'confirmed' && !tr.killWatch);
@@ -27,8 +35,11 @@ export function createFusion(core, { raiseAlert }) {
       const { east, north } = fromSite(tr), dist = Math.hypot(east, north);
       tr.closing = dist ? -(east * e.vel[0] + north * e.vel[1]) / dist : 0; // m/s towards the site over the ground; below 0 it is leaving
       const named = tr.cls && classDepth(tr.cls) >= 2 && tr.cls[0].sub_class[0].sub_class[0];
-      tr.airframe = named ? named.type : 'Unknown';
-      tr.model = named?.sub_class?.[0]?.type ?? null; // a camera that identified it names the drone's model
+      const kind = kindOf(tr.cls);
+      tr.neutral = kind === 'Bird' || kind === 'Crewed aircraft'; // based on sensor reports, never d.neutral
+      if (tr.neutral) tr.killWatch = null;
+      tr.airframe = tr.neutral ? (kind === 'Bird' ? 'Bird' : 'Aircraft') : named ? named.type : 'Unknown';
+      tr.model = tr.neutral ? named?.type ?? null : named?.sub_class?.[0]?.type ?? null;
     }
     for (const d of ctx.drones) d.track = null;
     for (const tr of tracker.tracks.values()) {
@@ -98,7 +109,7 @@ export function createFusion(core, { raiseAlert }) {
         const first = [...tr.sources.values()][0];
         raiseAlert('information', `New track ${tr.short} confirmed (first detected by ${first ? first.name : 'a sensor'})`, null, 'DISCRETE_PRIORITY_LOW', tr);
       }
-      if (tr.status === 'tentative') continue;
+      if (tr.status === 'tentative' || tr.neutral) continue;
       const dist = siteDist(tr);
       if (!tr.warned && dist < FUSION.warnZone) { tr.warned = true; raiseAlert('warning', `Track ${tr.short} inside ${FUSION.warnZone} m of the site`, null, 'DISCRETE_PRIORITY_MEDIUM', tr); }
       if (!tr.crit && dist < FUSION.critZone) { tr.crit = true; raiseAlert('critical', `Track ${tr.short} inside ${FUSION.critZone} m of the site`, null, 'DISCRETE_PRIORITY_HIGH', tr); }

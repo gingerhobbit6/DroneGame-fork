@@ -248,47 +248,47 @@ describe('removing people', () => {
   });
 });
 
-describe('up to three systems on a vehicle', () => {
-  it('puts systems placed by a parked vehicle onto it, up to three, sharing a strike, and sells them together', () => {
-    expect(sim.commands.place('radar_a800', 30, 0, undefined, 'patria')).toBeNull();
-    expect(sim.commands.place('gun_hmg', 31, 0)).toBeNull();
-    expect(sim.commands.place('jammer_s', 30, 1)).toBeNull();
+describe('systems sharing physical vehicle positions', () => {
+  it('fits a main system and two compact sensors, sharing a strike, and sells them together', () => {
+    expect(sim.commands.place('radar_s', 30, 0, undefined, 'patria')).toBeNull();
+    expect(sim.commands.place('rf_rfpatrol', 31, 0)).toBeNull();
+    expect(sim.commands.place('camera_s', 30, 1)).toBeNull();
     const crew = sim.structures;
     expect(crew).toHaveLength(3);
-    expect(new Set(crew.map((s) => s.platform)).size).toBe(1);
-    expect(crew.filter((s) => s.def.rider)).toHaveLength(2);
+    expect(new Set(crew.map((s) => s.def.carrierId)).size).toBe(1);
+    expect(new Set(crew.map((s) => s.def.mountSlot)).size).toBe(3);
     for (const s of crew) expect(s.def.vehicle).toBe('patria');
-    expect(sim.commands.place('rf', 30, 2)).toMatch(/Too close/); // a fourth does not fit
+    expect(sim.commands.place('rf', 30, 2)).toMatch(/free positions/); // a fourth does not fit
     sim.commands.sell(30, 0);
     expect(sim.structures).toHaveLength(0);
   });
 
   it('keeps a vehicle and what it carries together through a save', () => {
-    sim.commands.place('radar_a800', 30, 0, undefined, 'hilux');
-    sim.commands.place('gun_hmg', 31, 0);
+    expect(sim.commands.place('radar_a800', 30, 0, undefined, 'hilux')).toBeNull();
+    expect(sim.commands.place('rf_rfpatrol', 31, 0)).toBeNull();
     const spec = JSON.parse(JSON.stringify(sim.currentLaydown()));
     expect(sim.commands.loadLaydown(spec, '1')).toBeNull();
     const crew = sim.structures;
     expect(crew).toHaveLength(2);
-    expect(crew[0].platform).toBe(crew[1].platform);
-    expect(crew.filter((s) => s.def.rider)).toHaveLength(1);
-    expect(spec.structures.filter((l) => l.rider).map((l) => l.id)).toEqual(['gun_hmg']); // saved, so the radar still carries the vehicle
-    expect(crew.find((s) => !s.def.rider).def.id).toBe('radar_a800');
+    expect(crew[0].def.carrierId).toBe(crew[1].def.carrierId);
+    expect(spec.structures.find(l => l.id === 'rf_rfpatrol').mountSlot).toBe('sensor_front');
+    expect(crew.find(s => s.def.mountSlot === 'primary').def.id).toBe('radar_a800');
   });
 
-  it('carries extra systems in a patrol column, at most three a vehicle and one heavy', () => {
-    const column = [{ vehicle: 'patria', system: 'radar_a800', also: ['gun_hmg', 'jammer_s'], gap: 30, side: 0 }];
+  it('fits legacy patrol rows into actual positions and refuses overlapping equipment', () => {
+    const column = [{ vehicle: 'patria', system: 'radar_s', also: ['rf_rfpatrol', 'camera_s'], gap: 30, side: 0 }];
     expect(columnProblem(column)).toBeNull();
-    expect(columnProblem([{ ...column[0], also: ['gun_hmg', 'jammer_s', 'rf'] }])).toMatch(/3 systems at most/);
-    expect(columnProblem([{ vehicle: 'patria', system: 'missile_paladin', also: ['radar_giraffe'], gap: 0 }])).toMatch(/one heavy/);
+    expect(columnProblem([{ ...column[0], also: ['gun_hmg', 'jammer_s', 'rf'] }])).toMatch(/Fit between 1 and 3 devices/);
+    expect(columnProblem([{ vehicle: 'patria', system: 'missile_paladin', also: ['radar_giraffe'], gap: 0 }])).toMatch(/position/);
+    expect(columnProblem([{ ...column[0], also: ['gun_hmg', 'jammer_s'] }])).toMatch(/position/);
     expect(columnProblem([{ vehicle: 'foot', system: 'rf_rfpatrol', also: ['gun_shotgun'], gap: 0 }])).toBeNull(); // two hand-held systems
     expect(columnProblem([{ vehicle: 'foot', system: 'rf_rfpatrol', also: ['gun_shotgun', 'rf_chuyka'], gap: 0 }])).toMatch(/2 systems at most/);
     expect(columnProblem([{ vehicle: 'patria', system: 'missile_rr', gap: 0 }], 'dismounted')).toMatch(/does not take/);
     expect(columnProblem([{ vehicle: 'foot', system: 'rf_rfpatrol', gap: 0, soldier: 1 }], 'mounted')).toMatch(/does not take/);
     expect(sim.commands.setPatrol(square(20, 20, 10), column)).toBeNull();
     const escorts = sim.getPatrol().escorts.map(({ s }) => s);
-    expect(escorts.map((s) => s.def.id)).toEqual(['radar_a800', 'gun_hmg', 'jammer_s']);
-    expect(new Set(escorts.map((s) => s.platform)).size).toBe(1);
+    expect(escorts.map((s) => s.def.id)).toEqual(['radar_s', 'rf_rfpatrol', 'camera_s']);
+    expect(new Set(escorts.map((s) => s.def.carrierId)).size).toBe(1);
   });
 
   it('reads an older save’s vehicle id as the THeMIS', () => {

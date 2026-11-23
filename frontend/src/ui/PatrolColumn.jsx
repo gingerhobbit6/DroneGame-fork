@@ -1,69 +1,79 @@
-// The patrol's column: each vehicle, the system it carries and where it keeps along the route, ahead of the soldiers or behind.
-// Changing it rebuilds the patrol on the same route, so it is only open before the first wave. With a deployment pack that has
-// vehicles, the column takes only those, each as many times as the pack has less any parked on the map.
-
-import { ESCORT_CARRIERS, MAX_ESCORTS, MAX_ESCORT_GAP, MAX_ESCORT_SIDE, MAX_ON_VEHICLE, MOUNTS, ON_FOOT, PATROL, PATROL_VEHICLES, STRUCTURES, escortCarries } from '../sim/config/index.js';
+// Legacy mixed patrol rows, retaining named vehicle positions and soldier-carried equipment.
+import { ESCORT_CARRIERS, MAX_ESCORTS, MAX_ESCORT_GAP, MAX_ESCORT_SIDE, MOUNTS, ON_FOOT, PATROL, PATROL_VEHICLES, STRUCTURES, carrierCounts, escortCarries, mountsOf, vehicleId } from '../sim/config/index.js';
 import { useGame } from './hooks.js';
 import { useAccount } from './account/pack.js';
 import { NumberInput } from './NumberInput.jsx';
+import { VehicleLoadout, firstLoadout, loadoutProblem, transferLoadout } from './VehicleLoadout.jsx';
 
-const carried = (vehicle) => Object.keys(MOUNTS).filter((id) => escortCarries(vehicle, id));
+const foot = entry => Object.hasOwn(ON_FOOT, entry.vehicle);
+const carried = entry => mountsOf(entry).map(mount => mount.system);
 
 export function PatrolColumn({ patrol, locked }) {
   const game = useGame(), pack = useAccount()?.activeUnit;
-  const column = patrol.column, packed = pack?.assets.vehicles.length ? pack.assets.vehicles : null;
-  const spare = (id, row) => { // how many more of this vehicle the pack has for the given row (-1 for a new one)
-    if (!packed || Object.hasOwn(ON_FOOT, id)) return Infinity; // a unit always has soldiers
-    const parked = game.sim.structures.filter((s) => !s.escort && !s.def.rider && s.def.vehicle === id).length;
-    return (packed.find((l) => l.id === id)?.count ?? 0) - parked - column.filter((e, j) => j !== row && e.vehicle === id).length;
+  const column = patrol.column, packed = pack ? pack.assets.vehicles : null;
+  const parked = carrierCounts(game.sim.structures, system => !system.escort);
+  const spare = (id, row) => !packed || Object.hasOwn(ON_FOOT, id) ? Infinity
+    : packed.filter(line => vehicleId(line.id) === vehicleId(id)).reduce((sum, line) => sum + line.count, 0)
+      - (parked[vehicleId(id)] ?? 0) - column.filter((entry, index) => index !== row && vehicleId(entry.vehicle) === vehicleId(id)).length;
+  const stockFor = row => {
+    if (!pack) return null;
+    const stock = Object.fromEntries(pack.assets.systems.map(line => [line.id, line.count]));
+    const used = [...game.sim.structures.filter(system => !system.escort).map(system => system.def.id),
+      ...column.flatMap((entry, index) => index === row ? [] : carried(entry))];
+    for (const id of used) stock[id] = Math.max(0, (stock[id] ?? 0) - 1);
+    return stock;
   };
-  const choices = (row) => Object.keys(ESCORT_CARRIERS).filter((id) => id === column[row]?.vehicle || spare(id, row) > 0);
-  const added = Object.keys(PATROL_VEHICLES).find((id) => spare(id, -1) > 0); // with a pack, the first vehicle it has spare (a soldier on foot is chosen in the row)
-  const apply = (next) => {
-    const refused = game.commands.setPatrol(patrol.route, next); // the plan is kept
+  const choices = row => Object.keys(ESCORT_CARRIERS).filter(id => id === vehicleId(column[row]?.vehicle) || spare(id, row) > 0);
+  const added = (packed ? Object.keys(PATROL_VEHICLES) : ['themis']).find(id => spare(id, -1) > 0 && firstLoadout(id, stockFor(-1)).length);
+  const apply = next => {
+    const refused = game.commands.setPatrol(patrol.route, next);
     if (refused) game.toast(refused);
     game.bump();
   };
-  const live = () => game.sim.getPatrol().column; // read when acting, as the panel may not have redrawn since the last change
-  const change = (i, edit) => apply(live().map((e, j) => {
-    if (j !== i) return e;
-    const next = { ...e, ...edit };
-    const fits = carried(next.vehicle), system = fits.includes(next.system) ? next.system : fits[0]; // a smaller vehicle takes a system it can carry
-    const also = Object.hasOwn(ON_FOOT, next.vehicle) ? [] : (next.also ?? []).filter((id) => fits.includes(id));
-    return { ...next, system, ...(also.length ? { also } : { also: undefined }) };
-  }));
-  if (locked) return <ul className="people-list">{column.map((e, i) => <li key={i}><span>{ESCORT_CARRIERS[e.vehicle].name}: {STRUCTURES[e.system].name}, {Math.abs(e.gap)} m {e.gap < 0 ? 'behind' : 'ahead'}{e.side ? `, ${Math.abs(e.side)} m ${e.side < 0 ? 'left' : 'right'}` : ''}</span></li>)}</ul>;
-  return (
-    <div className="patrol-column">
-      <ul className="people-list">
-        {column.map((e, i) => (
-          <li key={i} data-escort={i}>
-            <select aria-label={`Vehicle ${i + 1}`} value={e.vehicle} onChange={(ev) => change(i, { vehicle: ev.target.value })}>
-              {choices(i).map((id) => <option key={id} value={id}>{ESCORT_CARRIERS[id].name}{packed && spare(id, i) < 1 ? ' (beyond your pack)' : ''}</option>)}
-            </select>
-            <select aria-label={`What vehicle ${i + 1} carries`} value={e.system} onChange={(ev) => change(i, { system: ev.target.value })}>
-              {carried(e.vehicle).map((id) => <option key={id} value={id}>{STRUCTURES[id].name}</option>)}
-            </select>
-            {!Object.hasOwn(ON_FOOT, e.vehicle) && Array.from({ length: MAX_ON_VEHICLE - 1 }, (_, k) => k).filter((k) => k <= (e.also?.length ?? 0)).map((k) => (
-              <select key={k} aria-label={`System ${k + 2} on vehicle ${i + 1}`} value={e.also?.[k] ?? ''} onChange={(ev) => {
-                const also = [...(e.also ?? [])];
-                if (ev.target.value) also[k] = ev.target.value; else also.splice(k);
-                change(i, { also });
-              }}>
-                <option value="">{k === 0 ? 'And nothing else' : 'Nothing more'}</option>
-                {carried(e.vehicle).map((id) => <option key={id} value={id}>and {STRUCTURES[id].name}</option>)}
-              </select>
-            ))}
-            <NumberInput id={`escort-gap-${i}`} aria-label={`Metres ahead of the soldiers (behind if negative), vehicle ${i + 1}`} value={e.gap} min={-MAX_ESCORT_GAP} max={MAX_ESCORT_GAP} step={5} onCommit={(v) => change(i, { gap: Math.round(v) })} />
-            <NumberInput id={`escort-side-${i}`} aria-label={`Metres to the right of the soldiers (left if negative), vehicle ${i + 1}`} value={e.side ?? 0} min={-MAX_ESCORT_SIDE} max={MAX_ESCORT_SIDE} step={5} onCommit={(v) => change(i, { side: Math.round(v) })} />
-            {column.length > 1 && <button aria-label={`Remove vehicle ${i + 1}`} title="Remove this vehicle" onClick={() => apply(live().filter((_, j) => j !== i))}>×</button>}
-          </li>
-        ))}
-      </ul>
-      <p className="muted">The first figure is metres ahead of the lead soldier, or behind if negative; the second is metres to the right, or left if negative. These are its place in the formation, which it keeps round turns. Weapons halt the patrol to fire; jammers work on the move. A THeMIS carries light systems, a Hilux medium ones too, and a Patria anything here. A vehicle carries up to three systems, one heavy at most; a soldier on foot carries one: a wearable RF detector, an FPV video detector, a shotgun or a rifle with Drone Round.</p>
-      {packed && <p className="muted">The column takes your pack&apos;s vehicles: {packed.map((l) => `${l.count} ${PATROL_VEHICLES[l.id].name}`).join(', ')}, less any parked on the map.</p>}
-      {column.length < MAX_ESCORTS && (added ? <button id="escort-add" onClick={() => apply([...live(), { vehicle: packed ? added : 'themis', system: 'gun_hmg', gap: -PATROL.foot.escortGap * live().length, side: 0 }])}>Add a vehicle</button>
-        : <p className="muted">Every vehicle in your pack is in use.</p>)}
-    </div>
-  );
+  const live = () => game.sim.getPatrol().column;
+  const change = (index, edit) => apply(live().map((entry, row) => row === index ? { ...entry, ...edit } : entry));
+  const changeMounts = (index, mounts) => {
+    const entry = live()[index], problem = loadoutProblem(entry.vehicle, mounts, stockFor(index));
+    if (problem) { game.toast(problem); return; }
+    const next = mounts.map(mount => {
+      const settings = mount.settings ?? pack?.assets.systems.find(line => line.id === mount.system)?.settings;
+      return { ...mount, ...(settings ? { settings: { ...settings } } : {}) };
+    });
+    apply(live().map((row, i) => i === index ? { vehicle: entry.vehicle, gap: entry.gap, side: entry.side ?? 0, mounts: next } : row));
+  };
+  const changeVehicle = (index, vehicle) => {
+    const old = live()[index];
+    if (Object.hasOwn(ON_FOOT, vehicle)) {
+      const stock = stockFor(index), ids = carried(old).filter(id => escortCarries(vehicle, id) && (!stock || stock[id] > 0));
+      const system = ids[0] ?? Object.keys(MOUNTS).find(id => escortCarries(vehicle, id) && (!stock || stock[id] > 0));
+      if (!system) { game.toast('No available equipment can be carried on foot'); return; }
+      return apply(live().map((entry, row) => row === index ? { vehicle, system, gap: old.gap, side: old.side ?? 0 } : entry));
+    }
+    const { mounts, removed } = transferLoadout(vehicle, foot(old) ? [] : mountsOf(old), stockFor(index));
+    if (!mounts.length) { game.toast('No available equipment fits that vehicle'); return; }
+    apply(live().map((entry, row) => row === index ? { vehicle, mounts, gap: old.gap, side: old.side ?? 0 } : entry));
+    if (removed.length) game.toast(`Removed incompatible equipment: ${removed.map(mount => STRUCTURES[mount.system].product).join(', ')}. The compatible positions were retained.`);
+  };
+  if (locked) return <ul className="people-list">{column.map((entry, index) => <li key={index}><span>
+    {ESCORT_CARRIERS[entry.vehicle].name}: {carried(entry).map(id => STRUCTURES[id].name).join(', ')}, {Math.abs(entry.gap)} m {entry.gap < 0 ? 'behind' : 'ahead'}{entry.side ? `, ${Math.abs(entry.side)} m ${entry.side < 0 ? 'left' : 'right'}` : ''}
+  </span></li>)}</ul>;
+  return <div className="patrol-column">
+    <ul className="people-list">{column.map((entry, index) => <li key={index} data-escort={index}>
+      <select aria-label={`Vehicle ${index + 1}`} value={vehicleId(entry.vehicle)} onChange={event => changeVehicle(index, event.target.value)}>
+        {choices(index).map(id => <option key={id} value={id}>{ESCORT_CARRIERS[id].name}{packed && !Object.hasOwn(ON_FOOT, id) && spare(id, index) < 1 ? ' (beyond your pack)' : ''}</option>)}
+      </select>
+      {foot(entry) ? <select aria-label={`What vehicle ${index + 1} carries`} value={entry.system} onChange={event => change(index, { system: event.target.value })}>
+        {Object.keys(MOUNTS).filter(id => escortCarries(entry.vehicle, id)).map(id => <option key={id} value={id}>{STRUCTURES[id].name}</option>)}
+      </select> : <VehicleLoadout vehicle={entry.vehicle} mounts={mountsOf(entry)} onChange={mounts => changeMounts(index, mounts)} stock={stockFor(index)}
+        labelPrefix={`Vehicle ${index + 1}`} primaryLabel={`What vehicle ${index + 1} carries`} />}
+      <NumberInput id={`escort-gap-${index}`} aria-label={`Metres ahead of the soldiers (behind if negative), vehicle ${index + 1}`} value={entry.gap} min={-MAX_ESCORT_GAP} max={MAX_ESCORT_GAP} step={5} onCommit={value => change(index, { gap: Math.round(value) })} />
+      <NumberInput id={`escort-side-${index}`} aria-label={`Metres to the right of the soldiers (left if negative), vehicle ${index + 1}`} value={entry.side ?? 0} min={-MAX_ESCORT_SIDE} max={MAX_ESCORT_SIDE} step={5} onCommit={value => change(index, { side: Math.round(value) })} />
+      {column.length > 1 && <button aria-label={`Remove vehicle ${index + 1}`} title="Remove this vehicle" onClick={() => apply(live().filter((_, row) => row !== index))}>×</button>}
+    </li>)}</ul>
+    <p className="muted">The first figure is metres ahead of the lead soldier, or behind if negative; the second is metres to the right, or left if negative. Vehicles keep these places round turns. Weapons halt the patrol to fire; jammers work on the move. Vans and box lorries carry surveillance equipment and interceptor drones. A soldier on foot carries hand-held equipment.</p>
+    {packed && <p className="muted">The column takes your pack&apos;s vehicles: {packed.map(line => `${line.count} ${PATROL_VEHICLES[line.id].name}`).join(', ')}, less any parked on the map.</p>}
+    {column.length < MAX_ESCORTS && (added ? <button id="escort-add" onClick={() => apply([...live(), {
+      vehicle: added, mounts: firstLoadout(added, stockFor(-1), 'gun_hmg'), gap: -PATROL.foot.escortGap * live().length, side: 0,
+    }])}>Add a vehicle</button> : <p className="muted">{choices(-1).some(id => !Object.hasOwn(ON_FOOT, id)) ? 'No available equipment fits the spare vehicles in your pack.' : 'Every vehicle in your pack is in use.'}</p>)}
+  </div>;
 }

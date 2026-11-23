@@ -13,6 +13,7 @@ import { RunStats } from './RunStats.jsx';
 import { useGame, useTick } from './hooks.js';
 import { WorldPicker } from './WorldPicker.jsx';
 import { ConditionsPicker } from './ConditionsPicker.jsx';
+import { AirTrafficPicker } from './AirTrafficPicker.jsx';
 import { PackPicker } from './account/PackPicker.jsx';
 import { Movable } from './Movable.jsx';
 import { ModelCatalogueLink } from './ModelLink.jsx';
@@ -57,6 +58,7 @@ function StartCard({ openDock }) {
       <WorldPicker wantReal={wantReal} onWantReal={setWantReal} onWorld={setRealWorld} guiding={onSiteStep} onStopGuiding={() => setGuiding(false)} />
       <PackPicker />
       <div className="start-conditions"><ConditionsPicker id="start-conditions" /></div>
+      <div className="start-conditions"><AirTrafficPicker compact id="start-airspace" /></div>
       <details className="seeds">
         <summary>Advanced: scenario and terrain seeds</summary>
         <div className="seed-row">

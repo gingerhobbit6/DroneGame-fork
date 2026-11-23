@@ -6,6 +6,7 @@ import { ICONS, Icon } from './icons.jsx';
 import { Legend } from './Panels.jsx';
 import { useBeside } from './beside.js';
 import { ConditionsPicker } from './ConditionsPicker.jsx';
+import { AirTrafficPicker } from './AirTrafficPicker.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { terrainState } from '../sim/terrain.js';
@@ -207,6 +208,7 @@ export function MapControls() {
         <Movable id="conditions-panel" title="Conditions" role="dialog" aria-label="Light and weather">
           <button id="conditions-close" aria-label="Close" onClick={() => setWeather(false)}>×</button>
           <ConditionsPicker />
+          <AirTrafficPicker />
         </Movable>
       )}
       {view.mapPanel && (

@@ -14,6 +14,7 @@ import { hexCss, setText } from './labels.js';
 import { asSymbol, symbolScale, symbolSprite } from './symbols.js';
 import { wideLines } from './wide-lines.js';
 import { view } from './view.js';
+import { carrierViews, structureAnchor } from './carrier-views.js';
 
 // A real map is bright and busy, so its rings are wider, stronger and darker than on generated ground, or they disappear.
 const onRealMap = () => !!terrainState.data.geo;
@@ -30,7 +31,7 @@ const ringKey = (s) => `${s.def.range}|${s.def.mount}|${coverKey(s.def)}`; // a 
 const _m = new THREE.Vector3();
 // A laser's beam is drawn red, a white-hot core in a red glow, though a real one is infrared and unseen; an RF weapon's is a wide faint band.
 const LASER_CORE = new THREE.Color(0xffd2c8), LASER_GLOW = new THREE.Color(0xff2a14);
-
+const modelKey = s => [s.def.id, s.def.vehicle, s.def.carrierId, s.def.mountSlot, s.def.mount, s.def.modelScale, s.def.color, s.def.panels, s.def.arc, s.def.handheld].join('|');
 
 const beamParts = (v) => (v.beam ? [v.beam.glow, v.beam.core].filter(Boolean) : []);
 
@@ -51,9 +52,9 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
 
   // the model shows the mast height and panels, so it is rebuilt when the unit is reconfigured
   function setModel(s, v) {
-    if (v.visual) { v.holder.remove(v.visual.group); v.visual.dispose(); }
+    if (v.visual) { v.holder.remove(v.model); v.visual.dispose(); }
     v.visual = createStructureModel(s.def, assets);
-    v.holder.add(v.visual.group);
+    v.model = v.visual.group; v.holder.add(v.model); v.modelKey = modelKey(s);
   }
 
   function create(s) {
@@ -82,7 +83,7 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
 
   function dispose(s, v) {
     v.label.remove();
-    v.holder.remove(v.visual.group); v.visual.dispose();
+    v.holder.remove(v.model); v.visual.dispose();
     scene.remove(v.holder);
     // the model, ring and pulse all sit under the holder, and buildModel makes new geometry and materials for each system
     v.holder.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
@@ -92,18 +93,22 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
 
   function sync(real) {
     const unit = drawnUnit(), symbols = asSymbol(unit / TRUE_UNIT), px = symbolScale();
+    const carriers = carrierViews(sim.structures, view.eye);
     const live = new Set(sim.structures);
     for (const [s, v] of views) if (!live.has(s)) dispose(s, v);
     for (const s of sim.structures) {
       const v = views.get(s) || create(s);
+      v.holder.visible = true;
       if (s.escort) { // it moves with its patrol: the ring follows, and is re-predicted for the ground every 100 m, at most every 250 ms
         v.holder.position.copy(s.pos); // at high speed a patrol walks 100 m in a frame, and a prediction costs milliseconds
         if (Math.hypot(s.pos.x - v.ringAt.x, s.pos.z - v.ringAt.z) > u(100) && performance.now() - (v.ringMadeAt ?? 0) > 250) { makeRing(s, v); v.ringMadeAt = performance.now(); }
       }
-      if (v.ringKey !== ringKey(s)) { makeRing(s, v); setModel(s, v); } // this unit was reconfigured
+      if (v.ringKey !== ringKey(s)) makeRing(s, v);
+      if (v.modelKey !== modelKey(s)) setModel(s, v);
       const selected = s === view.selected;
-      v.visual.sync({ s, camera, unit, real, selected, renderHull: !s.def.rider, visible: !symbols && s !== view.eye });
-      v.symbol.visible = symbols;
+      const { renderHull, hidden } = carriers.get(s);
+      v.visual.sync({ s, camera, unit, real, selected, renderHull, visible: !symbols && !hidden && view.replayT == null });
+      v.symbol.visible = symbols && renderHull;
       v.symbol.scale.setScalar(px);
       v.ringObj.mesh.visible = view.rings || selected;
       v.ringObj.mesh.material.opacity = selected ? SELECTED_RING_OPACITY : ringOpacity(); // a real map loaded later needs its stronger rings
@@ -121,7 +126,9 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
       if (v.beam) {
         const t = s.beamTarget, b = v.beam;
         if (t) { // from the drawn muzzle, or from the symbol once zoomed out to symbols
-          _m.set(s.pos.x, s.pos.y + (symbols ? v.symbol.position.y : (s.def.muzzleY || 2) * unit * (s.def.modelScale || 1)), s.pos.z);
+          if (symbols || !v.visual.emitterPosition(_m)) {
+            _m.set(s.pos.x, s.pos.y + (symbols ? v.symbol.position.y : (s.def.muzzleY || 2) * unit * (s.def.modelScale || 1)), s.pos.z);
+          }
           b.glow.set(0, _m, t.pos, b.colour);
           b.core?.set(0, _m, t.pos, LASER_CORE);
           b.glow.lines.material.opacity = (b.core ? 0.55 : 0.25) * (0.85 + 0.15 * Math.random()); // a slight shimmer
@@ -133,6 +140,7 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
 
   return {
     sync,
+    emitterPosition: (s, target) => views.get(s)?.visual.emitterPosition(target) ?? false,
     labelOf: (s) => views.get(s)?.label,
     // The system whose name tag is under this point on the screen. The tags take no pointer events, so they are checked here.
     labelAt(x, y) {
@@ -149,10 +157,12 @@ export function createStructureViews(scene, sim, labels, { camera, assets } = {}
       for (const [s, v] of views) {
         const target = s.task && net.tracks.get(s.task.trackId);
         setText(v.label, `${s.short} · ${s.mode}${target ? ' ▸ ' + (target.short || '?') : ''}`);
-        labels.place(v.label, s.pos.x, s.pos.y + labelLift(s.def), s.pos.z, view.labels);
+        structureAnchor(s, _m);
+        labels.place(v.label, _m.x, s.pos.y + labelLift(s.def), _m.z, view.labels);
       }
     },
-    dispose() { for (const [s, v] of views) dispose(s, v); },
     hideBeams() { for (const v of views.values()) for (const w of beamParts(v)) w.show(0); },
+    hide() { for (const v of views.values()) { v.holder.visible = false; v.label.style.display = 'none'; for (const w of beamParts(v)) w.show(0); } },
+    dispose() { for (const [s, v] of views) dispose(s, v); },
   };
 }

@@ -1,3 +1,5 @@
+import { projectileSpeed } from './projectile-speeds.js';
+
 // The effectors you can buy. Each effector comes in three sizes, with the medium one first, and `variantOf` marks a further real
 // system of a kind. `product` is the name the toolbar lists it by.
 // Costs are in US dollars. `cost` buys and deploys a system, and `shotCost` is charged every time a consumable (interceptor drone,
@@ -69,14 +71,14 @@ export const EFFECTORS = {
   interceptor: {
     product: 'Wild Hornets Sting', size: 'M', name: 'Interceptor drones', short: 'INT', cost: 100000, shotCost: 5000, color: 0x00e5ff, role: 'effector', kind: 'interceptor', published: 25000, muzzleY: 1.6, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    pk: 0.9, damage: 60, splash: 10, fuze: 15, cooldown: 3, missileSpeed: 80, magazine: 12, storage: 24, reloadTime: 30,
+    pk: 0.9, damage: 60, splash: 10, fuze: 15, cooldown: 3, missileSpeed: projectileSpeed('interceptor'), magazine: 12, storage: 24, reloadTime: 30,
     desc: 'Cheap ram-type interceptor drones, built to hunt Shahed-type drones as well as smaller ones. The faster the target, the lower the chance: a jet is hard to catch.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Interceptor drone', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Low-cost kinetic interceptor drone',
       analogues: ['Wild Hornets Sting', 'SkyFall P1-SUN'],
       published: 'Sting: range about 25 km, up to 37 km for newer versions. Top speed 280 km/h, with higher test claims. About $2,000–2,500 per unit (outliers up to $15,000); Ukrainian kinetic interceptors generally $2,000–$5,000.',
-      basis: 'It may engage any drone, as the real one is built to hunt Shaheds, and its hit chance falls as the target gets faster. Per-launch cost $5,000 (your figure, the top of the reported $2,000–5,000 band). Range is the 25 km figure, and speed 80 m/s is close to the listed 280 km/h. The maker has not published official specifications. Magazine, storage and reload time are ASSUMPTIONS: no published launcher capacity was found. Hit chance 0.9 is the top of the maker\u2019s claimed 80\u201390%. In play it takes about three rounds to kill a Shahed, and the maker says three interceptors are often needed for each target. The 68% President Zelenskyy gave for interceptor drones is per target, not per interceptor.',
+      basis: 'It may engage any drone, as the real one is built to hunt Shaheds, and its hit chance falls as the target gets faster. Per-launch cost $5,000 (your figure, the top of the reported $2,000–5,000 band). Range retains the earlier 25 km game figure; the maker now publishes speed specifications. Magazine, storage and reload time are ASSUMPTIONS: no published launcher capacity was found. Hit chance 0.9 is the top of the maker\u2019s claimed 80\u201390%. In play it takes about three rounds to kill a Shahed, and the maker says three interceptors are often needed for each target. The 68% President Zelenskyy gave for interceptor drones is per target, not per interceptor.',
       confidence: 'Press reports of maker\u2019s figures, which conflict',
       sources: [
         { label: 'NV: Sting hit rate', url: 'https://english.nv.ua/nation/the-drone-killer-inside-the-sting-fpv-interceptor-50591418.html' },
@@ -95,14 +97,14 @@ export const EFFECTORS = {
   interceptor_p1: {
     product: 'SkyFall P1-SUN', variantOf: 'interceptor', name: 'P1-SUN interceptor', short: 'P1S', model: 'interceptor', cost: 100000, shotCost: 1000, color: 0x18ffff, role: 'effector', kind: 'interceptor', published: 30000, muzzleY: 1.6, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    pk: 0.5, damage: 60, splash: 10, fuze: 15, cooldown: 3, missileSpeed: 80, magazine: 12, storage: 24, reloadTime: 30,
+    pk: 0.5, damage: 60, splash: 10, fuze: 15, cooldown: 3, missileSpeed: projectileSpeed('interceptor_p1'), magazine: 12, storage: 24, reloadTime: 30,
     desc: 'Mass-produced ram-type interceptor drone, cheaper per launch, used against Shaheds as well as smaller drones. The faster the target, the lower the chance.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Interceptor drone', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Low-cost kinetic interceptor drone',
       analogues: ['SkyFall P1-SUN'],
       published: 'Reported at about $1,000 a drone, or about $3,000 per kill. The maker gives about 310 km/h. Its JetKiller version is listed at 30 km and the Long version at 33 km.',
-      basis: 'Per-launch cost is the $1,000 figure, and range the 30 km listed for a close version. Speed, damage, magazine, storage and reload time are ASSUMPTIONS, copied from the Sting entry. Hit chance 0.5 is worked back from the reported $3,000 per kill at $1,000 a drone: about 1 in 3 after evasion and speed.',
+      basis: 'Per-launch cost is the $1,000 figure, and range the 30 km listed for a close version. Damage, magazine, storage and reload time are ASSUMPTIONS, copied from the Sting entry. Hit chance 0.5 is worked back from the reported $3,000 per kill at $1,000 a drone: about 1 in 3 after evasion and speed.',
       confidence: 'Press figures for price; performance is an assumption',
       sources: [
         { label: 'Oboronka: P1-SUN price', url: 'https://oboronka.mezha.ua/en/skyfall-rozpovila-pro-cinu-na-dron-perehoplyuvach-p1-sun-308453/' },
@@ -115,14 +117,14 @@ export const EFFECTORS = {
     product: 'Raytheon Coyote Block 2', size: 'M', name: 'Missile', short: 'MSL', cost: 1000000, shotCost: 200000, color: 0xff4081, role: 'effector', kind: 'missile', published: 10000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
     engagePolicy: 'fixed-wing', // the fusion node keeps this for fixed-wing tracks (or anything that gets close), to save the expensive rounds
-    pk: 0.98, damage: 70, splash: 40, fuze: 30, cooldown: 4, missileSpeed: 150, magazine: 4, storage: 8, reloadTime: 60, minRange: 300,
+    pk: 0.98, damage: 70, splash: 40, fuze: 30, cooldown: 4, missileSpeed: projectileSpeed('missile'), magazine: 4, storage: 8, reloadTime: 60, minRange: 300,
     desc: 'High-end guided missile that can hit the fixed-wing drones. Each round is expensive, so the fusion node saves it for fixed-wing tracks.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Guided counter-UAS interceptor missile',
       analogues: ['Raytheon Coyote Block 2'],
       published: 'Range 10–15 km reported; speed figures conflict (about 100–160 m/s).',
-      basis: 'Game range 10 km is the low end of the reported band; speed is 150 m/s. Splash radius and fuze are assumptions. The magazine of 4 follows the four-round FS-LIDS launcher; storage and reload time are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). The US Army reports 170 and later about 600 kills, but no rate. Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
+      basis: 'Game range 10 km is the low end of the reported band; speed remains an unverified 150 m/s assumption. Splash radius and fuze are assumptions. The magazine of 4 follows the four-round FS-LIDS launcher; storage and reload time are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). The US Army reports 170 and later about 600 kills, but no rate. Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
       confidence: 'Secondary reporting; no manufacturer numbers',
       sources: [
         { label: 'TWZ: Coyote kills', url: 'https://www.twz.com/air/army-coyote-drone-hunting-drones-have-scored-170-combat-kills' },
@@ -173,14 +175,14 @@ export const EFFECTORS = {
     product: 'Fortem DroneHunter F700', size: 'S', name: 'Small interceptor', short: 'INS', model: 'interceptor', modelScale: 0.7, cost: 100000, shotCost: 1000, color: 0x84ffff, role: 'effector', kind: 'interceptor', published: 3000, muzzleY: 1.6, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
     engages: ['fpv', 'fo'], // a net carrier at 25 m/s is too slow for the fixed-wing drones (game rule)
-    pk: 0.85, damage: 60, splash: 5, fuze: 10, cooldown: 4, missileSpeed: 25, magazine: 2, storage: 6, reloadTime: 180,
+    pk: 0.85, damage: 60, splash: 5, fuze: 10, cooldown: 4, missileSpeed: projectileSpeed('interceptor_s'), magazine: 2, storage: 6, reloadTime: 180,
     desc: 'Radar-guided drone that fires nets to capture its target. Slow, so fast drones can outrun it, and it takes minutes to reload.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Interceptor drone', 'Net capture'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Reusable net-capture interceptor drone',
       analogues: ['Fortem DroneHunter F700'],
-      published: 'Reported at 25 m/s in attack and pursue modes. Range figures conflict: 5 km in one source, 2–3 km to a kill in another. The maker says it reloads in under 3 minutes, and publishes no speed or range itself.',
-      basis: 'Game range 3 km is the top of the 2–3 km figure, speed is the reported 25 m/s and reload the 3 minutes. Shots per sortie, storage and net damage are ASSUMPTIONS. Hit chance 0.85 is the maker\u2019s first-shot claim. It is cut hard against fast drones, because it is slower than they are.',
+      published: 'Fortem publishes 25 m/s maximum in attack and pursue modes, a 4 km operating radius dependent on environment, mitigation at 0.5-3 km, and reload in under 3 minutes.',
+      basis: 'Game range 3 km is the top of the 2–3 km figure, speed is the manufacturer-published 25 m/s and reload the 3 minutes. Shots per sortie, storage and net damage are ASSUMPTIONS. Hit chance 0.85 is the maker\u2019s first-shot claim. It is cut hard against fast drones, because it is slower than they are.',
       confidence: 'Maker and trade figures; the range sources conflict',
       sources: [
         { label: 'The Defense Post: 85% claim', url: 'https://thedefensepost.com/2023/02/09/ukraine-drone-hunters/amp/' },
@@ -197,7 +199,7 @@ export const EFFECTORS = {
   interceptor_l: {
     product: 'Project Eagle Merops', size: 'L', name: 'Large interceptor', short: 'INL', model: 'interceptor', modelScale: 1.4, cost: 300000, shotCost: 15000, color: 0x00b8d4, role: 'effector', kind: 'interceptor', published: 15000, muzzleY: 1.6, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    pk: 0.88, damage: 70, splash: 15, fuze: 15, cooldown: 3, missileSpeed: 78, magazine: 8, storage: 16, reloadTime: 60,
+    pk: 0.88, damage: 70, splash: 15, fuze: 15, cooldown: 3, missileSpeed: projectileSpeed('interceptor_l'), magazine: 8, storage: 16, reloadTime: 60,
     desc: 'Long-range interceptor drone with a fragmentation warhead, built to hunt Shahed-type drones. It can catch the fixed-wing drones, at three times the price per launch of the standard one.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Interceptor drone', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
@@ -217,15 +219,15 @@ export const EFFECTORS = {
   missile_s: {
     product: 'Frankenburg Mark I', size: 'S', name: 'Small missile', short: 'MSS', model: 'missile', modelScale: 0.7, cost: 100000, shotCost: 45000, color: 0xff80ab, role: 'effector', kind: 'missile', published: 2000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    pk: 0.98, damage: 50, splash: 15, fuze: 15, cooldown: 2, missileSpeed: 200, magazine: 4, storage: 12, reloadTime: 30, minRange: 300,
+    pk: 0.98, damage: 50, splash: 15, fuze: 15, cooldown: 2, missileSpeed: projectileSpeed('missile_s'), magazine: 4, storage: 12, reloadTime: 30, minRange: 300,
     desc: 'Very short-range guided micro-missile, made to be cheap enough to fire at small drones. It will take any drone it can reach.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Ultra-short-range guided micro-missile',
       analogues: ['Frankenburg Mark I'],
       published: 'Range around 2 km, length around 65 cm. Reported at about 40,000 euros or francs a missile; the source gives both.',
-      basis: 'Game range is the reported 2 km. Speed, damage, launch rate, magazine, storage and reload time are ASSUMPTIONS: no source read gave them. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
-      confidence: 'Press reports; no manufacturer datasheet read',
+      basis: 'Game range is the reported 2 km. Damage, launch rate, magazine, storage and reload time are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
+      confidence: 'Manufacturer speed and dimensions; other figures from press reports or assumptions',
       sources: [{ label: 'Blue News: a 65 cm missile', url: 'https://www.bluewin.ch/en/news/international/a-65-centimetre-missile-is-now-supposed-to-stop-putin-li.2959490' }],
       cost: {
         capex: 'Per shot about $45,000, converted from the reported 40,000. No public launcher price: game price $100,000 is a placeholder.',
@@ -237,15 +239,15 @@ export const EFFECTORS = {
   missile_l: {
     product: 'NASAMS with AIM-120 AMRAAM', size: 'L', name: 'Large missile', short: 'MLL', model: 'missile', modelScale: 1.4, cost: 5000000, shotCost: 1169000, color: 0xc51162, role: 'effector', kind: 'missile', published: 25000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    engagePolicy: 'fixed-wing', lastDitch: false, // over a million dollars a round: never at a quadcopter, nor at something close that nobody has named
-    pk: 1, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: 400, magazine: 6, storage: 12, reloadTime: 600, minRange: 1000,
+    engagePolicy: 'fixed-wing', lastDitch: false,
+    pk: 1, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: projectileSpeed('missile_l'), magazine: 6, storage: 12, reloadTime: 600, minRange: 1000,
     desc: 'Medium-range air-defence missile that reaches across the whole map. Each round costs over a million dollars, so the fusion node fires it only at tracks named as fixed-wing.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Guided'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Medium-range surface-to-air missile launcher',
       analogues: ['NASAMS', 'AIM-120 AMRAAM'],
       published: 'Wikipedia gives a horizontal range of up to 25 km for the standard AMRAAM in its text, and 40 km for NASAMS 2 in its summary. A launcher holds six missiles.',
-      basis: 'Game range is the lower 25 km figure, and the magazine the six-round launcher. Speed is held at 400 m/s, below the real missile, so it cannot jump past a target in one simulation step. Storage, reload time and damage are ASSUMPTIONS. Hit chance 1.0 makes about 92% of its rounds kill a Shahed in play, close to the 94% the Norwegian Air Force gave for NASAMS in Ukraine over about 900 targets, most of them cruise missiles. What the 94% counts is not stated. Its 1 km minimum range is an ASSUMPTION, the bound reported for CAMM, the other missile of its class.',
+      basis: 'Game range is the lower 25 km figure, and the magazine the six-round launcher. Storage, reload time and damage are ASSUMPTIONS. Hit chance 1.0 was originally chosen against a reported 94% NASAMS success figure from Ukraine over about 900 targets, most of them cruise missiles. Speed changes alter game outcomes; that earlier calibration is not a validation. What the 94% counts is not stated. Its 1 km minimum range is an ASSUMPTION, the bound reported for CAMM, the other missile of its class.',
       confidence: 'Secondary reporting; the sources conflict on range',
       sources: [{ label: 'Wikipedia: CAMM, under 1 km minimum', url: 'https://en.wikipedia.org/wiki/CAMM_(missile_family)' }, { label: 'Wikipedia: NASAMS', url: 'https://en.wikipedia.org/wiki/NASAMS' }, { label: 'Militarnyi: NASAMS 94% effective', url: 'https://militarnyi.com/en/news/nasams-air-defense-system-destroys-900-targets-in-ukraine-with-94-efficiency/' }],
       cost: {

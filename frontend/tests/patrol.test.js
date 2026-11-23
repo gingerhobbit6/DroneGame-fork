@@ -248,10 +248,13 @@ describe('a whole run', () => {
     expect(sim.people).toHaveLength(1);
   });
 
-  it('leaves out a saved route that is no longer walkable', () => {
+  it('refuses a saved route that is no longer walkable without discarding the current patrol', () => {
+    expect(sim.commands.setPatrol(ROUTE)).toBeNull();
+    const previous = sim.getPatrol(), budget = sim.state.budget;
     const spec = { ...sim.currentLaydown(), patrol: WET };
-    expect(sim.commands.loadLaydown(spec, '1')).toBeNull();
-    expect(sim.getPatrol()).toBeNull();
+    expect(sim.commands.loadLaydown(spec, '1')).toMatch(/water/);
+    expect(sim.getPatrol()).toBe(previous);
+    expect(sim.state.budget).toBe(budget);
   });
 });
 

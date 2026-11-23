@@ -12,6 +12,7 @@ import { logEnd } from './flight-log.js';
 import { patrolAim } from './hunt.js';
 import { aimInZone, inZone } from './attack-area.js';
 import { terrainState } from './terrain.js';
+import { platformOf } from './sharing.js';
 
 // How an attacker with a spotter's picture of the area shares its strikes between what is there: an ASSUMPTION.
 export const AIM_SHARE = { system: 0.45, people: 0.3, building: 0.25 };
@@ -56,6 +57,7 @@ function emitterScore(s) {
   const def = s.def;
   let sig = def.signature || 0;
   if (def.kind === 'jammer' && s.mode !== 'Jam') sig *= 0.1; // a jammer is quiet until it is jamming
+  if (s.radiating === false) sig = 0; // a radar kept silent until a passive sensor cues it (network/index.js)
   if (s.uplink) sig += COMMS[s.uplink].signature;
   return sig;
 }
@@ -69,7 +71,7 @@ function plainAim(w, d) {
 
 // An anti-radar drone only hears what radiates: a radar, or a jammer that is on. It goes for the strongest, wherever it is within reach.
 // A jammer is louder for each band it jams, against the bands it jams as standard.
-export const emission = (s) => (s.def.kind === 'radar' ? s.def.signature || 0 : s.def.kind === 'jammer' && s.mode === 'Jam' ? ((s.def.signature || 0) * s.jamBands.size) / STRUCTURES[s.def.id].bands.length : 0);
+export const emission = (s) => (s.def.kind === 'radar' ? (s.radiating === false ? 0 : s.def.signature || 0) : s.def.kind === 'jammer' && s.mode === 'Jam' ? ((s.def.signature || 0) * s.jamBands.size) / STRUCTURES[s.def.id].bands.length : 0);
 
 export function pickTarget(w, d) {
   if (!d.def.seeksEmitters) return plainAim(w, d);
@@ -99,7 +101,7 @@ export function hitStructure(w, d, s) {
   w.emit('explosion', { pos: d.pos, r: u(60), color: 0xff5252 });
   blastOnGround(w, d, s.pos.x, s.pos.z);
   // Systems carried on one vehicle (s.platform: sharing.js, a patrol's column, tools/lab) share the strike and go down together; with no platform this is just s.
-  const crew = s.platform != null ? w.structures.filter((o) => o.platform === s.platform) : [s];
+  const crew = platformOf(w, s);
   if (!state.sandbox) for (const o of crew) o.health -= (d.def.damage * (1 + spotterBonus(w))) / armourOf(o.def); // the sandbox protects the laydown too
   if (crew.some((o) => o.health <= 0)) for (const o of crew) o.health = Math.min(o.health, 0);
   for (const o of crew) if (o !== s && o.health <= 0) { tally(ledger.lost, o.def.id); ledger.lostValue += o.def.cost; w.rec.event('lost', `${o.name} destroyed with its vehicle`); removeStructure(w, o); }

@@ -126,14 +126,14 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
   let released = [];
   function watchKill(trackId, by) {
     const tr = tracker.tracks.get(trackId);
-    if (!tr || tr.killWatch) return;
+    if (!tr || tr.killWatch || tr.neutral) return;
     tr.killWatch = { t: T(), lastT: tr.lastT, by };
     raiseAlert('information', `Kill reported by ${by} on ${tr.short}: waiting for sensors to confirm`, null, 'DISCRETE_PRIORITY_LOW', tr);
   }
 
   function completeTask(s, status, reasons) {
     if (!s.task) return;
-    if (reasons?.[0] !== DESTROYED) released.push({ drone: s.task.drone, trackId: s.task.trackId, by: s.name, until: T() + RELEASED_FOR });
+    if (reasons?.[0] !== DESTROYED && reasons?.[0] !== 'non-hostile traffic') released.push({ drone: s.task.drone, trackId: s.task.trackId, by: s.name, until: T() + RELEASED_FOR });
     sendTaskAck(s, s.task.id, status, reasons);
     s.task = null;
     sendStatus(s);
@@ -141,6 +141,7 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
 
   // Returns whether the effector is now on the track, or waiting for the operator's word to be.
   function assign(s, tr, approved = false) {
+    if (tr.neutral) return false;
     if (!approved && authority().needsApproval(s)) { if (!authority().isPending(s, tr)) authority().requestApproval(s, tr); return true; }
     if (s.task?.trackId === tr.id) return true; // already on it
     if (s.task) { // a re-task: the engagement it replaces stops only once the new one may go ahead
@@ -186,6 +187,7 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
   // Should the fusion node offer this track to this effector? Keeps expensive rounds for the targets that need them.
   function eligible(s, tr) {
     const def = s.def;
+    if (tr.neutral) return false; // a sensor-classified bird or crewed aircraft is not an engagement target
     if (tr.killWatch) return false; // reported destroyed, perhaps earlier in this pass: the sensors are given time to agree
     if (!canMeet(s, tr)) return false; // its rounds could not catch it
     if (s.denied.has(tr.id) || authority().pending.some((p) => p.s === s)) return false; // one request at a time for each effector
@@ -237,9 +239,9 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
   }
 
   function tasking() {
-    const live = confirmedTracks();
+    const live = confirmedTracks().filter(tr => !tr.neutral);
     // a jammer stays on a track that has only missed a scan or two (coasting), or each gap would switch it off and on again
-    const held = [...tracker.tracks.values()].filter((tr) => tr.status !== 'tentative' && !tr.killWatch);
+    const held = [...tracker.tracks.values()].filter((tr) => tr.status !== 'tentative' && !tr.killWatch && !tr.neutral);
     believe = threatLibrary(ctx.expected?.());
     reachMemo = new Map();
     released = released.filter((r) => { if (r.drone?.dead) { watchKill(r.trackId, r.by); return false; } return T() < r.until; });
@@ -260,7 +262,10 @@ export function createTasking(core, { raiseAlert }, registration, authority, con
       // finish a task that has run its course
       if (s.task) {
         const d = s.task.drone, tr = tracker.tracks.get(s.task.trackId);
-        if (d.dead) { // the effector reports the target gone; the fusion node then waits for the sensors to agree
+        if (tr?.neutral) {
+          sendTask(s, { control: 'CONTROL_STOP' }, `Stop ${tr.short}`, 'Track identified as non-hostile traffic');
+          completeTask(s, 'TASK_STATUS_COMPLETED', ['non-hostile traffic']);
+        } else if (d.dead) { // the effector reports the target gone; the fusion node then waits for the sensors to agree
           completeTask(s, 'TASK_STATUS_COMPLETED', [DESTROYED]);
           if (tr) watchKill(tr.id, s.name);
         }

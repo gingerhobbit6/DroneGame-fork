@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { placeBeside } from '../src/ui/beside.js';
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { placeBeside, useBeside } from '../src/ui/beside.js';
 
 let pane;
 
@@ -16,6 +17,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.body.replaceChildren();
@@ -52,4 +54,20 @@ it('keeps a stretched pane aligned with the anchor and preserves its bottom edge
   expect(pane.style.left).toBe('90px');
   expect(pane.style.bottom).toBe('16px');
   expect(pane.style.maxHeight).toBe('');
+});
+
+it('repositions an open pane when the viewport switches between desktop and compact layouts', () => {
+  pane.id = 'weather';
+  renderHook(() => useBeside('weather', 'controls', 'right', []));
+  expect(pane.style.left).toBe('510px');
+  act(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    window.dispatchEvent(new Event('resize'));
+  });
+  expect(pane.style.left).toBe('');
+  act(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    window.dispatchEvent(new Event('resize'));
+  });
+  expect(pane.style.left).toBe('510px');
 });

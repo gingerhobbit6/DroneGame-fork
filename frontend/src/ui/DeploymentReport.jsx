@@ -18,6 +18,7 @@ export function DeploymentReport({ report: r }) {
 
       <h2>Own losses</h2>
       <p id="report-losses">{r.outcome === 'patrol' ? 'Patrol' : 'Site'} integrity {Math.round(r.health * 100)}%{r.lost.length ? ` · lost ${r.lost.map((l) => `${l.n} ${l.name}`).join(', ')}` : ' · no systems lost'}</p>
+      {r.trafficLosses && Object.values(r.trafficLosses).some(Boolean) && <p id="report-traffic-losses" className="warn">Civilian aircraft lost: {r.trafficLosses.civilian} · friendly aircraft lost: {r.trafficLosses.friendly} · birds brought down: {r.trafficLosses.birds}. None counts as a hostile interception.</p>}
     </div>
   );
 }

@@ -191,8 +191,8 @@ An interceptor drone is a small drone launched at a target, which rams it, burst
 | System | Round speed (m/s) | Hit chance (pk) | Chance lost at limit | Damage (hp) | Blast radius (m) | Fuze radius (m) | Takes | Networked | Armour | Health |
 |---|---|---|---|---|---|---|---|---|---|---|
 | [`interceptor_s`](../frontend/src/sim/config/effectors.js#L172) | 25 | 0.85 | 0.25 | 60 | 5 | 10 | only fpv, fo | yes | 1 | 30 |
-| [`interceptor`](../frontend/src/sim/config/effectors.js#L69) | 80 | 0.9 | 0.25 | 60 | 10 | 15 | any drone | yes | 1 | 30 |
-| [`interceptor_p1`](../frontend/src/sim/config/effectors.js#L95) | 80 | 0.5 | 0.25 | 60 | 10 | 15 | any drone | yes | 1 | 30 |
+| [`interceptor`](../frontend/src/sim/config/effectors.js#L69) | 77.8 | 0.9 | 0.25 | 60 | 10 | 15 | any drone | yes | 1 | 30 |
+| [`interceptor_p1`](../frontend/src/sim/config/effectors.js#L95) | 86.1 | 0.5 | 0.25 | 60 | 10 | 15 | any drone | yes | 1 | 30 |
 | [`interceptor_l`](../frontend/src/sim/config/effectors.js#L197) | 78 | 0.88 | 0.25 | 70 | 15 | 15 | any drone | yes | 1 | 30 |
 
 Chance one round works, close in / at its limit, at wave 1 on a good track:
@@ -200,8 +200,8 @@ Chance one round works, close in / at its limit, at wave 1 on a good track:
 | System | Fixed-wing spotter drone | Fibre-optic strike drone | First-person-view strike drone | Fixed-wing strike drone |
 |---|---|---|---|---|
 | [`interceptor_s`](../frontend/src/sim/config/effectors.js#L172) | not taken | 57% / 43% | 19% / 14% | not taken |
-| [`interceptor`](../frontend/src/sim/config/effectors.js#L69) | 79% / 60% | 82% / 61% | 67% / 50% | 68% / 51% |
-| [`interceptor_p1`](../frontend/src/sim/config/effectors.js#L95) | 44% / 33% | 45% / 34% | 37% / 28% | 38% / 28% |
+| [`interceptor`](../frontend/src/sim/config/effectors.js#L69) | 79% / 59% | 82% / 61% | 67% / 50% | 67% / 51% |
+| [`interceptor_p1`](../frontend/src/sim/config/effectors.js#L95) | 45% / 33% | 46% / 34% | 38% / 28% | 39% / 29% |
 | [`interceptor_l`](../frontend/src/sim/config/effectors.js#L197) | 77% / 58% | 80% / 60% | 65% / 49% | 66% / 50% |
 
 | System | Range used | Confidence | Price confidence | Sources |
@@ -213,7 +213,9 @@ Chance one round works, close in / at its limit, at wave 1 on a good track:
 
 ## Missiles
 
-A missile is fast and almost always works, but each round is expensive. Five of the six are kept for fixed-wing tracks (`engagePolicy`); only the small Frankenburg takes any drone, and all have a minimum range: 300 m for the short-range ones and 1 km for NASAMS and Sky Sabre. A drone closer than that is left to something else. Speeds are held at 400 m/s or less so that a round cannot jump past its target in one simulation step ([`uk-systems.js:3`](../frontend/src/sim/config/uk-systems.js#L3)).
+These missile entries have higher reference speeds and expensive rounds. Five of the six are kept for fixed-wing tracks (`engagePolicy`); only the small Frankenburg takes any drone, and all have a minimum range: 300 m for the short-range ones and 1 km for NASAMS and Sky Sabre. A drone closer than that is left to something else. Public-source speed references replaced the obsolete 400 m/s cap in version 0.21.0. The simulation already checks the whole travelled segment for collision.
+
+The missile and interceptor speed table uses rounded reference values, not guaranteed speeds throughout flight. CAMM uses 2,300 mph; AMRAAM uses an air-launched Mach 4 family reference for the NASAMS game entry; Starstreak uses the boundary of an Army greater-than-Mach-4 claim. Coyote and MEROPS remain explicitly unverified assumptions. Sources, variant qualifications and flight-model limits are in [the projectile speed audit](PROJECTILE_ASSETS_AND_SPEEDS.md). The chance tables were recalculated from the updated production configuration, and remain game probabilities rather than real performance predictions.
 
 | System | Product | Size | Price | Per shot | Range (m) | Minimum range (m) | Between shots (s) | Magazine | Storage | Reload (s) | Reloads during a wave |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -226,23 +228,23 @@ A missile is fast and almost always works, but each round is expensive. Five of 
 
 | System | Round speed (m/s) | Hit chance (pk) | Chance lost at limit | Damage (hp) | Blast radius (m) | Fuze radius (m) | Takes | Networked | Armour | Health |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [`missile_s`](../frontend/src/sim/config/effectors.js#L217) | 200 | 0.98 | 0.25 | 50 | 15 | 15 | any drone | yes | 1 | 30 |
-| [`missile_rr`](../frontend/src/sim/config/uk-systems.js#L107) | 400 | 0.98 | 0.25 | 70 | 30 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
-| [`missile_hvm`](../frontend/src/sim/config/uk-systems.js#L134) | 400 | 0.98 | 0.25 | 100 | 30 | 30 | kept for fixed-wing tracks | yes | 2 | 30 |
+| [`missile_s`](../frontend/src/sim/config/effectors.js#L217) | 277.8 | 0.98 | 0.25 | 50 | 15 | 15 | any drone | yes | 1 | 30 |
+| [`missile_rr`](../frontend/src/sim/config/uk-systems.js#L107) | 510.5 | 0.98 | 0.25 | 70 | 30 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
+| [`missile_hvm`](../frontend/src/sim/config/uk-systems.js#L134) | 1,361.2 | 0.98 | 0.25 | 100 | 30 | 30 | kept for fixed-wing tracks | yes | 2 | 30 |
 | [`missile`](../frontend/src/sim/config/effectors.js#L114) | 150 | 0.98 | 0.25 | 70 | 40 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
-| [`missile_l`](../frontend/src/sim/config/effectors.js#L237) | 400 | 1 | 0.25 | 100 | 40 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
-| [`missile_skysabre`](../frontend/src/sim/config/uk-systems.js#L175) | 400 | 0.98 | 0.25 | 100 | 40 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
+| [`missile_l`](../frontend/src/sim/config/effectors.js#L237) | 1,361.2 | 1 | 0.25 | 100 | 40 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
+| [`missile_skysabre`](../frontend/src/sim/config/uk-systems.js#L175) | 1,028.2 | 0.98 | 0.25 | 100 | 40 | 30 | kept for fixed-wing tracks | yes | 1 | 30 |
 
 Chance one round works, close in / at its limit, at wave 1 on a good track. A missile cannot engage inside its minimum range, so "close in" is a bound, not a shot it can take:
 
 | System | Fixed-wing spotter drone | Fibre-optic strike drone | First-person-view strike drone | Fixed-wing strike drone |
 |---|---|---|---|---|
-| [`missile_s`](../frontend/src/sim/config/effectors.js#L217) | 95% / 71% | 95% / 71% | 88% / 66% | 89% / 67%, 2 hits |
-| [`missile_rr`](../frontend/src/sim/config/uk-systems.js#L107) | 97% / 72% | 97% / 72% | 93% / 70% | 94% / 71% |
-| [`missile_hvm`](../frontend/src/sim/config/uk-systems.js#L134) | 97% / 72% | 97% / 72% | 93% / 70% | 94% / 71% |
+| [`missile_s`](../frontend/src/sim/config/effectors.js#L217) | 96% / 72% | 96% / 72% | 91% / 68% | 92% / 69%, 2 hits |
+| [`missile_rr`](../frontend/src/sim/config/uk-systems.js#L107) | 97% / 73% | 97% / 73% | 94% / 71% | 95% / 71% |
+| [`missile_hvm`](../frontend/src/sim/config/uk-systems.js#L134) | 98% / 73% | 98% / 73% | 97% / 73% | 97% / 73% |
 | [`missile`](../frontend/src/sim/config/effectors.js#L114) | 93% / 70% | 94% / 70% | 85% / 63% | 85% / 64% |
-| [`missile_l`](../frontend/src/sim/config/effectors.js#L237) | 99% / 74% | 99% / 74% | 95% / 71% | 96% / 72% |
-| [`missile_skysabre`](../frontend/src/sim/config/uk-systems.js#L175) | 97% / 72% | 97% / 72% | 93% / 70% | 94% / 71% |
+| [`missile_l`](../frontend/src/sim/config/effectors.js#L237) | 100% / 75% | 100% / 75% | 99% / 74% | 99% / 74% |
+| [`missile_skysabre`](../frontend/src/sim/config/uk-systems.js#L175) | 98% / 73% | 97% / 73% | 96% / 72% | 97% / 72% |
 
 | System | Range used | Confidence | Price confidence | Sources |
 |---|---|---|---|---|
@@ -348,7 +350,7 @@ Both are carried by a soldier and fired by hand, off the network, like the crewe
 
 - **Hit chances are mostly assumptions.** Public sources give hit rates for very few systems (NASAMS's reported 94% in Ukraine is the one firm figure for a missile); the rest are set by class and tuned against reported rounds per kill, as each `ref` explains. Treat the odds tables as the model's, not the systems'.
 - **Prices are rough.** Launcher prices are mostly placeholders marked ASSUMPTION; several large systems are priced below their real cost so that they fit in the budget at all. Per-shot prices are better sourced but often second-hand.
-- **Simplified rounds.** A gun burst, a Starstreak's three darts and an interceptor's net are each one round with one roll. Round speeds are capped at 400 m/s for missiles. Bursts of a gun do not spread; the distance factor stands in for it.
+- **Simplified rounds.** A gun burst, a Starstreak's three darts and an interceptor's net are each one round with one roll. Missile speeds use qualified public references, but acceleration, turns and flight phases remain approximations. Bursts of a gun do not spread; the distance factor stands in for it.
 - **Simplified jamming.** A jammer either reaches a link or does not; there is no jamming-to-signal ratio, no partial link loss and no frequency hopping except the reactive jammer's rule. The operator's position is taken as the launch point. A jammer's quoted range is assumed to hold against a drone 4.5 km from its operator.
 - **No own sensors.** Gepard, Skyranger 30, Skynex and Sky Sabre have their own radars in reality; here every networked weapon depends on the sensors you buy. Only the crews see for themselves.
 - **One target at a time.** A laser or the RF weapon engages one drone at a time; the RapidDestroyer's reported effect on swarms is not modelled.

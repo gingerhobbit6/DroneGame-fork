@@ -78,7 +78,7 @@ html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent
   #hud-bottom-left { display: none; } /* the legend; the same names are on the labels */
 
   /* every other panel opens as a sheet above the strip */
-  #dock, #dock.max, #sandbox, #tuning, #attack-mix, #unit-panel, #drone-panel, #tool-picker, #wizard, #wizard-pill {
+  #dock, #dock.max, #sandbox, #tuning, #attack-mix, #unit-panel, #drone-panel, #tool-picker, #wizard, #wizard-pill, #conditions-panel {
     left: var(--left); right: 8px; top: auto; width: auto; max-width: none; z-index: 6;
     bottom: calc(var(--strip) + var(--tools) + 8px); max-height: calc(100vh - var(--strip) - var(--tools) - 70px); max-height: calc(100dvh - var(--strip) - var(--tools) - 70px);
   }

@@ -77,9 +77,9 @@ export function createDroneViews(scene, sim, labels, camera, assets) {
       v.group.visible = view.truth;
       v.trail.push(d.pos); // kept while hidden, so switching it on shows the whole flight
       v.trail.line.visible = view.trails && view.truth;
-      styleDrone(v, d.def, tracked, symbol, k);
-      const detail = v.detail.sync({ id: d.type, position: d.pos, camera, scale: k, seconds: real,
-        enabled: view.truth && !symbol && view.replayT == null, selected: d === view.drone });
+      styleDrone(v, d.def, tracked, symbol, k, d.allegiance);
+      const detail = v.detail.sync({ id: d.type, position: d.pos, camera, scale: k,
+        enabled: view.truth && view.replayT == null && !symbol, seconds: real, selected: d === view.drone });
       if (detail) { v.model.visible = false; detail.root.rotation.z = d.bank || 0; }
       v.bar.visible = tracked;
       // the bar and the name tag clear the top of whatever is drawn
@@ -117,7 +117,7 @@ export function createDroneViews(scene, sim, labels, camera, assets) {
         labels.place(v.label, d.pos.x, d.pos.y + Math.max(v.top, 0.004 * view.zoom), d.pos.z, view.labels && view.truth && view.replayT == null);
       }
     },
-    dispose() { for (const [d, v] of views) dispose(d, v); },
     hide() { for (const v of views.values()) { v.detail.release(); v.group.visible = false; v.trail.line.visible = false; if (v.fibre) v.fibre.visible = false; v.label.style.display = 'none'; } },
+    dispose() { for (const [d, v] of views) dispose(d, v); },
   };
 }

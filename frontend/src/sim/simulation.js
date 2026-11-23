@@ -19,13 +19,17 @@ import { spotProblem } from './spot.js';
 import { designLocked } from './lock.js';
 import { siteIsFree } from './attack-area.js';
 import * as people from './people.js';
-import { setPatrol, updatePatrol } from './patrol.js';
+import { columnProblem, savedPatrolProblem, setPatrol, updatePatrol } from './patrol.js';
 import { spawnDrone, removeDrone, updateDrones, spotterBonus } from './drones.js';
 import { opticalLos, updateStructures, updateMissiles, enoughInAir } from './effectors.js';
 import { canFire, resupply } from './magazine.js';
 import { startWave, updateWaves } from './waves.js';
 import { deploymentReport } from './report.js';
 import { enterSandbox, launchSandboxWave, launchSandboxAttack, clearSandboxDrones } from './sandbox.js';
+import { trafficDefaults, trafficEnabled } from './config/traffic.js';
+import { previewTraffic, resetTraffic, setTraffic, updateTraffic } from './traffic.js';
+import { savedMountProblem } from './vehicle-loadouts.js';
+import { configureVehicle, placeVehicle, sellUnit, vehiclePlacementProblem } from './vehicle-placement.js';
 
 export const SIM_STEP = 0.05; // fixed simulation step in game seconds, so a run does not depend on frame rate
 
@@ -36,6 +40,7 @@ const freshRun = () => ({
   waveActive: false, queue: [], waveTime: 0, autoTimer: -1, zone: null, zoneCentre: SITE_POS, attack: DEFAULT_MIX, attackCounts: null, attackSkill: {},
   sandbox: false, sbLevel: 1, sbQueue: [], sbTime: 0, sbSpent: 0, // sandbox: attacks without consequences, before the first wave
   ended: false, // the operator ended the deployment
+  traffic: trafficDefaults(), neutralsDown: 0, friendlyDown: 0, birdsDown: 0,
 });
 
 export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
@@ -50,9 +55,10 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
 
   const state = {
     seed, terrainSeed, ...freshRun(), started: false, autoStart: false, conditions: 'day',
-    packed: false, kit: null, // packed: a deployment pack is in use, so the budget only counts; kit: how many of each system it holds
+    packed: false, kit: null, vehicleKit: null, // stock persists across reset; legacy recordings have no vehicle quota
   };
   const w = { state, drones: [], structures: [], missiles: [], people: [], peopleUid: 0, peopleRev: 0, patrol: null, ledger: createLedger(), emit, droneUid: 0, startLaydown: null, startFigures: null, runEnded: false, engageRules: {} };
+  resetTraffic(w);
   laydown.applyConditions(w, 'day'); // the conditions are module state that physics reads: a new simulation starts on a clear day
   w.rec = createRecorder(() => state.time);
   w.net = createNetwork({
@@ -62,7 +68,8 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     onFalseAlarm(id) { tally((w.ledger.falseAlarms[state.wave] ||= {}), id); },
     zone: () => state.zone, // the drawn area's outline, or null
     expected: () => state.attack, // the drones the waves send: what an unnamed track is judged to be
-    engageRules: () => w.engageRules, // which weapons may fire at which drone types (engage-rules.js)
+    confusion: () => trafficEnabled(state.traffic) || w.drones.some(d => d.traffic),
+    engageRules: () => w.engageRules,
     monitoring: () => state.wave > 0 || state.sandbox, // the fusion node only chases lost contact once the attack has started
     onApprovalRequest() { emit('approvalRequest'); emit('toast', 'Engagement request: your decision is needed'); },
     onApprovalDecided() { emit('approvalDecided'); },
@@ -85,6 +92,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
   function step(dt = SIM_STEP) {
     state.time += dt;
     updateWaves(w, dt, beginRun);
+    updateTraffic(w);
     updatePatrol(w, dt);
     w.net.update(dt);
     updateStructures(w, dt);
@@ -108,9 +116,10 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     Object.assign(state, freshRun());
     laydown.applyConditions(w, 'day'); // a kept laydown brings its own back
     resetLedger(w.ledger);
-    w.rec.clear(); stepCount = 0; w.droneUid = 0;
+    w.rec.clear(); stepCount = 0; w.droneUid = 0; w.carrierUid = 0;
     log.length = 0;
     seedAll(state.seed);
+    resetTraffic(w);
     w.net.init();
     if (spec) laydown.restoreLaydown(w, spec);
     emit('reset', { kept: !!spec, begin, loading: mode === 'load' });
@@ -125,8 +134,8 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     w.startFigures = exportFigures();
     // settings from before the rebuild that still apply, so the log alone can reproduce the run
     log.push({ step: 0, name: 'setAuthority', args: [FUSION.authority] }, { step: 0, name: 'setAutoStart', args: [state.autoStart] });
-    if (state.packed) log.push({ step: 0, name: 'setPacked', args: [state.kit ?? true] });
-    if (Object.keys(w.engageRules).length) log.push({ step: 0, name: 'setEngageRules', args: [structuredClone(w.engageRules)] }); // they outlive the rebuild
+    if (state.packed) log.push({ step: 0, name: 'setPacked', args: state.vehicleKit ? [state.kit ?? true, { ...state.vehicleKit }] : [state.kit ?? true] });
+    if (Object.keys(w.engageRules).length) log.push({ step: 0, name: 'setEngageRules', args: [structuredClone(w.engageRules)] });
   }
 
   // A run that has started is reported once, however it ends.
@@ -146,30 +155,41 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
 
   // Replace the current run with a saved laydown, on the ground it was made for. Returns the reason if it can't.
   function loadLaydown(spec, world) {
-    const problem = worldProblem(world) || (state.packed ? null : laydown.costProblem(spec));
+    const problem = worldProblem(world) || savedMountProblem(w, spec)
+      || (spec.patrol && spec.patrolColumn ? columnProblem(spec.patrolColumn) : null)
+      || (state.packed ? null : laydown.costProblem(spec));
     if (problem) return problem;
+    const prepared = world === state.terrainSeed ? terrainState.data : terrainFor(world);
+    const patrolProblem = savedPatrolProblem(spec, prepared);
+    if (patrolProblem) return patrolProblem;
     endRun();
-    setWorld(world);
+    setWorld(world, prepared);
     resetRun('load');
     laydown.restoreLaydown(w, spec);
     return null;
   }
-  // Lay a saved laydown out round this site instead, on whatever ground the run is on now: a real map, say, for a laydown made on
-  // generated ground. Positions keep their offsets from the site. Any system that cannot stand on this ground is left out, with a note.
+  // Saved positions retain their offsets from the site when moved onto the current map.
   function loadLaydownHere(spec) {
-    const problem = state.packed ? null : laydown.costProblem(spec);
+    const problem = savedMountProblem(w, spec)
+      || (spec.patrol && spec.patrolColumn ? columnProblem(spec.patrolColumn) : null)
+      || (state.packed ? null : laydown.costProblem(spec));
     if (problem) return problem;
+    const patrolProblem = savedPatrolProblem(spec, terrainState.data);
+    if (patrolProblem) return patrolProblem;
     endRun();
     resetRun('load');
     const left = laydown.restoreLaydown(w, spec, true);
     if (left) emit('toast', `${left} system${left === 1 ? ' was' : 's were'} left out: in water, on a building, on steep ground or off this map`);
     return null;
   }
-  function setWorld(terrainSeed) {
+  function terrainFor(terrainSeed) {
+    const real = parseWorldId(terrainSeed);
+    return real ? cutWorld(packs.get(real.hash), real.e0, real.n0, terrainSeed) : generateTerrain(terrainSeed);
+  }
+  function setWorld(terrainSeed, prepared) {
     if (terrainSeed === state.terrainSeed) return;
     state.terrainSeed = terrainSeed;
-    const real = parseWorldId(terrainSeed);
-    terrainState.data = real ? cutWorld(packs.get(real.hash), real.e0, real.n0, terrainSeed) : generateTerrain(terrainSeed);
+    terrainState.data = prepared ?? terrainFor(terrainSeed);
     emit('terrain');
   }
   // Why this world can't be used, or null. Nothing has changed if it can't.
@@ -199,7 +219,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
   const log = []; // [{ step, name, args }]: this run's operator inputs. Systems are logged by node id.
   const logged = (fns) => Object.fromEntries(Object.entries(fns).map(([name, fn]) => [name, (...args) => {
     const result = fn(...args);
-    log.push({ step: stepCount, name, args: args.map((a) => (a && a.nodeId ? { node: a.nodeId } : a)) });
+    log.push({ step: stepCount, name, args: args.map((a) => (a && a.nodeId ? { node: a.nodeId } : structuredClone(a))) });
     return result;
   }]));
   const commands = logged({
@@ -211,7 +231,12 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     setAttackCounts: (counts) => setAttackCounts(w, counts),
     setAttackSkill: (type, level) => setAttackSkill(w, type, level),
     setConditions: (name) => laydown.setConditions(w, name),
+    setTraffic: (value) => setTraffic(w, value),
+    previewTraffic: (type) => previewTraffic(w, type),
     place: (id, x, z, settings, vehicle) => laydown.place(w, id, x, z, settings, vehicle),
+    placeVehicle: (vehicle, x, z, mounts) => placeVehicle(w, vehicle, x, z, mounts),
+    configureVehicle: (carrierId, mounts) => configureVehicle(w, carrierId, mounts),
+    sellUnit: (nodeId) => sellUnit(w, nodeId),
     move: (s, x, z) => laydown.move(w, s, x, z),
     sell: (x, z) => laydown.sell(w, x, z),
     placePeople: (x, z, count, protection, role) => people.placePeople(w, x, z, count, protection, role),
@@ -220,7 +245,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     startWave: () => startWave(w, beginRun),
     reset: (mode) => resetRun(mode),
     setAutoStart: (on) => { state.autoStart = on; if (!on) state.autoTimer = -1; }, // unticked during the countdown: the next wave waits
-    setPacked: (kit) => laydown.setPacked(w, kit),
+    setPacked: (kit, vehicles) => laydown.setPacked(w, kit, vehicles),
     endDeployment,
     setAuthority: (mode) => { FUSION.authority = mode; },
     decide: (id, approve) => w.net.decide(id, approve),
@@ -263,6 +288,9 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     feed(JSON.stringify([state.kills, state.health, state.budget, state.leaks, state.time, bus.seq, { ...w.ledger, jamTime: undefined, flights: undefined, falseAlarms: undefined }])); // these came later: left out so recorded digests still match
     if (w.people.length) feed(JSON.stringify(w.people.map((g) => g.hits))); // with no people, a run's digest stays as it was
     if (w.patrol) feed(JSON.stringify([w.patrol.dist, w.patrol.phase, w.patrol.trips, w.patrol.fix]));
+    if (trafficEnabled(state.traffic) || state.neutralsDown || state.friendlyDown || state.birdsDown) {
+      feed(JSON.stringify([state.traffic, state.neutralsDown, state.friendlyDown, state.birdsDown]));
+    }
     return hashSeed(parts.join('')).toString(16); // one FNV-1a over everything, as feeding it piece by piece once did
   }
 
@@ -279,8 +307,9 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     currentLaydown: () => w.startLaydown || laydown.captureLaydown(w),
     run(steps) { state.started = true; for (let i = 0; i < steps && !state.over; i++) step(); },
     canPlace: (x, z, def) => !laydown.placementProblem(w, x, z, def),
-    whyNot: (x, z, def) => laydown.placementProblem(w, x, z, def), // the reason a click here would be refused, or null
-    spotProblem: (x, z, def) => spotProblem(w, x, z, def), // the same for the spot alone, whatever the budget or the pack: the placing preview asks it of every square
+    canPlaceVehicle: (vehicle, x, z, mounts) => !vehiclePlacementProblem(w, vehicle, x, z, mounts),
+    whyNot: (x, z, def) => laydown.placementProblem(w, x, z, def),
+    spotProblem: (x, z, def) => spotProblem(w, x, z, def),
     canPlacePeople: (x, z, protection) => !people.peopleProblem(w, x, z, protection),
     designLocked: () => designLocked(w),
     unwired: () => laydown.unwired(w),

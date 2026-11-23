@@ -1,6 +1,8 @@
+import { projectileSpeed } from './projectile-speeds.js';
+
 // UK systems, and systems in UK service. Each is a further real system of a kind, marked `variantOf`, so the S, M and L choices stay as they are.
 // Costs are in US dollars. Each system's `ref` says where its numbers come from. Launcher prices are placeholders: none has a public unit price.
-// Missile and gun speeds are held at or below 400 m/s so that a round cannot jump past its target in one simulation step.
+// Missile reference speeds have explicit public-source qualifications in projectile-speeds.js. Swept paths handle fast rounds.
 export const UK_SYSTEMS = {
   radar_a400: {
     product: 'Blighter A400 series', variantOf: 'radar', size: 'M', name: 'Blighter A400', short: 'A40', model: 'radar_s', cost: 400000, shotCost: 0, color: 0x536dfe, role: 'sensor', kind: 'radar', published: 2730, mount: 25, falseAlarm: 0.1,
@@ -108,14 +110,14 @@ export const UK_SYSTEMS = {
     product: 'Thales Rapid Ranger (LMM)', variantOf: 'missile', size: 'M', name: 'Rapid Ranger', short: 'RRG', model: 'missile', cost: 1500000, shotCost: 150000, color: 0xf50057, role: 'effector', kind: 'missile', published: 7000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
     engagePolicy: 'fixed-wing', beamRider: true, // it rides a laser beam its launcher holds on the target, so the launcher must see it (site-range.js)
-    pk: 0.98, damage: 70, splash: 30, fuze: 30, cooldown: 3, missileSpeed: 400, magazine: 4, storage: 8, reloadTime: 60, minRange: 300,
+    pk: 0.98, damage: 70, splash: 30, fuze: 30, cooldown: 3, missileSpeed: projectileSpeed('missile_rr'), magazine: 4, storage: 8, reloadTime: 60, minRange: 300,
     desc: 'British four-round launcher firing the LMM Martlet, the same missile as the RAF’s Rapid Sentry. It has shot down Shahed-type drones in Ukraine. The fusion node saves it for fixed-wing tracks. Its missile rides a laser beam, so the launcher must keep the target in sight.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Laser beam-riding'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Vehicle-mounted very short range air defence',
       analogues: ['Thales Rapid Ranger', 'RAF Rapid Sentry', 'Thales LMM Martlet'],
       published: 'Ukraine’s defence ministry gives engagement up to 7 km and detection up to 15 km, with four ready missiles. LMM alone is quoted at more than 6 km by Thales and 8 km by Janes. Speed is more than Mach 1.5.',
-      basis: 'Game range is the 7 km system figure. Speed is held at 400 m/s, below the real missile. Storage, reload time and damage are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). The RAF reportedly downed 14 Shaheds in a night with the same missile, but gave no rate. Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
+      basis: 'Game range is the 7 km system figure. Storage, reload time and damage are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). The RAF reportedly downed 14 Shaheds in a night with the same missile, but gave no rate. Its 300 m minimum range is an ASSUMPTION, the published Starstreak figure: a missile needs that far to arm and turn onto its target, so a drone closer than that is left to something else.',
       confidence: 'A defence ministry figure, and press reports',
       sources: [
         { label: 'GlobalSecurity: Starstreak, 300 m minimum', url: 'https://www.globalsecurity.org/military/world/europe/starstreak-specs.htm' },
@@ -135,14 +137,14 @@ export const UK_SYSTEMS = {
     product: 'Stormer HVM (Starstreak)', variantOf: 'missile', size: 'M', name: 'Stormer HVM', short: 'HVM', model: 'missile', cost: 3000000, shotCost: 150000, color: 0xd500f9, role: 'effector', kind: 'missile', published: 7000, muzzleY: 2.2, fire: 'guided',
     health: 30, armour: 2, signature: 0.2, emits: [],
     engagePolicy: 'fixed-wing', beamRider: true, // as the Rapid Ranger: Starstreak's darts ride a laser beam held on the target
-    pk: 0.98, damage: 100, splash: 30, fuze: 30, cooldown: 3, missileSpeed: 400, magazine: 8, storage: 8, reloadTime: 120, minRange: 300,
+    pk: 0.98, damage: 100, splash: 30, fuze: 30, cooldown: 3, missileSpeed: projectileSpeed('missile_hvm'), magazine: 8, storage: 8, reloadTime: 120, minRange: 300,
     desc: 'British Army armoured launcher with eight Starstreak missiles, among the fastest short-range missiles in service. The fusion node saves it for fixed-wing tracks. Its darts ride a laser beam, so the launcher must keep the target in sight.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Laser beam-riding'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Armoured close air defence vehicle',
       analogues: ['Stormer HVM', 'Thales Starstreak'],
       published: 'Starstreak: 0.3 to 7 km, and more than 7 km for Starstreak II. Speed is reported as Mach 3 to more than Mach 4. Eight missiles in the launcher and eight more carried.',
-      basis: 'Game range is 7 km, and the magazine and storage are the 8 and 8. Speed is held at 400 m/s, well below the real missile. Its three darts are simplified to one hit. Damage and reload time are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). It has no proximity fuze, but its three darts each get a chance to strike, which is taken to even that out. Its minimum range is the published 300 m (Wikipedia gives 0.3 to 7 km): a drone closer than that is left to something else. Its armoured hull halves what a strike does to it (armour 2): an ASSUMPTION.',
+      basis: 'Game range is 7 km, and the magazine and storage are the 8 and 8. Its three darts are simplified to one hit. Damage and reload time are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). It has contact darts, not a proximity fuze. The game hit envelope and damage rule are unvalidated abstractions, not an equivalent physical model. Its minimum range is the published 300 m (Wikipedia gives 0.3 to 7 km): a drone closer than that is left to something else. Its armoured hull halves what a strike does to it (armour 2): an ASSUMPTION.',
       confidence: 'Secondary references',
       sources: [
         { label: 'GlobalSecurity: Starstreak, 300 m minimum', url: 'https://www.globalsecurity.org/military/world/europe/starstreak-specs.htm' },
@@ -175,15 +177,15 @@ export const UK_SYSTEMS = {
   missile_skysabre: {
     product: 'Sky Sabre (Land Ceptor, CAMM)', variantOf: 'missile_l', size: 'L', name: 'Sky Sabre', short: 'SKS', model: 'missile', modelScale: 1.4, cost: 13000000, shotCost: 1000000, color: 0xaa00ff, role: 'effector', kind: 'missile', published: 25000, muzzleY: 2.2, fire: 'guided',
     health: 30, signature: 0.2, emits: [],
-    engagePolicy: 'fixed-wing', lastDitch: false, // as the large missile: only at tracks named as fixed-wing
-    pk: 0.98, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: 400, magazine: 8, storage: 8, reloadTime: 600, minRange: 1000,
+    engagePolicy: 'fixed-wing', lastDitch: false,
+    pk: 0.98, damage: 100, splash: 40, fuze: 30, cooldown: 5, missileSpeed: projectileSpeed('missile_skysabre'), magazine: 8, storage: 8, reloadTime: 600, minRange: 1000,
     desc: 'The British Army’s medium-range air defence, firing CAMM. It reaches across the whole map, and one launcher takes most of the budget. The real system brings its own Giraffe AMB radar: here you buy sensors separately.',
     sapient: { nodeType: 'NODE_TYPE_KINETIC', subType: ['Missile', 'Active radar'], scan: 'SCAN_TYPE_STEERABLE' },
     ref: {
       class: 'Medium-range surface-to-air missile launcher',
       analogues: ['Sky Sabre', 'MBDA Land Ceptor', 'MBDA CAMM'],
       published: 'MBDA gives CAMM more than 25 km, and other reports 28 km. A launcher holds up to eight missiles. The system’s Giraffe AMB radar is quoted at 120 km.',
-      basis: 'Game range is MBDA’s 25 km. The magazine is the eight-round launcher. Speed is held at 400 m/s, well below the real missile. Storage, reload time and damage are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). CAMM’s minimum range is reported only as under 1 km, so the game takes 1 km, that bound, until a firmer figure is found.',
+      basis: 'Game range is MBDA’s 25 km. The magazine is the eight-round launcher. Storage, reload time and damage are ASSUMPTIONS. Hit chance 0.98 is set by its class, as no rate was found for it: 2 points below NASAMS, the one missile with a published rate (94% in Ukraine). CAMM’s minimum range is reported only as under 1 km, so the game takes 1 km, that bound, until a firmer figure is found.',
       confidence: 'Manufacturer and defence press figures',
       sources: [
         { label: 'Wikipedia: CAMM, under 1 km minimum', url: 'https://en.wikipedia.org/wiki/CAMM_(missile_family)' },

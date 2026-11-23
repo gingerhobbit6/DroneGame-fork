@@ -188,4 +188,3 @@ def test_the_themis_migration_rewrites_saved_vehicle_ids(tmp_path):
     assert db.execute("SELECT spec FROM laydowns").fetchone()[0] == '{"structures": [{"id": "jammer", "vehicle": "themis"}], "name": "a mule track"}'
     assert '"themis"' in db.execute("SELECT spec FROM runs").fetchone()[0] and '"themis"' in db.execute("SELECT commands FROM runs").fetchone()[0]
     assert db.execute("SELECT assets FROM units").fetchone()[0] == '{"vehicles": [{"id": "themis", "count": 2}]}'
-

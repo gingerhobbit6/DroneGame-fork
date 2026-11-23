@@ -38,5 +38,8 @@ export function launchSandboxAttack(w, { type, count, bearingDeg, gap }) {
 
 export function clearSandboxDrones(w) {
   w.state.sbQueue.length = 0;
-  for (const d of w.drones.slice()) { tally(w.ledger.escaped, d.type); logEnd(w, d, 'left'); removeDrone(w, d); } // cleared away, so none stays airborne in the figures
+  for (const d of w.drones.slice()) {
+    if (!d.traffic) { tally(w.ledger.escaped, d.type); logEnd(w, d, 'left'); }
+    removeDrone(w, d);
+  } // traffic is not an escaped attacker
 }

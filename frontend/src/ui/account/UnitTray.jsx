@@ -7,29 +7,40 @@ import { useGame } from '../hooks.js';
 import { PanelHead, SystemCard, dragProps, onKeys } from '../SystemCard.jsx';
 import { remaining, useAccount } from './pack.js';
 import { Movable } from '../Movable.jsx';
+import { VehicleLoadout, firstLoadout, loadoutProblem } from '../VehicleLoadout.jsx';
 
 const LIME = 0xc6ff00;
 const toPlace = (l) => (l.left ? `${l.left} of ${l.count} to place` : `All ${l.count} placed`);
 
-// A vehicle is parked with one of the pack's systems on board, chosen here, and then dragged or clicked like a system.
+// A vehicle consumes one carrier and every selected device, including duplicates.
 function VehicleCard({ game, line, systems, locked }) {
   const fits = systems.filter((l) => carries(line.id, l.id));
-  const [chosen, setChosen] = useState(null);
-  const system = (fits.find((l) => l.id === chosen) ?? fits.find((l) => l.left) ?? fits[0])?.id;
-  const v = PATROL_VEHICLES[line.id], usable = !!system && !locked;
-  const pick = () => { if (usable) game.pickFromTray(system, line.id); };
+  const stock = Object.fromEntries(systems.map(item => [item.id, item.left]));
+  const [mounts, setMounts] = useState(() => firstLoadout(line.id, stock, fits.find(item => item.left)?.id));
+  const system = mounts[0]?.system;
+  const problem = loadoutProblem(line.id, mounts, stock);
+  const v = PATROL_VEHICLES[line.id], usable = !!system && line.left > 0 && !problem && !locked;
+  const isPicked = () => !!system && game.getTool() === system && game.toolVehicle() === line.id && JSON.stringify(game.toolMounts()) === JSON.stringify(mounts);
+  const pick = () => { if (usable) game.pickFromTray(system, line.id, mounts); };
+  const changeMounts = next => {
+    const picked = isPicked();
+    setMounts(next);
+    if (!picked || JSON.stringify(next) === JSON.stringify(mounts)) return;
+    if (loadoutProblem(line.id, next, stock)) game.setTool(system);
+    else game.pickFromTray(next[0].system, line.id, next);
+  };
+  const products = mounts.map(mount => STRUCTURES[mount.system].product).join(', ');
   return (
     <div className="tray-vehicle">
       {fits.length > 0 ? (
-        <label>{v.name} carrying <select aria-label={`What the ${v.name} carries`} value={system} onChange={(e) => setChosen(e.target.value)}>
-          {fits.map((l) => <option key={l.id} value={l.id}>{STRUCTURES[l.id].product}</option>)}
-        </select></label>
+        <VehicleLoadout vehicle={line.id} mounts={mounts} onChange={changeMounts} stock={stock} disabled={locked}
+          labelPrefix={v.name} primaryLabel={`What the ${v.name} carries`} />
       ) : <span className="muted">Nothing in this pack fits on a {v.name}.</span>}
-      <div role="button" tabIndex={0} data-tray-vehicle={line.id} aria-pressed={!!system && game.getTool() === system && game.toolVehicle() === line.id}
-        aria-disabled={!usable || undefined} className={`pick-card tray-line${line.left ? '' : ' used'}`}
-        title={system ? `Drag the ${v.name} with its ${STRUCTURES[system].product} onto the map, or click it and then click the map` : v.desc}
-        onClick={pick} onKeyDown={onKeys(pick)} {...dragProps(game, { system, vehicle: line.id }, usable)}>
-        <b>{v.name}</b>{system && <span className="pick-price">{STRUCTURES[system].product}</span>}
+      <div role="button" tabIndex={0} data-tray-vehicle={line.id} aria-pressed={isPicked()}
+        aria-disabled={!usable || undefined} className={`pick-card tray-line vehicle-pick${line.left ? '' : ' used'}`}
+        title={system ? `Drag the ${v.name} with ${products} onto the map, or click it and then click the map` : v.desc}
+        onClick={pick} onKeyDown={onKeys(pick)} {...dragProps(game, { system, vehicle: line.id, mounts }, usable)}>
+        <b>{v.name}</b>{system && <span className="vehicle-products">{mounts.map(mount => <span key={mount.slot}>{STRUCTURES[mount.system].product}</span>)}</span>}
         <span className="tray-left">{line.count == null ? 'Click it, then click the map' : toPlace(line)}</span>
       </div>
     </div>
@@ -68,7 +79,7 @@ export function UnitTray({ withWizard }) {
       {left.vehicles.length > 0 && (
         <>
           <p className="opt-h">Vehicles</p>
-          <p className="muted">Each is parked with a system from this pack on board, raised to its mast height. Vehicles in the patrol&apos;s column count too.</p>
+          <p className="muted">Fit each named position from the available kit. One fitted vehicle counts once, including vehicles in the patrol&apos;s column.</p>
           <div className="pick-list">
             {left.vehicles.map((l) => <VehicleCard key={l.id} game={game} line={l} systems={systems} locked={locked} />)}
           </div>
@@ -84,12 +95,12 @@ export function UnitTray({ withWizard }) {
 export function VehiclePicker({ withWizard }) {
   const game = useGame(), unit = useAccount()?.activeUnit, locked = game.sim.designLocked();
   const left = unit ? remaining(unit.assets, game.sim) : null;
-  const systems = left ? left.systems.filter((l) => STRUCTURES[l.id]) : TOOLBAR.flatMap((g) => g.classes).map((id) => ({ id, left: 1 }));
+  const systems = left ? left.systems.filter((l) => STRUCTURES[l.id]) : TOOLBAR.flatMap((g) => g.classes).map((id) => ({ id, left: 4 }));
   const vehicles = left ? left.vehicles : Object.keys(PATROL_VEHICLES).map((id) => ({ id, left: 1 }));
   return (
     <Movable id="tool-picker" title="Vehicles" className={`panel${withWizard ? ' with-wizard' : ''}`} role="region" aria-label="Park a vehicle with a system on board">
       <PanelHead title="Vehicles" color={0xd99a00} onHide={() => game.openCatalogue('vehicles', false)} />
-      <p className="pick-hint">Choose what each carries, then drag it onto the map, or click it and then click the map. Its system is raised to the vehicle&apos;s mast height. Place another system on a parked vehicle to add it, up to three.</p>
+      <p className="pick-hint">Fit each named equipment position, then drag the vehicle onto the map, or click it and then click the map. Larger installations reserve nearby positions. Each device keeps its mounting height.</p>
       {vehicles.length ? <div className="pick-list">{vehicles.map((l) => <VehicleCard key={l.id} game={game} line={l} systems={systems} locked={locked} />)}</div>
         : <p className="muted">Your pack has no vehicles. Add them from your profile.</p>}
     </Movable>

@@ -4,7 +4,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGame } from '../src/game.js';
-import { MOUNTS, PATROL, PATROL_VEHICLES, resetAllFigures } from '../src/sim/config/index.js';
+import { ESCORT_CARRIERS, MOUNTS, PATROL, PATROL_VEHICLES, mountsOf, resetAllFigures } from '../src/sim/config/index.js';
 import { GameContext } from '../src/ui/hooks.js';
 import { ZonePanel } from '../src/ui/ZonePanel.jsx';
 import { AccountContext } from '../src/ui/account/pack.js';
@@ -24,23 +24,35 @@ beforeEach(() => {
 afterEach(() => { cleanup(); resetAllFigures(); });
 
 describe('the patrol column', () => {
+  it('offers all ten carriers and filters closed surveillance bodies to compatible systems', () => {
+    show();
+    expect([...$('[aria-label="Vehicle 1"]').options].map(option => option.value).sort()).toEqual(Object.keys(ESCORT_CARRIERS).sort());
+    fireEvent.change($('[aria-label="Vehicle 2"]'), { target: { value: 'van' } });
+    cleanup(); show();
+    expect(column()[1]).toMatchObject({ vehicle: 'van', mounts: [{ slot: 'primary', system: 'rf' }] });
+    const systems = [...$('[aria-label="What vehicle 2 carries"]').options].map(option => option.value);
+    expect(systems).toContain('interceptor');
+    expect(systems).not.toContain('gun_hmg');
+    expect(systems).not.toContain('missile_s');
+  });
+
   it('lists the default column and swaps a vehicle, keeping to what it can carry', () => {
     show();
     expect(column()).toEqual(PATROL.foot.column);
-    fireEvent.change($('[aria-label="Vehicle 2"]'), { target: { value: 'themis' } }); // the Rapid Ranger is too heavy for a THeMIS
+    fireEvent.change($('[aria-label="Vehicle 2"]'), { target: { value: 'themis' } }); // the Rapid Ranger is too heavy for a Mule
     expect(column()[1].vehicle).toBe('themis');
-    expect(MOUNTS[column()[1].system]).toBeLessThanOrEqual(PATROL_VEHICLES.themis.carries);
+    expect(MOUNTS[mountsOf(column()[1])[0].system]).toBeLessThanOrEqual(PATROL_VEHICLES.themis.carries);
   });
 
   it('changes what a vehicle carries, adds a vehicle and removes one', () => {
     show();
     fireEvent.change($('[aria-label="What vehicle 1 carries"]'), { target: { value: 'jammer_jupiter' } });
-    expect(column()[0].system).toBe('jammer_jupiter');
+    expect(mountsOf(column()[0])[0].system).toBe('jammer_jupiter');
     fireEvent.click($('#escort-add'));
     expect(column()).toHaveLength(3);
-    expect(column()[2]).toMatchObject({ vehicle: 'themis', system: 'gun_hmg' });
+    expect(column()[2]).toMatchObject({ vehicle: 'themis', mounts: [{ slot: 'primary', system: 'gun_hmg' }] });
     fireEvent.click($('[aria-label="Remove vehicle 1"]'));
-    expect(column().map((e) => e.system)).toEqual(['missile_rr', 'gun_hmg']);
+    expect(column().flatMap(entry => mountsOf(entry).map(mount => mount.system))).toEqual(['missile_rr', 'gun_hmg']);
     expect(game.sim.structures.map((s) => s.def.id).sort()).toEqual(['gun_hmg', 'missile_rr']);
   });
 
@@ -54,11 +66,18 @@ describe('the patrol column', () => {
 
 describe('the patrol column with a deployment pack', () => {
   const withPack = (vehicles) => render(
-    <AccountContext.Provider value={{ activeUnit: { id: 1, name: '1 Troop', assets: { systems: [], vehicles, people: [] } } }}>
+    <AccountContext.Provider value={{ activeUnit: { id: 1, name: '1 Troop', assets: { systems: Object.keys(MOUNTS).map(id => ({ id, count: 10 })), vehicles, people: [] } } }}>
       <GameContext.Provider value={game}><ZonePanel onClose={() => {}} /></GameContext.Provider>
     </AccountContext.Provider>,
   );
   const options = (label) => [...$(`[aria-label="${label}"]`).options].map((o) => o.textContent);
+
+  it('adds a surveillance van with a compatible sensor when that is the spare vehicle', () => {
+    withPack([{ id: 'van', count: 1 }]);
+    fireEvent.click($('#escort-add'));
+    expect(column()).toHaveLength(3);
+    expect(column()[2]).toMatchObject({ vehicle: 'van', mounts: [{ slot: 'primary', system: 'rf' }] });
+  });
 
   it("takes only the pack's vehicles, as many as it has", () => {
     const pack = [{ id: 'hilux', count: 1 }, { id: 'patria', count: 1 }]; // the default column uses both

@@ -19,6 +19,11 @@ What is still open now the rebuild to React, FastAPI and SQLite is on `main`. De
 
 Full detail is in `docs/MASTER_IMPLEMENTATION_PLAN.md`.
 
+- [x] Integrate the Blender collection into live play and replay, with reduced assets, bounded loading, all seven new carriers, typed projectiles and crewed transit traffic. See [Live model integration](LIVE_MODEL_INTEGRATION.md).
+- [x] Add Civilian, Grey zone, Wartime and Custom airspace, including independent birds and friendly transits, route limits and non-hostile loss counts.
+- [x] Define named sensor/effector positions for all ten configurable carriers, with compatibility, clearance reservations, inventory and matching live/replay models. See `VEHICLE_MOUNTING.md`.
+- [ ] Benchmark large populations and detailed battles on target hardware, then tune shadow/population levels if needed.
+
 **Feature A: configurable sensors and jammers**
 
 - [x] A1: per-unit definitions and kind checks, with digests unchanged
@@ -132,8 +137,8 @@ Full detail is in `docs/MASTER_IMPLEMENTATION_PLAN.md`.
 - [ ] Hit chance: 5 of 17 rest on a reported figure (NASAMS, Sting, DroneHunter, P1-SUN, Gepard). The Paladin's 1.0 and the Gepard's 0.4 come from the same Gepard crew reports, which needs a look, and the Paladin's 300 m/s round is about a quarter of the other 30 to 35 mm guns
 - [x] Missiles have a minimum range (`minRange`): Starstreak's published 300 m, CAMM's reported "under 1 km" taken as 1 km, and 300 m or 1 km by class for the rest. A missile leaves a closer drone to something else
 - [ ] No effector has a ceiling: reach is still a sphere round the system, so interceptor drones can climb to a Geran at 2 to 4 km, and the range rings do not show a missile's dead zone inside its minimum range
-- [ ] Starstreak, NASAMS, Rapid Ranger and Sky Sabre are capped at 400 m/s, well below the real missiles. Guns now fly at 840 to 1,175 m/s and hit, so the reason for the cap needs checking
-- [ ] The P1-SUN flies at 80 m/s, copied from the Sting, though its own source gives 310 km/h (about 86 m/s)
+- [x] Replace the obsolete 400 m/s missile cap with qualified public speed references and verify swept collision at the higher speeds. Flight acceleration, coast and moving-target relative collision remain approximations; see `PROJECTILE_ASSETS_AND_SPEEDS.md`.
+- [x] Give P1-SUN its own 310 km/h (86.1 m/s) reference from the photographed SkyFall exhibit placard, with variant and claim qualifications.
 - [ ] Heights are reported for only about 7 of 30 real drones, and warheads are assumed or unverified for the Matrice 30T, Matrice 300, EVO Max 4T, Agras T30, ASN-301 and Skywalker. No range is published for the AUDS jammer or the K-CEMA Jupiter
 - [ ] The Skywalker is drawn at 0.35 m, its type's size, as its own span is not public; a Skywalker X8 is 2.1 m. Lancet-3's 1 m span is assumed and its length taken as 1.65 times that
 
@@ -226,6 +231,15 @@ Full detail is in `docs/MASTER_IMPLEMENTATION_PLAN.md`.
 - [x] Every box can be dragged by its title bar and shrunk to it (`ui/Movable.jsx`): the HUD, the toolbar, the controls, the overview map, the timeline, the SAPIENT panel, the unit panel, the map panel and note, the area panel, the attack mix, the system lists, the ground view bar, Tuning, the legend (starts shrunk), engagement requests and the end card. With its button focused, the arrow keys move it, Shift for bigger steps, and Home puts it back, as a double-click does. The wizard and the sandbox kept their own
 - [x] Drone trails, a switch in the controls: every drone draws a line of where it has flown, the real drone with the truth overlay on, its track without, so the switch shows nothing the system does not know (`render/trail.js`)
 - [ ] Jamming time in the statistics is for the whole run, even when one wave is chosen; jamming kills are credited to the jammer type that would crash the drone soonest; a laser has no hit rate
+
+**Future work**
+
+- [ ] **Vehicles that move between positions for on-station periods** (on hold, 15 November 2026). In station mode, each vehicle would cycle between its own positions, staying on station for a while and then driving to the next, so the enemy's picture of where it is goes stale. Today a parked vehicle never moves (only a patrol's column does, in `sim/patrol.js`). To decide first:
+  - **Where it lives:** the game and the lab together, or a lab switch first to see if it pays off.
+  - **What triggers a move:** a timer, staggered so some vehicles stay up and coverage holds; a timer for all at once; after firing (shoot and scoot); or whichever comes first.
+  - **What works on the move:** sensors on and weapons off (masts down, shorter reach; jammers work, as in a patrol), everything off, or everything on.
+  - **What the enemy knows:** where the target was at launch, updated only while a spotter (Orlan, Mohajer) sees it; an older reconnaissance picture; or always live. Drones that home on radars or radios would still follow live emissions.
+  - **Needed whichever is chosen:** strike drones home on a system's live position (`pickTarget` and `plainAim` in `sim/targeting.js`), and a strike that reaches its aim damages the chosen system wherever it now stands (`hitStructure`, called from `sim/drones.js`). A strike should land on the spot and only damage what is within its blast. Score it on the team sheet (`frontend/tools/lab/teams.mjs`), with a raid that sends its sensor-hunting drones first, as moving should matter most against those.
 
 ## Known limits to fix if they start to matter
 

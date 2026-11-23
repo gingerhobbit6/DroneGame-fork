@@ -4,6 +4,7 @@
 // and confidence of each.
 
 import * as THREE from 'three';
+import { PATROL_VEHICLES } from '../sim/config/patrol.js';
 
 const NATO_GREEN = 0x4d5a3c, SAND = 0xc2a97d, LIGHT_GREY = 0xa7abad, DARK_GREY = 0x3e4246;
 
@@ -38,7 +39,7 @@ const DRONES = {
 
 export const paintOf = (def) => (def.kind ? SYSTEMS[def.id] ?? SYSTEMS[def.variantOf] ?? LIGHT_GREY
   : DRONES[def.id] ?? DRONES[def.variantOf] ?? (def.model === 'quad' ? DARK_GREY : LIGHT_GREY));
-export const vehiclePaintOf = (def) => VEHICLES[def.id] ?? NATO_GREEN;
+export const vehiclePaintOf = (def) => PATROL_VEHICLES[def.vehicle]?.paint ?? VEHICLES[def.id] ?? NATO_GREEN;
 
 // A faint studio reflection on the models only, made by game-view.js, which has the renderer; without one they are simply lit.
 let env = null;

@@ -1,7 +1,7 @@
 // Deployment packs: a military unit and the real systems, vehicles and people assigned to it, kept on the player's profile.
 // The ids match Echelon in backend/app/account_schemas.py, whose tests read this file. A pack's vehicles are PATROL_VEHICLES.
 
-import { MOUNTS, PATROL_VEHICLES } from './patrol.js';
+import { carriesMount } from './vehicle-mounts.js';
 
 export const ECHELONS = {
   fireteam: { name: 'Fire team', desc: 'Four soldiers, often with one handheld system.' },
@@ -15,6 +15,6 @@ export const ECHELONS = {
 };
 
 // Whether a vehicle can carry a system, parked or in a patrol.
-export const carries = (vehicle, id) => Object.hasOwn(PATROL_VEHICLES, vehicle ?? '') && Object.hasOwn(MOUNTS, id) && MOUNTS[id] <= PATROL_VEHICLES[vehicle].carries;
+export const carries = carriesMount;
 
 export const UNIT_LIMITS = { lines: 40, count: 50, peopleGroups: 20 }; // MAX_UNIT_LINES, MAX_UNIT_COUNT and the people limit in account_schemas.py

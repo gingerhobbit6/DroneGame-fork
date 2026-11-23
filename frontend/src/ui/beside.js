@@ -26,5 +26,10 @@ export function placeBeside(el, anchor, side = 'right', { gap = 10, stretch = fa
 
 // The same, each time any of `deps` changes, for the pane with id `id`.
 export function useBeside(id, anchor, side, deps, opts) {
-  useLayoutEffect(() => { placeBeside(document.getElementById(id), anchor, side, opts); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const place = () => placeBeside(document.getElementById(id), anchor, side, opts);
+    place();
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -6,10 +6,9 @@
 // independent test results. Edit freely, or use the in-game Tuning panel.
 
 // Stored with saved laydowns and runs. Raise it when a change means old saves no longer replay the same.
-export const GAME_VERSION = '0.21.0';
-// The game's own name and version, shown on the login page and the profile hub. GAME_VERSION above is the rules version, which saved
-// laydowns and replays check, so it changes only when the rules do.
-export const PRODUCT = { name: 'Bombadil', version: '1.0.0' };
+export const GAME_VERSION = '0.24.0'; // Bombadil, camera haze, named vehicle mounts and air traffic.
+// Product identity is separate from the rules version checked by saved laydowns and replays.
+export const PRODUCT = { name: 'Bombadil', version: '1.1.0' };
 
 export const WORLD = {
   metresPerUnit: 20,     // 3D scene scale: 1 scene unit = this many metres
@@ -79,6 +78,7 @@ export const SENSING = {
   refSize: 0.35,         // m, a small quadcopter
   pdEdge: 1.35, pdSlope: 6,
   rangeCap: 2.2,         // detections beyond this many "reaches" are ignored
+  visibility: 23000,     // m, clear-air meteorological visibility, the standard "clear" atmosphere: haze limits how far a camera sees a big drone (site-range.js hazeLimit)
   clutterPenalty: 0.3,   // detection chance multiplier for a low flyer inside radar ground clutter
   clutterSpeed: 5,       // m/s: a radar's Doppler filter loses a low flyer in ground clutter only below this speed. An ASSUMPTION;
                          // drone radars are Doppler radars, so a drone moving faster stands out from the still ground

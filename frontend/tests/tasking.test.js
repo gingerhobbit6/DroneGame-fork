@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSimulation } from '../src/sim/simulation.js';
 import { FUSION } from '../src/sim/config/index.js';
+import { createTasking } from '../src/sim/network/tasking.js';
 import { hereU, u } from '../src/sim/units.js';
 import { JAMMERS, LASERS, MIXED, setUp } from './support/scenarios.js';
 
@@ -56,25 +57,45 @@ describe('sharing out the effectors', () => {
   }, 120000);
 
   it('lets a refused effector try another track in the same pass, and leaves the refused track open', () => {
-    const refusedAt = new Map(), second = [];
-    let step = -1;
-    setUp(sim, { seed: '1', laydown: MIXED });
-    sim.state.warnedWire = true;
-    const listen = (e) => {
-      const now = sim.stepCount();
-      if (now !== step) { step = now; refusedAt.clear(); }
-      if (e.type === 'task_ack' && e.msg.task_ack.task_status === 'TASK_STATUS_REJECTED') refusedAt.set(e.msg.node_id, now);
-      if (e.type === 'task' && e.msg.task.command?.request === 'Engage' && refusedAt.get(e.msg.destination_id) === now) second.push(now);
+    // Arrange a refusal explicitly. A seeded battle happened to exercise this
+    // before the speed correction, but its firing order is not the contract.
+    const effector = (id, shotCost) => ({
+      nodeId: id, name: id, pos: { x: 0, y: 0, z: 0 }, task: null,
+      rejected: new Map(), denied: new Set(),
+      def: { role: 'effector', kind: 'gun', range: 4000, missileSpeed: 1000, pk: 1, shotCost },
+    });
+    const cheap = effector('cheap', 10), backup = effector('backup', 20);
+    const tracks = [2000, 2500].map((east, i) => ({
+      id: `track-${i}`, short: `T${i}`, status: 'confirmed', speed: 20,
+      airframe: 'Multirotor', est: { east, north: 0, up: 100 }, drone: { id: `drone-${i}` },
+    }));
+    const attempts = [], messages = [];
+    const core = {
+      ctx: {
+        expected: () => ['fpv'], roundsCover: () => false,
+        acceptTask(s, drone) {
+          attempts.push([s.nodeId, drone.id]);
+          return s === cheap && drone === tracks[0].drone
+            ? { ok: false, reasons: ['temporary local obstruction'] } : { ok: true };
+        },
+      },
+      mpu: () => 20, T: () => 17,
+      nodes: new Map([cheap, backup].map(s => [s.nodeId, s])),
+      tracker: { tracks: new Map(tracks.map(tr => [tr.id, tr])) },
+      fusion: { nodeId: 'fusion' },
+      send(msg) { messages.push(msg); return { dropped: false, delay: 0 }; },
+      distToTrack: () => 1000, siteDist: tr => tr.est.east,
     };
-    sim.bus.listeners.add(listen);
-    try {
-      for (let w = 0; w < 4 && !sim.state.over; w++) {
-        sim.commands.startWave();
-        for (let n = 0; sim.state.waveActive && !sim.state.over && n < 60000; n++) sim.step();
-      }
-    } finally { sim.bus.listeners.delete(listen); }
-    expect(second.length).toBeGreaterThan(0); // before, a refusal cost the effector the whole pass
-  }, 120000);
+    const tasks = createTasking(core, { raiseAlert() {} }, { sendStatus() {} },
+      () => ({ pending: [], needsApproval: () => false }), () => tracks);
+    tasks.tasking(); // one pass, at one fixed simulation time
+    expect(attempts).toEqual([['cheap', 'drone-0'], ['cheap', 'drone-1'], ['backup', 'drone-0']]);
+    expect(cheap.task.trackId).toBe('track-1');
+    expect(backup.task.trackId).toBe('track-0');
+    expect(cheap.rejected.get('track-0')).toBeGreaterThan(17);
+    expect(messages.filter(msg => msg.task_ack).map(msg => msg.task_ack.task_status))
+      .toEqual(['TASK_STATUS_REJECTED', 'TASK_STATUS_ACCEPTED', 'TASK_STATUS_ACCEPTED']);
+  });
 });
 
 describe('the dearest missiles', () => {

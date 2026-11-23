@@ -265,7 +265,7 @@ table.mini i { display: inline-block; width: 9px; height: 9px; border-radius: 50
 #status { font-size: 12px; color: #9fb2cf; }
 #status .warn { color: #ffb74d; }
 
-#toolbar { display: flex; flex-direction: column; gap: 3px; padding: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+#toolbar { display: flex; flex-direction: column; gap: 3px; padding: 6px; flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
 /* Remove stands apart from the kit above it: a gap and a rule, and red, as it takes a system off the map */
 #tool-sell { position: sticky; bottom: -6px; flex-shrink: 0; z-index: 1; margin-top: 10px; background: #2a1820; border-color: #5e3440; border-left-color: #e57373;
   box-shadow: 0 -10px 0 rgba(12, 20, 34, 0.96); }

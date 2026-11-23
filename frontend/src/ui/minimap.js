@@ -71,7 +71,7 @@ export function createMinimap(sim, canvas, camera, controls) {
         const [x, y] = mmXY(d.pos.x * mpu, d.pos.z * mpu);
         if (x < 0 || y < 0 || x > w || y > w) continue;
         g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2);
-        g.fillStyle = d.detected ? hexCss(d.def.color) : '#6b7686'; g.fill();
+        g.fillStyle = d.neutral ? (d.allegiance === 'friendly' ? '#80c9ff' : '#a5d6a7') : d.detected ? hexCss(d.def.color) : '#6b7686'; g.fill();
       }
     }
     // the camera's view

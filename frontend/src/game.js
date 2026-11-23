@@ -2,11 +2,9 @@
 
 import * as THREE from 'three';
 import { DRONES, WORLD } from './sim/config/index.js';
-import { cleanSettings, fieldsFor, setSetting, unitDef } from './sim/unit-config.js';
 import { predictRange, usesPath } from './sim/site-range.js';
 import { terrainState } from './sim/terrain.js';
 import { createSimulation, SIM_STEP } from './sim/simulation.js';
-import { onVehicle } from './sim/laydown.js';
 import { createGameView } from './render/game-view.js';
 import { hereU } from './sim/units.js';
 import { PLACING_PICK_PX, createPlacement, pickDrone, pickStructure, selectionFrom, slideToShow } from './render/placement.js';
@@ -17,6 +15,7 @@ import { createRunSaver } from './api/run-saver.js';
 import { addZonePoint } from './zone.js';
 import { patrolClicker } from './patrol-draw.js';
 import { createTools } from './tools.js';
+import { createLoadouts } from './game-loadouts.js';
 import { createPackStore } from './api/pack-store.js';
 import { parseWorldId } from './sim/world-pack.js';
 
@@ -98,7 +97,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   // A card let go over the map: a system is placed like a click with it picked, and a group of people where it fell.
   function dropAt(item, x, z) {
     if (item.system) {
-      tools.use(item.system, item.vehicle);
+      tools.use(item.system, item.vehicle, item.mounts);
       groundClick(x, z);
     } else if (state.started && !state.over) {
       refusal = commands.placePeople(x, z, item.people.count, item.people.protection);
@@ -107,24 +106,11 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
     tools.endDrag();
   }
 
-  // The settings the next system of each type is placed with, chosen in the toolbar's list.
-  const loadouts = {};
-  const loadoutFor = (id) => (loadouts[id] ??= {});
-  function setLoadout(id, field, value) {
-    if (fieldsFor(id).includes(field)) setSetting(loadoutFor(id), field, id, value);
-    if (placement) placement.refresh(); // the preview judges the new price
-    bump();
-  }
-  // A deployed pack's lines: each system is placed with the settings its line holds, or the catalogue's. With no pack (null), the
-  // systems the last one set go back to the catalogue's settings, and its price.
-  let fromPack = [];
-  function usePackLoadouts(lines) {
-    for (const id of fromPack) delete loadouts[id];
-    fromPack = (lines ?? []).map((l) => l.id);
-    for (const l of lines ?? []) loadouts[l.id] = cleanSettings(l.id, l.settings);
-    if (placement) placement.refresh();
-    bump();
-  }
+  const loadouts = createLoadouts(() => { placement?.refresh(); bump(); });
+  const { loadoutFor, setLoadout, usePackLoadouts } = loadouts;
+  const vehicleLoadout = () => tools.vehicle() ? {
+    vehicle: tools.vehicle(), mounts: loadouts.assignments(tools.get(), tools.vehicle(), tools.mounts()),
+  } : null;
   // With a pack's kit, a hotkey opens its kind's list of what the pack holds rather than picking a system to place.
   const cycleTool = (group) => (sim.state.kit ? tools.openCatalogue(group.kind, true) : tools.cycle(group));
 
@@ -147,7 +133,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   // The picked system, with the settings and vehicle chosen for it, however the spot was given. Returns why it was refused, or null.
   function placeSystem(x, z) {
     const tool = tools.get(), loadout = Object.keys(loadoutFor(tool)).length ? { ...loadoutFor(tool) } : undefined, vehicle = tools.vehicle();
-    refusal = vehicle ? commands.place(tool, x, z, loadout, vehicle) : loadout ? commands.place(tool, x, z, loadout) : commands.place(tool, x, z);
+    refusal = vehicle ? commands.placeVehicle(vehicle, x, z, vehicleLoadout().mounts) : loadout ? commands.place(tool, x, z, loadout) : commands.place(tool, x, z);
     return refusal;
   }
 
@@ -183,6 +169,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   function putDown(x, z) { const s = view.moving; tools.use(null); view.moving = null; refusal = s ? commands.move(s, x, z) : null; toast(refusal || 'Moved, with its settings, wiring and name'); }
   function lookFrom(s) { view.eye = s ?? null; bump(); } // the ground view from this system's mast, or back to the map
   function selectDrone(d) { view.drone = d; if (!d) view.follow = false; bump(); } // view state too
+  sim.on('trafficPreview', d => { selectDrone(d); view.truth = view.follow = true; setSpeed(0); gameView?.inspectAircraft(d); });
   function getSelected() { // sold or destroyed systems drop out of the list
     if (view.selected && !sim.structures.includes(view.selected)) view.selected = null;
     return view.selected;
@@ -220,7 +207,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   }
 
   // Starting wave 1 rebuilds every system, with a new id and perhaps a new callsign. Only its position is sure to be the same.
-  const rebuilt = (was) => was && sim.structures.find((s) => s.def.id === was.def.id && s.pos.x === was.pos.x && s.pos.z === was.pos.z) || null;
+  const rebuilt = (was) => was && sim.structures.find((s) => s.def.id === was.def.id && s.def.carrierId === was.def.carrierId && s.def.mountSlot === was.def.mountSlot && s.pos.x === was.pos.x && s.pos.z === was.pos.z) || null;
 
   // when the fusion node asks the operator to authorise an engagement, stop the clock so there is time to decide
   let pausedForApproval = false, simAcc = 0;
@@ -289,11 +276,13 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
     gameView = createGameView(canvas, labelLayer, sim, mapSource, toast);
     placement = createPlacement({
       scene: gameView.scene, camera: gameView.camera, canvas, sim,
-      getTool: tools.get, defFor: (id) => unitDef(id, cleanSettings(id, onVehicle(id, loadoutFor(id), tools.vehicle()))), onGroundClick: groundClick, onSelect: mapClick, onDrop: dropAt,
+      getTool: tools.get, defFor: id => loadouts.definition(id, tools.vehicle(), tools.mounts()), getLoadout: vehicleLoadout, assets: gameView.assets,
+      onGroundClick: groundClick, onSelect: mapClick, onDrop: dropAt,
       onDoubleClick: gameView.zoomInOn,
     });
     replay = createReplay({
-      scene: gameView.scene, rec: sim.rec, labels: gameView.labels, assets: gameView.assets,
+      scene: gameView.scene, rec: sim.rec, labels: gameView.labels,
+      assets: gameView.assets, camera: gameView.camera,
       getStructures: () => sim.structures, labelOf: gameView.structures.labelOf, hideLive: gameView.hideLive,
       getLastSpeed: () => clock.lastSpeed, ...reviewClock,
     });
@@ -304,7 +293,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   return {
     packs, loadPack, ensureWorld, mapSource, cursor: () => placement?.cursor() ?? null,
     sim, commands, clock, setSpeed, reviewClock, subscribe, getTick, bump, attach, debug, api, saver, storage, pageClosing,
-    getTool: tools.get, toolVehicle: tools.vehicle, setTool, startMove, toolChoice: tools.choice, cycleTool, loadoutFor, setLoadout, usePackLoadouts, placeSystem, lastRefusal: () => refusal, select, getSelected, selectDrone, lookFrom, reveal,
+    getTool: tools.get, toolVehicle: tools.vehicle, toolMounts: tools.mounts, setTool, startMove, toolChoice: tools.choice, cycleTool, loadoutFor, setLoadout, usePackLoadouts, placeSystem, lastRefusal: () => refusal, select, getSelected, selectDrone, lookFrom, reveal,
     catalogue: tools.catalogue, openCatalogue: tools.openCatalogue, pickFromTray: tools.pickFromTray, startDrag: tools.startDrag, endDrag: tools.endDrag, dropAt,
     toast, onToast(fn) { toastListeners.add(fn); return () => toastListeners.delete(fn); },
     onFrame(fn) { frameListeners.add(fn); return () => frameListeners.delete(fn); },

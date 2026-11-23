@@ -31,7 +31,8 @@ describe('the rule check', () => {
   it('knows what a vehicle can carry', () => {
     expect(problem(one('gun_hmg', 'radar_s', 'interceptor_p1'))).toBeNull();
     expect(problem(one('gun_hmg', 'gun_hmg', 'gun_hmg', 'gun_hmg'))).toMatch(/more than 3 systems/);
-    expect(problem(one('acoustic'))).toMatch(/acoustic is not vehicle-mountable/);
+    expect(problem(one('acoustic'))).toBeNull(); // the shared carrier catalogue now includes acoustic sensors
+    expect(problem(one('laser'))).toMatch(/laser is not vehicle-mountable/);
     expect(problem(one('gun_gepard'))).toBeNull();
     expect(problem(one('gun_gepard', 'gun_hmg'))).toMatch(/rides alone/);
     expect(problem(one('missile_paladin', 'gun_hmg'))).toBeNull();

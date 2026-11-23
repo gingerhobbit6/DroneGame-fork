@@ -1,7 +1,7 @@
 // Deployment packs: what one holds, what it costs, and how much of it is already on the map.
 
 import { createContext, useContext } from 'react';
-import { STRUCTURES, UNIT_LIMITS } from '../../sim/config/index.js';
+import { STRUCTURES, UNIT_LIMITS, carrierCounts, vehicleId } from '../../sim/config/index.js';
 import { unitCost } from '../../sim/unit-config.js';
 
 // The signed-in account, for panels inside the game. Null in tests and anywhere outside the login gate.
@@ -41,6 +41,11 @@ export const withSettings = (lines, id, settings) => lines.map((l) => (l.id !== 
 
 // How many of each system the pack holds, which is all the game lets you place while it is deployed.
 export const kitOf = (assets) => Object.fromEntries(assets.systems.filter((l) => STRUCTURES[l.id]).map((l) => [l.id, l.count]));
+export const vehiclesOf = assets => assets.vehicles.reduce((counts, line) => {
+  const id = vehicleId(line.id);
+  counts[id] = (counts[id] ?? 0) + line.count;
+  return counts;
+}, {});
 
 // How many of each system, people group and vehicle are still to place, counting what is on the map now. A vehicle counts
 // whether it is parked or in the patrol's column.
@@ -57,8 +62,7 @@ export function remaining(assets, sim) {
     if (at >= 0) groups.splice(at, 1);
     return { ...g, left: at < 0 ? 1 : 0 };
   });
-  const onVehicles = {};
-  for (const s of sim.structures) if (s.def.vehicle && !s.def.rider) onVehicles[s.def.vehicle] = (onVehicles[s.def.vehicle] ?? 0) + 1; // a vehicle, not each system on it
-  const vehicles = assets.vehicles.map((l) => ({ ...l, left: l.count - Math.min(onVehicles[l.id] ?? 0, l.count) }));
+  const onVehicles = carrierCounts(sim.structures);
+  const vehicles = assets.vehicles.map((l) => ({ ...l, id: vehicleId(l.id), left: l.count - Math.min(onVehicles[vehicleId(l.id)] ?? 0, l.count) }));
   return { systems, people, vehicles };
 }

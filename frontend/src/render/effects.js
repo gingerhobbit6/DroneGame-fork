@@ -44,7 +44,7 @@ const LOOK = {
 const rnd = (s) => (Math.random() * 2 - 1) * s;
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color(), _w = new THREE.Color();
 
-export function createEffects(scene, sim, camera, assets) {
+export function createEffects(scene, sim, camera, assets, emitterPosition = () => false) {
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; // short effects and no debris
   const smoke = createParticles(scene, 'smoke', POOLS.smoke, THREE.NormalBlending, calm ? 0.4 : 1);
   const glow = createParticles(scene, 'glow', POOLS.glow, THREE.AdditiveBlending, calm ? 0.4 : 1);
@@ -92,7 +92,7 @@ export function createEffects(scene, sim, camera, assets) {
     const kind = m.def.kind, gun = kind === 'gun', from = new THREE.Vector3();
     let best = null, bd = m.vel.lengthSq(); // its launcher is the nearest of its kind within a second's flight
     for (const s of sim.structures) if (s.def === m.def && s.pos.distanceToSquared(m.pos) < bd) { bd = s.pos.distanceToSquared(m.pos); best = s; }
-    if (best) muzzle(best, from); else from.copy(m.pos);
+    if (best) { if (!emitterPosition(best, from)) muzzle(best, from); } else from.copy(m.pos);
     const st = { gun, smoky: !gun && kind !== 'interceptor', from, last: from.clone(), mesh: null, seen: 0 }, g = grow(from);
     if (gun) glow.spawn(LOOK.muzzle, from.x, from.y, from.z, 0, 0, 0, g);
     else if (st.smoky) {
@@ -159,7 +159,7 @@ export function createEffects(scene, sim, camera, assets) {
       st.mesh.scale.setScalar((st.smoky ? 1 : 0.6) * unit); // true size up close
       st.mesh.position.copy(m.pos);
       st.mesh.lookAt(_v.copy(m.pos).add(m.vel));
-      const detail = st.detail.sync({ id: PROJECTILE_MODEL_IDS[m.def.id], position: m.pos, camera,
+      const detail = st.detail.sync({ id: PROJECTILE_MODEL_IDS[m.def.id], position: m.pos, camera, scale: unit / SYSTEM_UNIT_M,
         enabled: view.replayT == null, seconds: real });
       if (detail) {
         st.mesh.visible = false;

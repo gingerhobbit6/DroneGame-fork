@@ -872,7 +872,7 @@ Tests cover behaviour that could really break. Coverage thresholds go in the con
 A read-through of the sensor, effector, drone, radio terrain and SAPIENT models. The ticked items are done. The rest are candidates from the audit, not yet agreed.
 
 - [x] Guns and beam-riding missiles (`beamRider`: `missile_rr`, `missile_hvm`) need a clear line of sight from the muzzle to accept a task and to fire, and a beam-rider misses if the line is lost before it arrives. Range rings and the Range panel follow.
-- [ ] Add confusers: birds and neutral aircraft that form tracks, and classification that can be wrong.
+- [x] Add confusers: birds and neutral aircraft that form tracks, and classification that can be wrong (0.22.0).
 - [ ] Let your own jammers affect your own radio-controlled interceptor drones.
 - [x] Give an RF detector's open-field reach a frequency term: `bandReach` in `sim/rf-model.js` scales it by wavelength against the 2.4 GHz control link its range is quoted for, with a video sender 5 dB louder. Reference digests recorded again.
 - [x] Sample radio paths at up to 256 points, not 64, so every 20 m cell is looked at out to 5.1 km. Reading every cell on longer paths gave the same mean ranges to three figures and cost up to twice as much again, so it was not done.
@@ -926,6 +926,115 @@ A review of the workflow and the SAPIENT panel, played by hand as a new player o
   - The approval card has no range, no "show me" and no countdown.
   - Refusals only toast, for 2.6 seconds, one at a time.
   - "Clear map" on the results card is one click; Remove takes the nearest system within 150 m and says nothing; an unsaved laydown is lost when the page reloads.
+
+## Apache Blender asset study, 15 November 2026
+
+- [x] Build an original AH-64E-inspired model in Blender with embedded PBR textures, editable source and independently animated rotors.
+- [x] Add an isolated Three.js inspection page at `/apache.html`, included in development and production builds.
+- [x] Compare the first render with Boeing's real AH-64E and Version 6.5 photographs; revise the nose sensors, canopy, armoured cheeks, exhausts, tail, gear, radar and finish.
+- [x] Check export geometry, rotor axes, shared resource disposal, portrait framing and failure recovery. 447 focused/boundary tests, Blender generation and Vite build pass.
+- [x] Inspect desktop and phone layouts and measure a 120-frame single-aircraft sample: median 16.7 ms, p95 16.9 ms. Model: 49,080 triangles, 18 meshes, roughly 6.2 MB.
+- [x] Document references, reproducible authoring and the remaining accuracy limits in `APACHE_ASSET_STUDY.md`.
+- [x] Adopt a reduced Apache model with distance fallbacks, bounded mixed-scene rendering and explicit transit behaviour (0.22.0).
+- [ ] For close-up photorealism, refine canopy/airframe profiles, panel layout, small equipment, markings and wear against additional views.
+
+## Orlan and Shahed asset studies, 15 November 2026
+
+- [x] Research identified Orlan-10 and piston-powered Shahed-136 airframes using primary photographic sources and published external dimensions, with attribution and variant uncertainty recorded.
+- [x] Create original editable Blender sources, packed PBR textures, GLBs, export manifests and studio/top renders for both aircraft.
+- [x] Extend the isolated asset viewer with a trusted catalogue, aircraft selector, top views and longitudinal propeller pivots, preserving the Apache page.
+- [x] Compare renders with the photographs and revise Orlan cowling recesses and Shahed nose/wing-root shapes. Check the exported recess surfaces separately in the browser.
+- [x] Pass 464 focused/boundary tests, Python compilation, Blender generation and production frontend build. Exercise controls, portrait layout, load recovery and Apache compatibility in the browser.
+- [x] Record provenance, limitations and one-aircraft performance evidence in `DRONE_ASSET_STUDIES.md`; approximately 60 fps per aircraft on this machine.
+- [x] Perform the requested additional photographic pass with flight images; add Shahed wing-edge fittings, relocate the Orlan underside rod, generate level proof views and check the final exports again.
+- [x] Integrate reduced copies with distance fallbacks, texture/cache budgets, metre conversion and a mixed-scene diagnostic (0.22.0).
+- [ ] Refine surface-specific UVs, markings, wear, small fittings and obscured surfaces against further references for close-up realism.
+
+## Remaining Russian drone collection, 15 November 2026
+
+- [x] Match the existing Russian-origin roster: add Geran-2, Geran-3, Lancet-3, Molniya-2, KVN and Gerbera alongside Orlan-10.
+- [x] Inspect real photographs and record chosen variants, provenance, conflicting dimensions and uncertain details in `RUSSIAN_DRONE_ASSETS.md`.
+- [x] Create original editable Blender sources and embedded-texture GLBs, preserving zero, one, two or four moving pivots as appropriate.
+- [x] Compare first renders with photographs and correct the Geran-3 intake, Lancet nose, Molniya seams, KVN finish/frame and Gerbera surface details.
+- [x] Extend the trusted viewer catalogue and dynamically populated selector, including jet controls, multiple rotors and targeted regression tests.
+- [x] Verify revised-source portability, production build, browser controls and desktop/portrait framing. All 520 focused/boundary tests pass; six single-model samples run at about 60 fps. Final asset statistics and limits are recorded.
+- [x] Integrate centred, metre-scaled copies with distance fallbacks and a mixed-scene diagnostic (0.22.0).
+
+## Chinese and commercial Blender collection, 15 November 2026
+
+- [x] Identify all seven China and thirteen COTS entries and research specific photographed configurations, distinguishing products from generic FPV categories.
+- [x] Implement original metre-scaled exterior builders and a grouped 29-aircraft preview catalogue, including six-rotor Agras and hybrid Skywalker motion contracts.
+- [x] Finish shared Blender exports and four-view photographic correction passes for all twenty new assets.
+- [x] Verify embedded assets, source portability, common-root resizing, browser controls and responsive framing; run the focused test set and production build.
+- [x] Record final statistics, visual corrections and remaining scale uncertainty in `CHINA_COTS_ASSETS.md`, with both collection galleries.
+- [x] Integrate reduced copies, visual anchors and bounded live/replay detail (0.22.0). Collision geometry remains the existing simulation abstraction.
+
+## Iranian drones and vehicles, 15 November 2026
+
+- [x] Confirm all four Iranian catalogue entries and the seven-vehicle scope, including complete named vehicle-mounted systems.
+- [x] Research and implement Shahed-131, Mohajer-6, Ababil-2, Hilux, Patria 6x6, Mule, Boxer Skyranger, Gepard, Stormer and Land Ceptor exterior builders.
+- [x] Extend the shared viewer to 39 models, generic model labels, independent wheel pivots and hidden motion controls on static tracks.
+- [x] Render, photographically compare and correct all ten additions.
+- [x] Verify the core additions and existing preview catalogue, root resizing, moving-part clearance, packed resources, browser behaviour and the production build. The subsequently expanded catalogue has 54 validated exports.
+- [x] Publish final galleries, measured statistics and evidence in `IRANIAN_DRONES_AND_VEHICLES.md`.
+- [x] Integrate reduced detailed models with attachment handling, scene scaling, distance fallbacks and mixed-scene validation (0.22.0).
+
+## Complete default mounted-system coverage, 16 November 2026
+
+- [x] Audit the user's mounted-system scope against every default render factory, including ten further self-propelled combinations and five former trailer placeholders.
+- [x] Research actual product photographs and build fifteen original assemblies, distinguishing verified vehicle fits, representative Hilux/trailer compositions and photographed deployed pallets.
+- [x] Register fixed builders, motion contracts and metre-based source metadata; retain static equipment and independently named wheels where present.
+- [x] Finish exports and four-view photographic correction passes for all fifteen additions, including the final Skynex corner repairs and Jupiter rear-fascia comparison.
+- [x] Complete the 54-entry viewer, 842 focused tests plus eight targeted export rechecks, all 45 new source-resizing audits, production build and browser verification. All 54 production GLBs/manifests match; 45 detailed browser checks and the 54-entry selector walk pass, with final rechecks for both corrected models.
+- [x] Publish galleries and final evidence in `MOUNTED_SYSTEM_ASSETS.md`, and update the collection-wide records.
+- [x] Integrate reduced assemblies with aiming/emitter anchors, scene scaling and mixed-scene validation (0.22.0). Collision rules remain unchanged.
+
+## Additional carriers, people, aircraft and projectiles, 16 November 2026
+
+- [x] Audit the separate Claude roster and create seven further carrier studies: Boxer, MAN SV, Wolf, Jackal, Foxhound, Transit and DAF LF.
+- [x] Research and build Dauphin AS365N3, RAF Chinook, Merlin Mk2, A400M, Typhoon and 747-8I exterior studies.
+- [x] Implement a regular/manpack soldier prototype in the production people renderer, capped at 128 nearby military figures with original-figure fallback.
+- [x] Research and build six missile and four interceptor-drone exteriors, with uncertain sizes identified explicitly.
+- [x] Replace obsolete missile speed caps with qualified public references; test metre conversion and high-speed swept collision behaviour.
+- [x] Document Civilian, Grey zone and Wartime air traffic profiles and the integration path from Claude's separate traffic prototype.
+- [x] Finish photographic corrections, editable-source audits, 77-model browser/export checks, local diagnostic performance samples and regression validation. Separate background test load is recorded; no quiet-machine performance claim is made.
+- [x] Record final evidence and the intentional reference-digest changes caused by corrected projectile speeds. Production build and 152 final regression checks pass; the initial broad run and resolved failures are documented in the development story.
+- [ ] Optimise population/shadow distance levels and benchmark target hardware: the 25,000-person stress scene remains slow with both the original and detailed figures.
+- [x] Integrate reduced vehicle, crewed-aircraft and projectile art into live play and replay with bounded loading, metre scale, articulation and procedural fallbacks. Validation is recorded in `LIVE_MODEL_INTEGRATION.md`.
+- [x] Implement traffic profiles and deterministic route scheduling in this checkout after auditing the separate baseline, preserving existing saves and combat random streams when Off.
+- [x] Define vehicle-specific mounting slots and compatibility, delivered in the 0.23.0 mounting milestone below.
+
+## Live integration, version 0.22.0, 16 November 2026
+
+- [x] Produce a separate 77-model runtime pack without changing original Blender sources or inspection exports.
+- [x] Share bounded geometry/material templates across live and replay instances, with distance and failure fallbacks.
+- [x] Add all seven carriers to the active vehicle catalogue, packs and API validation, preserving the existing capacity contract.
+- [x] Record and replay aircraft/projectile identities, vehicle transforms and independent aiming/wheel motion.
+- [x] Add source-derived visual emitter points and fix radar arc reconfiguration and replay mast-view visibility.
+- [x] Implement the seven crewed transit types, airspace profiles, bounded route configuration, independent scheduling and separate non-hostile loss counts.
+- [x] Verify real production-header aircraft loading and fix the airspace popup's clipping container.
+- [x] Complete mixed-scene measurements, final regression reruns, production-header browser checks and integration evidence. See `LIVE_MODEL_INTEGRATION.md` and `output/integration/report.json`.
+- [ ] Optimise large population/shadow cost and validate the budgets on target hardware.
+
+## Remaining catalogue models, 16 November 2026
+
+- [x] Audit every live catalogue: 35 drone types, 50 sensor/effector systems and ten carriers. Identify four generic drones, 16 sensors and 15 effector assemblies without Blender sources.
+- [x] Research manufacturer photographs and comparable products, recording exact configurations and approximate housings separately.
+- [x] Build the remaining 35 editable Blender sources, inspection exports and compact runtime derivatives, preserving the original 77 assets.
+- [x] Compose detailed equipment heads with adjustable masts and existing carriers; preserve sector panels, aiming, operators, scale and replay.
+- [x] Compare studio/front/side renders against reference images and correct visible discrepancies.
+- [x] Verify complete catalogue coverage, source/GLB geometry and scaling, live/replay loading, production build and browser behaviour.
+- [x] Record final evidence and remaining artwork/performance limits in the study documents and live integration guide.
+
+## Vehicle mounting slots, 16 November 2026
+
+- [x] Research ten carrier layouts and separate public facts from conservative game capacity assumptions.
+- [x] Define a shared named-slot catalogue, compact sensor restrictions and primary-equipment clearance reservations.
+- [x] Implement atomic grouped placement/refits, inventory counts, patrol loadouts and backwards-compatible saves.
+- [x] Add slot selection, stock feedback and mounted-device selection to the deployment and patrol interfaces.
+- [x] Render one carrier with exactly its fitted equipment in previews, live play, fallbacks and replay.
+- [x] Preserve detachable legacy payloads and check actual mesh contact, clearance and emitter positions.
+- [x] Validate API boundaries, regressions, build and real-browser loadout changes; update delivery records. Latest runs pass all 124 frontend suites (3,028 distinct tests), plus 438 backend tests at 96.90% coverage. The final UI rerun resolves the broad run's earlier height-label result; details are in `VEHICLE_MOUNTING.md`.
 
 ## A London run that went wrong, and the attack chooser, 11 November 2026
 
@@ -988,3 +1097,15 @@ Alex asked to see where a system can stand, in green and red, with the range sti
 
 - [x] Connect the recent model artwork and soldier renderer to Bombadil's main game and profile.
 - [x] Verify a local sign-in, the live game controls, a rendered soldier and the 112-entry model selector in Edge.
+
+## Freddie fork and camera haze, 23 November 2026
+
+- [x] Combine the upstream-reviewed Bombadil fork with current models, traffic, named mounts and replay support.
+- [x] Port camera haze (`3451930`) and fixed raids, team comparisons and optional passive radar cueing (`d2d4647`).
+- [x] Keep geometric classification pixels, neutral-aircraft safeguards and physically valid mount capacities.
+- [x] Preserve legacy carrier saves, mounting settings/prices, foot equipment tuning and shared strike damage.
+- [x] Add targeted regressions; pass backend coverage, map-builder tests, dependency audit and production build.
+- [x] Check the development and production browser flows and desktop/mobile layout with isolated test data.
+- [x] Complete the full frontend coverage run and record its final results in `FREDDIE_FORK_INTEGRATION.md`: 3,308 tests passed across 144 suites, with 96.40% line coverage and all thresholds met.
+- [x] Update provenance, compatibility, camera physics, API and development documentation.
+- [x] Deliver the tested integration on local `main` and GitHub `origin/main`, preserving source history and excluding local validation artefacts.
