@@ -55,7 +55,7 @@ export function createReplay(deps) {
       const k = drawScale(def, view.eye ? dist : view.zoom), symbol = asSymbol(k * WORLD.metresPerUnit); // as the live view draws it
       o.group.position.set(d.x, d.y, d.z); o.group.rotation.y = d.ry; o.group.scale.setScalar(k);
       styleDrone(o, def, d.tracked, symbol, k);
-      const detail = o.detail.sync({ id: d.type, position: o.group.position, camera, enabled: view.truth && !symbol });
+      const detail = o.detail.sync({ id: d.type, position: o.group.position, camera, scale: k, enabled: view.truth && !symbol });
       if (detail) { o.model.visible = false; detail.root.rotation.z = d.bank || 0; }
       labels.place(o.label, d.x, d.y + Math.max(droneTagHeight(def, symbol, k, dist), 0.004 * view.zoom), d.z, view.truth && view.labels);
       setStyle(o.label, 'opacity', d.tracked ? '1' : '0.5');

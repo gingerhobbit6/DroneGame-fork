@@ -19,6 +19,7 @@ import { stateWord } from './dock/NetworkSide.jsx';
 import { SiteRange } from './SiteRange.jsx';
 import { UnitEditor } from './UnitEditor.jsx';
 import { Movable } from './Movable.jsx';
+import { ModelLink } from './ModelLink.jsx';
 
 const plural = (n, word) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 const names = (ids) => ids.map((id) => DRONES[id].name).join(', ');
@@ -276,6 +277,8 @@ function UnitCard({ s, game }) {
       {editing && <UnitEditor s={s} game={game} />}
       {!editing && !ranging && <>
       <p className="up-desc">{s.custom?.name ? `${def.name}. ` : ''}{def.desc}</p>
+      <ModelLink id={def.id} />
+      {def.vehicle && <ModelLink id={def.vehicle}>View carrier model</ModelLink>}
       <Row label="Status">{status}</Row>
       <Row label="Health">{Math.max(Math.ceil(health), 0)} / {def.health}</Row>
       <Stores s={s} now={moment || s} state={state} frame={frame} />

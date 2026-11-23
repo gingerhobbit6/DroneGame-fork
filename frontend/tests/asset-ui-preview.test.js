@@ -49,7 +49,7 @@ describe('aircraft studio controls and failures', () => {
     const select = document.getElementById('asset-select'), motion = document.getElementById('rotors');
     expect([...select.options].map(({ value, textContent }) => [value, textContent])).toEqual(ASSET_GROUPS.flatMap(({ entries }) => entries.map(({ id, title }) => [id, title])));
     expect([...select.children].map(({ label }) => label)).toEqual([
-      'China', 'Commercial off the shelf', 'Russia', 'Iran', 'Generic drones', 'Ground systems', 'Helicopter', 'Aeroplane', 'Missiles', 'Interceptor drones',
+      'Vehicles', 'Sensors', 'China', 'Commercial off the shelf', 'Russia', 'Iran', 'Generic drones', 'Ground systems', 'Helicopter', 'Aeroplane', 'Missiles', 'Interceptor drones',
     ]);
     expect(select.getAttribute('aria-label')).toBe('Choose model');
     expect(select.options).toHaveLength(EXPECTED_MODEL_IDS.length);

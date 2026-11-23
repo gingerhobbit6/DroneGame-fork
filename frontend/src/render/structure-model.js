@@ -55,7 +55,8 @@ export function createStructureModel(def, assets) {
       const heading = s.heading ?? 0, aim = systemHeadTurn(s);
       const distance = previous ? previous.distanceTo(s.pos) * WORLD.metresPerUnit : 0;
       if (!previous) previous = s.pos.clone(); else previous.copy(s.pos);
-      const handle = detail.sync({ id: structureAssetId(def), position: s.pos, camera,
+      const scale = unit / SYSTEM_UNIT_M;
+      const handle = detail.sync({ id: structureAssetId(def), position: s.pos, camera, scale,
         enabled: visible && (!carrier || renderHull), selected, seconds: real, wheelTravel: s.escort ? distance : 0 });
       fallback.parts.head.position.copy(headRest); fallback.parts.riser.position.copy(riserRest);
       fallback.parts.raise(unit / TRUE_UNIT);
@@ -66,9 +67,9 @@ export function createStructureModel(def, assets) {
       equipmentPosition.copy(attachment);
       if (equipmentSpec && !carrier && equipmentSpec.equipment.mode !== 'mast') equipmentPosition.set(0, equipmentSpec.equipment.mountHeight, 0);
       else if (carrier && equipmentSpec?.equipment.mode === 'operator') equipmentPosition.y += equipmentSpec.equipment.mountHeight;
-      equipmentPosition.multiplyScalar(unit / SYSTEM_UNIT_M).applyAxisAngle(yAxis, heading).add(s.pos);
+      equipmentPosition.multiplyScalar(scale).applyAxisAngle(yAxis, heading).add(s.pos);
       // Test detail visibility at the raised head, not the ground below a tall mast.
-      const loaded = equipmentDetail.sync({ id: equipmentSpec || payloadSpec ? def.id : null, position: equipmentPosition, camera,
+      const loaded = equipmentDetail.sync({ id: equipmentSpec || payloadSpec ? def.id : null, position: equipmentPosition, camera, scale,
         enabled: visible, selected, seconds: real });
       if (loaded && payloadSpec) detachPayload(loaded);
       const equipment = fitted(), ownSupport = equipment && !carrier && equipmentSpec.equipment.mode !== 'mast';
@@ -89,7 +90,7 @@ export function createStructureModel(def, assets) {
         else positionPayload(equipment, attachment);
       }
       for (const value of [handle, equipment].filter(Boolean)) {
-        value.root.scale.setScalar(unit / SYSTEM_UNIT_M);
+        value.root.scale.setScalar(scale);
         value.root.rotation.y = heading;
         if (value.parts.head) value.parts.head.rotation.y = aim - heading + (value.parts.yawOffset || 0);
         if (value.parts.spin) value.parts.spin.rotation.y += real * 2.2;

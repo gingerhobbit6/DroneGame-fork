@@ -18,7 +18,9 @@ describe('complete researched model catalogue', () => {
     expect(ASSET_GROUPS.flatMap(({ entries }) => entries.map(({ id }) => id)).sort()).toEqual(EXPECTED_MODEL_IDS);
     expect(Object.values(ASSETS).filter(({ patrolVehicle }) => patrolVehicle).map(({ id }) => id).sort()).toEqual(PATROL_IDS);
     expect(Object.values(ASSETS).filter(({ mountedSystem }) => mountedSystem).map(({ id }) => id).sort()).toEqual(SYSTEM_IDS);
-    expect(ASSET_GROUPS.find(({ label }) => label === 'Ground systems').entries).toHaveLength(60);
+    expect(ASSET_GROUPS.find(({ label }) => label === 'Vehicles').entries.map(entry => entry.id).sort()).toEqual(PATROL_IDS);
+    expect(ASSET_GROUPS.find(({ label }) => label === 'Sensors').entries).toHaveLength(17);
+    expect(ASSET_GROUPS.find(({ label }) => label === 'Ground systems').entries).toHaveLength(33);
   });
 
   it.each(SYSTEM_IDS)('selects the existing game ID %s through a trusted local path', (id) => {

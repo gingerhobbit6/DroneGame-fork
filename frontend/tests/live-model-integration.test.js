@@ -1,11 +1,12 @@
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STRUCTURES, SYSTEM_UNIT_M, WORLD } from '../src/sim/config/index.js';
+import { DRONES, STRUCTURES, SYSTEM_UNIT_M, WORLD } from '../src/sim/config/index.js';
 import { assetSpec } from '../src/render/asset-library.js';
 import { createModelVisual, modelDetailVisible } from '../src/render/model-visual.js';
 import { createStructureModel, structureAssetId } from '../src/render/structure-model.js';
-import { TRUE_UNIT } from '../src/render/system-parts.js';
-import { view } from '../src/render/view.js';
+import { drawScale } from '../src/render/drone-models.js';
+import { drawnUnit, TRUE_UNIT } from '../src/render/system-parts.js';
+import { OPENING_ZOOM, view } from '../src/render/view.js';
 
 const position = new Vector3();
 let camera;
@@ -46,6 +47,20 @@ describe('shared live model detail', () => {
     expect(assets.request).toHaveBeenCalledWith('camm');
   });
 
+  it('uses the drawn footprint of a drone, vehicle and sensor at the opening map zoom', () => {
+    camera.position.set(0, 300, 380); camera.lookAt(position);
+    for (const [id, scale] of [
+      ['orlan10', drawScale(DRONES.orlan10, OPENING_ZOOM)],
+      ['hilux', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
+      ['radar', drawnUnit(OPENING_ZOOM) / SYSTEM_UNIT_M],
+    ]) {
+      const spec = assetSpec(id);
+      expect(modelDetailVisible(spec, position, camera)).toBe(false);
+      expect(modelDetailVisible(spec, position, camera, false, scale), id).toBe(true);
+      expect(modelDetailVisible(spec, new Vector3(5000, 0, 0), camera, false, scale)).toBe(false);
+    }
+  });
+
   it('reuses one hierarchy until identity/visibility changes, then releases it', () => {
     const assets = library(), parent = new Group(), detail = createModelVisual(parent, assets);
     for (let i = 0; i < 20; i++) detail.sync({ id: 'camm', position, camera, seconds: .02 });
@@ -70,6 +85,16 @@ describe('shared live model detail', () => {
 });
 
 describe('mounted and complete vehicles', () => {
+  it('requests both the vehicle body and its visible sensor artwork at map zoom', () => {
+    const assets = library(false), def = { ...STRUCTURES.radar, vehicle: 'hilux' };
+    const model = createStructureModel(def, assets);
+    camera.position.set(0, 300, 380); camera.lookAt(position);
+    model.sync({ s: { def, pos: position.clone() }, camera, unit: drawnUnit(OPENING_ZOOM) });
+    expect(assets.request).toHaveBeenCalledWith('hilux');
+    expect(assets.request).toHaveBeenCalledWith('radar');
+    model.dispose();
+  });
+
   it('uses metre-authored dimensions and turns the head independently of the hull', () => {
     const assets = library(), def = { ...STRUCTURES.gun_skyranger, modelScale: 2 };
     const model = createStructureModel(def, assets), s = { def, pos: position.clone(), heading: .5, aim: 1.4 };

@@ -102,6 +102,18 @@ describe('map symbols', () => {
     expect(sprite(group).visible).toBe(false);
   });
 
+  it('requests the visible drone artwork at opening zoom and skips downloads in symbol mode', () => {
+    const d = { type: 'fpv', def: DRONES.fpv, detected: true, hp: 20, uid: 1, heading: 0, pos: new THREE.Vector3(), launch: new THREE.Vector3() };
+    const assets = { request: vi.fn(() => Promise.resolve()), instantiate: () => null };
+    const views = createDroneViews(new THREE.Scene(), { drones: [d] }, labels, camera, assets);
+    camera.position.set(0, 300, 380); camera.lookAt(d.pos); view.zoom = OPENING_ZOOM;
+    views.sync(0);
+    expect(assets.request).not.toHaveBeenCalled();
+    view.symbols = false; views.sync(0);
+    expect(assets.request).toHaveBeenCalledWith('fpv');
+    views.dispose();
+  });
+
   it('a track takes the hostile frame once classified, sharing one texture per symbol', () => {
     const tr = (id) => ({ id, short: `T${id}`, status: 'confirmed', airframe: 'Unknown', estErr: 20, est: { east: 100 * id, north: 0, up: 50 } });
     const net = { tracks: new Map([[1, tr(1)], [2, tr(2)]]), bearingCandidates: () => [] };

@@ -150,8 +150,14 @@ export const ASSETS = {
   ...JAMMING_ASSETS,
 };
 
-export const ASSET_GROUPS = ['China', 'Commercial off the shelf', 'Russia', 'Iran', 'Generic drones', 'Ground systems', 'Helicopter', 'Aeroplane', 'Missiles', 'Interceptor drones'].map((label) => ({
-  label, entries: Object.values(ASSETS).filter((entry) => (entry.group ?? entry.origin ?? 'Helicopter') === label),
+function gallerySection(entry) {
+  if (entry.patrolVehicle) return 'Vehicles';
+  if (entry.group === 'Ground systems' && /^(acoustic|camera|radar|rf)(_|$)/.test(entry.id)) return 'Sensors';
+  return entry.group ?? entry.origin ?? 'Helicopter';
+}
+
+export const ASSET_GROUPS = ['Vehicles', 'Sensors', 'China', 'Commercial off the shelf', 'Russia', 'Iran', 'Generic drones', 'Ground systems', 'Helicopter', 'Aeroplane', 'Missiles', 'Interceptor drones'].map((label) => ({
+  label, entries: Object.values(ASSETS).filter((entry) => gallerySection(entry) === label),
 }));
 
 export function getAsset(id) {

@@ -78,7 +78,7 @@ export function createDroneViews(scene, sim, labels, camera, assets) {
       v.trail.push(d.pos); // kept while hidden, so switching it on shows the whole flight
       v.trail.line.visible = view.trails && view.truth;
       styleDrone(v, d.def, tracked, symbol, k);
-      const detail = v.detail.sync({ id: d.type, position: d.pos, camera, seconds: real,
+      const detail = v.detail.sync({ id: d.type, position: d.pos, camera, scale: k, seconds: real,
         enabled: view.truth && !symbol && view.replayT == null, selected: d === view.drone });
       if (detail) { v.model.visible = false; detail.root.rotation.z = d.bank || 0; }
       v.bar.visible = tracked;

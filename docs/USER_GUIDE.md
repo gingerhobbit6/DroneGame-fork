@@ -33,7 +33,7 @@ Signing in opens your profile, where you can change your name, rank and organisa
 
 After signing in, open **Model gallery** on your profile. **Figures** opens the soldier viewer, **Model catalogue** lets you inspect the 112 bundled models, and **Apache study** opens the helicopter directly. Each opens in a separate tab.
 
-In the game, **Controls → Detailed models** changes how nearby objects are drawn. For soldiers, open the people picker and choose the military role to see **Detailed soldiers** and **Show manpacks**.
+In the game, **Controls → Detailed models** shows the bundled artwork when a model is large enough on screen, including at map zoom. Select a drone or system and choose **View 3D model** to inspect its full-resolution artwork. **Model catalogue** in Controls opens all 112 models, with separate sections for vehicles and sensors. For soldiers, open the people picker and choose the military role to see **Detailed soldiers** and **Show manpacks**.
 
 ## Choosing a world
 

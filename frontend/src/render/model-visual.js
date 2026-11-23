@@ -8,10 +8,12 @@ const frustum = new Frustum(), matrix = new Matrix4(), sphere = new Sphere();
 const size = new Vector3(), minimum = new Vector3();
 export const MODEL_DETAIL_PIXELS = 9;
 
-export function modelDetailVisible(spec, position, camera, selected = false) {
+// Artwork is authored in metres. At map zoom the renderer enlarges objects to
+// keep them legible, so use the same scene units per metre for their screen size.
+export function modelDetailVisible(spec, position, camera, selected = false, scale = 1 / WORLD.metresPerUnit) {
   if (!spec || !camera || !position || view.modelDetail === false) return false;
   size.fromArray(spec.max).sub(minimum.fromArray(spec.min));
-  const radius = size.length() / WORLD.metresPerUnit / 2;
+  const radius = size.length() * scale / 2;
   const distance = Math.max(radius, camera.position.distanceTo(position));
   const pixels = radius * 2 * (globalThis.innerHeight || 768)
     / (2 * distance * Math.tan((camera.fov || 55) * Math.PI / 360));
@@ -29,10 +31,10 @@ export function createModelVisual(parent, assets) {
     if (handle) { parent.remove(handle.root); handle.release(); handle = null; }
   }
   return {
-    sync({ id, position, camera, enabled = true, unseen = false, seconds = 0, selected = false, wheelTravel = 0 }) {
+    sync({ id, position, camera, scale, enabled = true, unseen = false, seconds = 0, selected = false, wheelTravel = 0 }) {
       const now = performance.now(); // retries also work while replay is paused
       const spec = assetSpec(id);
-      if (!assets || !enabled || !modelDetailVisible(spec, position, camera, selected)) { release(); return null; }
+      if (!assets || !enabled || !modelDetailVisible(spec, position, camera, selected, scale)) { release(); return null; }
       if (id !== currentId || unseen !== currentUnseen) {
         release(); currentId = id; currentUnseen = unseen; nextRequest = 0;
       }

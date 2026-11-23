@@ -7,6 +7,8 @@
 .up-head button { padding: 0 6px; border: 0; background: transparent; font-size: 16px; }
 .up-review { margin-top: 6px; padding: 1px 6px; border-radius: 3px; background: #b71c1c; color: #fff; font-size: 11px; }
 .up-desc { margin: 6px 0; }
+.model-link { display: inline-block; width: fit-content; padding: 4px 0; color: #84caff; text-underline-offset: 3px; }
+.model-link + .model-link { margin-left: 12px; }
 .up-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px; padding: 3px 0; border-top: 1px solid #263754; }
 .up-row > span:first-child { color: #7f93b2; }
 .up-row > span:last-child { color: #dbe4f0; }
