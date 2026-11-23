@@ -1,11 +1,11 @@
 /* the wizard: lime marks everything it adds, so it never looks like a system, a drone or an approval */
 #btn-wizard { position: fixed; top: 22px; right: 243px; width: 265px; height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: #c6ff00; background: rgba(12, 20, 34, 0.92); border: 1.5px solid #c6ff00; border-radius: 8px; }
 #btn-wizard:hover, #btn-wizard.on { background: #243759; }
-#wizard { left: 262px; bottom: 72px; width: 300px; max-height: calc(100vh - 84px); overflow-y: auto; z-index: 6; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #101a2c; border: 1.5px solid #c6ff00; font-size: 13px; line-height: 19px; color: #b9c7dc; user-select: text; }
+#wizard { left: var(--run-panel-offset); bottom: 72px; width: 300px; max-height: calc(100vh - 84px); overflow-y: auto; z-index: 6; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #101a2c; border: 1.5px solid #c6ff00; font-size: 13px; line-height: 19px; color: #b9c7dc; user-select: text; }
 #wizard h2 { margin: 0; font-size: 17px; line-height: 22px; color: #fff; }
 #wizard p { margin: 0; }
 #wizard b { color: #fff; }
-#wizard-pill { position: fixed; left: 262px; bottom: 72px; width: 300px; height: 44px; z-index: 6; cursor: grab; touch-action: none; display: flex; align-items: center; gap: 8px; padding: 0 14px; text-align: left; font-size: 13px; background: #101a2c; border: 1.5px solid #c6ff00; border-radius: 22px; }
+#wizard-pill { position: fixed; left: var(--run-panel-offset); bottom: 72px; width: 300px; height: 44px; z-index: 6; cursor: grab; touch-action: none; display: flex; align-items: center; gap: 8px; padding: 0 14px; text-align: left; font-size: 13px; background: #101a2c; border: 1.5px solid #c6ff00; border-radius: 22px; }
 #wizard-pill span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #wizard-pill svg, #wizard-pill b, .wz-head { color: #c6ff00; }
 #wizard-spot { position: fixed; z-index: 7; border: 2px solid #c6ff00; border-radius: 8px; box-shadow: 0 0 0 4px rgba(198, 255, 0, 0.22); pointer-events: none; }

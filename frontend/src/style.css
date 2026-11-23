@@ -1,3 +1,4 @@
+:root { --run-width: 272px; --controls-width: 230px; --run-panel-offset: calc(var(--run-width) + 26px); --controls-panel-offset: calc(var(--controls-width) + 24px); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; color: #dbe4f0;
   font: 14px/1.4 system-ui, Segoe UI, sans-serif; user-select: none; }
@@ -25,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; col
 #tl-alerts .crit { color: #ff8a80; }
 #tl-alerts .warn { color: #ffcf66; }
 #tl-alerts span { font-family: ui-monospace, Consolas, monospace; color: #9fb2cf; }
-#dock.max { left: 262px; right: 214px; width: auto; top: 30px; bottom: 60px; }
+#dock.max { left: var(--run-panel-offset); right: var(--controls-panel-offset); width: auto; top: 30px; bottom: 60px; }
 .dock-controls { position: absolute; top: 0; right: 0; display: flex; }
 .dock-controls button { border: 0; background: transparent; padding: 0 6px; line-height: 20px; }
 .net-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; }
@@ -72,13 +73,13 @@ button.mini { padding: 0 6px; font-size: 10px; margin-left: 6px; }
 .seed-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
 .seed-row input { flex: 1; background: #0b1424; color: #fff; border: 1px solid #2f4468; border-radius: 4px; padding: 5px 8px; }
 .seed-note { margin: 4px 0 8px; font-size: 12px; }
-#left-col { position: fixed; top: 12px; left: 12px; bottom: 12px; width: 236px; display: flex; flex-direction: column; gap: 8px; }
+#left-col { position: fixed; top: 12px; left: 12px; bottom: 12px; width: var(--run-width); display: flex; flex-direction: column; gap: 8px; }
 #left-col > .panel { position: static; } /* the column's own panes, not a pop-up from one of them */
-#right-col { position: fixed; top: 12px; right: 12px; bottom: 56px; width: 190px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 3; }
+#right-col { position: fixed; top: 12px; right: 12px; bottom: 56px; width: var(--controls-width); display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 3; }
 #right-col > * { pointer-events: auto; }
 #right-col > .panel { position: static; width: auto; }
-#right-col #hud-top-right { flex: 0 1 auto; min-height: 0; max-height: none; }
-#right-col #toolbar { flex: 0 1 auto; min-height: 96px; }
+#right-col #hud-top-right { flex: 0 0 auto; min-height: 0; max-height: calc(100vh - 210px); } /* Controls keeps its height, view buttons included */
+#right-col #toolbar { flex: 1 1 0; min-height: 120px; } /* Place systems takes what is left, and scrolls */
 #left-col #hud-top-left { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; } /* a long run scrolls inside, keeping the map on screen */
 #left-col #minimap { flex: none; width: auto; height: auto; margin-top: auto; } /* at the bottom left */
 #left-col #minimap-canvas { width: 100%; height: auto; aspect-ratio: 1; }
@@ -97,7 +98,7 @@ button.mini { padding: 0 6px; font-size: 10px; margin-left: 6px; }
 #hud-top-left #status { font-size: 10px; line-height: 1.35; }
 #minimap { bottom: 12px; left: 12px; padding: 4px; width: 236px; height: 236px; }
 #minimap-canvas { width: 226px; height: 226px; display: block; border-radius: 4px; cursor: crosshair; }
-#sandbox { top: 12px; left: 262px; width: 310px; max-height: calc(100vh - 24px); overflow-y: auto; font-size: 12px; z-index: 4; }
+#sandbox { top: 12px; left: var(--run-panel-offset); width: 310px; max-height: calc(100vh - 24px); overflow-y: auto; font-size: 12px; z-index: 4; }
 #sandbox.hidden { display: none; }
 button.danger:not(:disabled) { border-color: #e57373; color: #ffab91; }
 #sb-minimise { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; padding: 0; line-height: 1; }
@@ -158,9 +159,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 button.primary { background: #1565c0; border-color: #1e88e5; color: #fff; font-weight: 600; }
 button.primary:hover:not(:disabled) { background: #1976d2; }
 
-#tuning { top: 12px; left: 262px; width: 270px; max-height: calc(100vh - 24px); overflow-y: auto; font-size: 12px; }
+#tuning { top: 12px; left: var(--run-panel-offset); width: 270px; max-height: calc(100vh - 24px); overflow-y: auto; font-size: 12px; }
 
-#dock { top: 12px; right: 214px; bottom: 60px; width: min(760px, calc(100vw - 226px)); z-index: 3; display: flex; flex-direction: column; padding: 0; }
+#dock { top: 12px; right: var(--controls-panel-offset); bottom: 60px; width: min(760px, calc(100vw - var(--controls-panel-offset) - 12px)); z-index: 3; display: flex; flex-direction: column; padding: 0; }
 /* z-index ties with the map buttons, and the dock is later in the page, so it draws over them and under the map panel */
 #dock.hidden { display: none; }
 .dock-head { position: relative; border-bottom: 1px solid #263754; }
@@ -171,7 +172,8 @@ button.primary:hover:not(:disabled) { background: #1976d2; }
 .tabs button { display: inline-flex; align-items: center; gap: 5px; }
 .with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .hud-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
-.hud-actions button { min-width: 0; justify-content: flex-start; text-align: left; } /* icon then label, as in Controls */
+.hud-actions button { min-width: 0; justify-content: flex-start; text-align: left; font-size: 12px; padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* icon then label, as in Controls */
+.hud-actions button:last-child:nth-child(odd) { grid-column: 1 / -1; } /* an odd one out takes the whole row */
 .view-buttons { display: flex; flex-direction: column; gap: 6px; }
 button.wide { width: 100%; justify-content: flex-start; }
 button.on { border-color: #4f95ff; background: rgba(79, 149, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(79, 149, 255, 0.45); color: #e8f1ff; }

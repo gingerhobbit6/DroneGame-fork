@@ -168,8 +168,11 @@ export const FIELD_SYSTEMS = {
       analogues: ['Quell SPYKE, six heads'],
       published: 'Per SPYKE head (Quell): a DJI Mini 3 Pro at 1.3 km, a Matrice 300 RTK at 2.6 km, a Banshee at 8 km; 79° x 57°; 5.9 kg; 50 W. Six heads cover 474°, so all round with overlap.',
       basis: 'As the SPYKE, six times over: game range 1.8 km for the 0.35 m reference drone, 360° by 57° (from 10° below the horizon), six drones located per look, the nearest first, each to 0.05° (ASSUMED). The 4 m mount, double false alarm rate for six heads, about 35 kg and 300 W, are ASSUMPTIONS.',
-      confidence: 'Maker figures per head; the combination is the user’s',
-      sources: [{ label: 'Quell: SPYKE', url: 'https://quell.scot/spyke/' }],
+      confidence: 'Manufacturer figures for individual heads. The catalogue also lists the assembled SkySpyke product.',
+      sources: [
+        { label: 'Quell: SPYKE', url: 'https://quell.scot/spyke/' },
+        { label: 'International Security Expo: Quell SkySpyke', url: 'https://www.internationalsecurityexpo.com/exhibitor-products/quell-skyspyke-' },
+      ],
       cost: { capex: 'Price given by the user: £300,000 for the six heads together, which is $400,000 at the game’s £0.75 to the dollar.', confidence: 'User figure', sources: [] },
     },
   },
