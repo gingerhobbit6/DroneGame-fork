@@ -1,0 +1,30 @@
+{
+  "name": "Elysion RF DF, comparable ADD557SR exterior visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 5128,
+  "meshes": 7,
+  "bytes": 3424476,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.100000023841858,
+    "length": 1.100000023841858,
+    "height": 2.444499969482422
+  },
+  "configuration": "Elysion names a configurable system family, not a verified sensor enclosure. This uses the visually documented R&S ADD557SR shallow radome and central whip as an explicitly comparable RF direction-finding product. No claim of a particular HENSOLDT installation. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://www.hensoldt.net/products/elysion-c-uas-shelterised-asset-protection",
+    "https://cdn.rohde-schwarz.com.cn/pws/dl_downloads/pdm/cl_brochures_and_datasheets/product_brochure/3608_8534_12/ADD557SR_bro_en_3608-8534-12_v0400.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

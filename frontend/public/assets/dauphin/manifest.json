@@ -1,0 +1,28 @@
+{
+  "name": "AS365N3 Dauphin visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 9936,
+  "meshes": 14,
+  "bytes": 3542596,
+  "rotors": {
+    "main_rotor": "Y",
+    "tail_rotor": "X"
+  },
+  "dimensions": {
+    "span": 11.877885818481445,
+    "length": 13.764005661010742,
+    "height": 4.059999942779541
+  },
+  "configuration": "Blue and white AS365N3, gear down, four main blades and ten-blade Fenestron; no asserted current unit fit.",
+  "references": [
+    "https://www.dcrh.co.uk/galleries-about-david/military-on-salisbury-plain/2020-military-on-salisbury-plain/",
+    "https://aviapages.com/media/2022/03/22/TD_AS365_N3.pdf",
+    "https://www.easa.europa.eu/sites/default/files/dfu/EASA-OEB-Final-Report-Eurocopter_AS365_EC_155%20B--B1-02-08022012.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

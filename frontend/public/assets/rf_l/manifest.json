@@ -1,0 +1,30 @@
+{
+  "name": "Aaronia AARTOS / IsoLOG 3D DF visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 6292,
+  "meshes": 6,
+  "bytes": 3539836,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9599999785423279,
+    "length": 1.002500057220459,
+    "height": 1.599500060081482
+  },
+  "configuration": "White 960 mm closed dome with flange fasteners and shallow underside, based on the IsoLOG 3D DF product sheet. Internal antenna elements are intentionally hidden by the real weather cover. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://aaronia.com/en/produkte/antennas",
+    "https://downloads.aaronia.com/datasheets/antennas/IsoLOG/Aaronia_IsoLOG_3D_Antenna_Array.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

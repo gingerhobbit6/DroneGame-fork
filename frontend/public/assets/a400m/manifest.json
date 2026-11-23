@@ -1,0 +1,30 @@
+{
+  "name": "RAF A400M Atlas visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 15676,
+  "meshes": 20,
+  "bytes": 3797440,
+  "rotors": {
+    "propeller_l1": "Z",
+    "propeller_l2": "Z",
+    "propeller_r1": "Z",
+    "propeller_r2": "Z"
+  },
+  "dimensions": {
+    "span": 42.356998443603516,
+    "length": 45.090999603271484,
+    "height": 11.930000305175781
+  },
+  "configuration": "Grey Atlas flight exterior, gear and ramp closed, four eight-bladed propellers. Public length and span, approximate surface detail.",
+  "references": [
+    "https://www.raf.mod.uk/aircraft/current-aircraft/atlas-c1-a400m/",
+    "https://www.gov.uk/government/news/first-uk-a400m-atlas-delivered-to-the-raf",
+    "https://www.easa.europa.eu/en/downloads/7276/en"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

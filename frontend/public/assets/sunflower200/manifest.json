@@ -1,0 +1,25 @@
+{
+  "name": "Sunflower-200 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 10576,
+  "meshes": 8,
+  "bytes": 3648196,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.502000093460083,
+    "length": 3.177999973297119,
+    "height": 0.49641090631484985
+  },
+  "configuration": "Advertised 2023 solid-nose appearance from a photographed vendor placard; claimed 3.2 by 2.5 m envelope, lower-confidence reference.",
+  "references": [
+    "https://en.defence-ua.com/news/china_shows_a_shahed_136_copy_called_sunflower_200_and_its_serious_threat-7648.html"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

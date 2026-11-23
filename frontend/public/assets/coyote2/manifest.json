@@ -1,0 +1,23 @@
+{
+  "name": "RTX Coyote Block 2 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 6688,
+  "meshes": 8,
+  "bytes": 3543364,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.412453293800354,
+    "length": 1.2020000219345093,
+    "height": 0.412453293800354
+  },
+  "configuration": "Original turbine-powered Block 2 exterior interpretation. Blunt pale radome and cruciform fins from RTX exhibit photographs. 1.2 m length and all dimensions are art estimates, not verified specifications.",
+  "references": [
+    "https://www.rtx.com/raytheon/what-we-do/integrated-air-and-missile-defense/coyote"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

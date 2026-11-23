@@ -1,0 +1,24 @@
+{
+  "name": "Geran-3 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 21692,
+  "meshes": 5,
+  "bytes": 3939260,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.509999990463257,
+    "length": 3.47786808013916,
+    "height": 0.6799999475479126
+  },
+  "configuration": "Jet-powered delta airframe, with no exposed propeller; approximate exterior.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/page-geran3",
+    "https://www.armyrecognition.com/archives/archives-aerospace-defense/defense-news-aerospace-2025/intelligence-ukraines-capture-of-geran-3-drone-exposes-western-tech-components-inside-russian-weapon",
+    "https://commons.wikimedia.org/wiki/File:August_2024_National_Aerospace_Park_tour_for_journalists_(20).jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

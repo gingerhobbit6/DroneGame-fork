@@ -8,6 +8,7 @@ coverage/
 .coverage
 htmlcov/
 .pytest_cache/
+.playwright-cli/
 backend/data/
 .claude/
 

@@ -3,11 +3,11 @@
 
 import * as THREE from 'three';
 import { DRONES, SYSTEM_UNIT_M, WORLD } from '../sim/config/index.js';
-import { coverArc, coverKey } from '../sim/sensor-model.js';
+import { coverKey } from '../sim/sensor-model.js';
 import { predictRange, usesPath } from '../sim/site-range.js';
 import { terrainState } from '../sim/terrain.js';
 import { u } from '../sim/units.js';
-import { buildModel } from './models.js';
+import { createStructureModel } from './structure-model.js';
 import { TRUE_UNIT, drawnUnit } from './system-parts.js';
 import { drapedRing } from './terrain-view.js';
 import { hexCss, setText } from './labels.js';
@@ -30,13 +30,11 @@ const ringKey = (s) => `${s.def.range}|${s.def.mount}|${coverKey(s.def)}`; // a 
 const _m = new THREE.Vector3();
 // A laser's beam is drawn red, a white-hot core in a red glow, though a real one is infrared and unseen; an RF weapon's is a wide faint band.
 const LASER_CORE = new THREE.Color(0xffd2c8), LASER_GLOW = new THREE.Color(0xff2a14);
-const turn = (deg) => Math.PI - (deg * Math.PI) / 180; // a compass bearing as a turn of a head whose front is +z
-// Where a head points: a camera where it looks, fixed panels the way they face, a weapon where it aims.
-const headTurn = (s) => (s.point ? turn(s.point.az) : coverArc(s.def) < 360 ? turn(s.def.facing ?? 0) : s.aim);
+
 
 const beamParts = (v) => (v.beam ? [v.beam.glow, v.beam.core].filter(Boolean) : []);
 
-export function createStructureViews(scene, sim, labels) {
+export function createStructureViews(scene, sim, labels, { camera, assets } = {}) {
   const views = new Map(); // structure -> view
 
   function makeRing(s, v) {
@@ -53,10 +51,9 @@ export function createStructureViews(scene, sim, labels) {
 
   // the model shows the mast height and panels, so it is rebuilt when the unit is reconfigured
   function setModel(s, v) {
-    if (v.model) { v.holder.remove(v.model); v.model.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); }
-    const { group, parts } = buildModel(s.def);
-    v.holder.add(group);
-    v.model = group; v.parts = parts; v.unit = 0;
+    if (v.visual) { v.holder.remove(v.visual.group); v.visual.dispose(); }
+    v.visual = createStructureModel(s.def, assets);
+    v.holder.add(v.visual.group);
   }
 
   function create(s) {
@@ -64,7 +61,7 @@ export function createStructureViews(scene, sim, labels) {
     const holder = new THREE.Group();
     holder.position.copy(s.pos);
     scene.add(holder);
-    const v = { holder, model: null, parts: null, ringObj: null, beam: null, pulse: null, pulseT: (views.size * 0.37) % 1, label: labels.make(s.short, hexCss(def.color), 'slabel') };
+    const v = { holder, visual: null, ringObj: null, beam: null, pulse: null, pulseT: (views.size * 0.37) % 1, label: labels.make(s.short, hexCss(def.color), 'slabel') };
     setModel(s, v);
     v.symbol = symbolSprite(`friend:${def.kind}`, 15);
     v.symbol.position.y = 0.5; holder.add(v.symbol);
@@ -85,6 +82,7 @@ export function createStructureViews(scene, sim, labels) {
 
   function dispose(s, v) {
     v.label.remove();
+    v.holder.remove(v.visual.group); v.visual.dispose();
     scene.remove(v.holder);
     // the model, ring and pulse all sit under the holder, and buildModel makes new geometry and materials for each system
     v.holder.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
@@ -103,16 +101,13 @@ export function createStructureViews(scene, sim, labels) {
         if (Math.hypot(s.pos.x - v.ringAt.x, s.pos.z - v.ringAt.z) > u(100) && performance.now() - (v.ringMadeAt ?? 0) > 250) { makeRing(s, v); v.ringMadeAt = performance.now(); }
       }
       if (v.ringKey !== ringKey(s)) { makeRing(s, v); setModel(s, v); } // this unit was reconfigured
-      if (v.unit !== unit) { v.model.scale.setScalar(unit * (s.def.modelScale || 1)); v.parts.raise(unit / TRUE_UNIT); v.unit = unit; } // true size up close
       const selected = s === view.selected;
-      v.model.visible = !symbols && s !== view.eye; // watching from its mast, its own vehicle or tripod would fill the view
+      v.visual.sync({ s, camera, unit, real, selected, renderHull: !s.def.rider, visible: !symbols && s !== view.eye });
       v.symbol.visible = symbols;
       v.symbol.scale.setScalar(px);
       v.ringObj.mesh.visible = view.rings || selected;
       v.ringObj.mesh.material.opacity = selected ? SELECTED_RING_OPACITY : ringOpacity(); // a real map loaded later needs its stronger rings
       v.label.classList.toggle('selected', selected);
-      if (v.parts.spin) v.parts.spin.rotation.y += real * 2.2;
-      else v.parts.head.rotation.y = headTurn(s);
       if (v.pulse) {
         const active = s.mode === 'Jam';
         v.pulse.visible = active;
@@ -157,6 +152,7 @@ export function createStructureViews(scene, sim, labels) {
         labels.place(v.label, s.pos.x, s.pos.y + labelLift(s.def), s.pos.z, view.labels);
       }
     },
+    dispose() { for (const [s, v] of views) dispose(s, v); },
     hideBeams() { for (const v of views.values()) for (const w of beamParts(v)) w.show(0); },
   };
 }

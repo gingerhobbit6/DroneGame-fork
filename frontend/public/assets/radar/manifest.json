@@ -1,0 +1,30 @@
+{
+  "name": "Robin Radar IRIS visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3780,
+  "meshes": 7,
+  "bytes": 3434296,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.8054612874984741,
+    "length": 0.7275000810623169,
+    "height": 1.8245000839233398
+  },
+  "configuration": "Current olive enclosed radome exterior, 550 mm diameter and 630 mm height. The outer housing does not rotate. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://www.robinradar.com/products/iris-radar",
+    "https://www.robinradar.com/hubfs/New%20Website%202024/Resources/Datasheet/IRIS%20Productsheet_070624.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

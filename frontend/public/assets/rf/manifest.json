@@ -1,0 +1,30 @@
+{
+  "name": "Dedrone RF-360 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3236,
+  "meshes": 7,
+  "bytes": 3265368,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.8054612874984741,
+    "length": 0.6950000524520874,
+    "height": 1.6245001554489136
+  },
+  "configuration": "White tapered cylindrical radome with blue band and rounded underside. Published housing 300 mm diameter and 405 mm height, excluding mounting collar. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://www.dedrone.com/sensors/rf-360",
+    "https://l.dedrone.com/hubfs/Downloads%20-%20PDFs/DS_RF360-360T_en_web.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

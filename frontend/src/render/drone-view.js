@@ -10,12 +10,13 @@ import { drawScale } from './drone-models.js';
 import { hexCss } from './labels.js';
 import { SYMBOL_PX, asSymbol, droneTagHeight, styleDrone, symbolScale, symbolSprite } from './symbols.js';
 import { view } from './view.js';
+import { createModelVisual } from './model-visual.js';
 import { createTrail } from './trail.js';
 
 const barGeo = new THREE.PlaneGeometry(2, 0.25).translate(1, 0, 0);
 const dropGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1, 0)]);
 
-export function createDroneViews(scene, sim, labels, camera) {
+export function createDroneViews(scene, sim, labels, camera, assets) {
   const views = new Map(); // drone -> view
 
   function create(d) {
@@ -50,11 +51,13 @@ export function createDroneViews(scene, sim, labels, camera) {
       scene.add(fibre);
     }
     const v = { group, model, symbol, top: 0, rotors, bar, fill, fillMat, drop, dropMat, fibre, trail: createTrail(scene, def.color), hp: d.hp, phase: (d.uid * 1.7) % 6, label: labels.make(def.label, hexCss(def.color), 'dlabel') };
+    v.detail = createModelVisual(group, assets);
     views.set(d, v);
     return v;
   }
 
   function dispose(d, v) {
+    v.detail.dispose();
     v.label.remove();
     scene.remove(v.group);
     if (v.fibre) { scene.remove(v.fibre); v.fibre.geometry.dispose(); v.fibre.material.dispose(); }
@@ -75,6 +78,9 @@ export function createDroneViews(scene, sim, labels, camera) {
       v.trail.push(d.pos); // kept while hidden, so switching it on shows the whole flight
       v.trail.line.visible = view.trails && view.truth;
       styleDrone(v, d.def, tracked, symbol, k);
+      const detail = v.detail.sync({ id: d.type, position: d.pos, camera, scale: k, seconds: real,
+        enabled: view.truth && !symbol && view.replayT == null, selected: d === view.drone });
+      if (detail) { v.model.visible = false; detail.root.rotation.z = d.bank || 0; }
       v.bar.visible = tracked;
       // the bar and the name tag clear the top of whatever is drawn
       v.bar.position.y = symbol ? symbolScale(SYMBOL_PX * 0.55, k) * dist : d.def.size * 0.5;
@@ -111,6 +117,7 @@ export function createDroneViews(scene, sim, labels, camera) {
         labels.place(v.label, d.pos.x, d.pos.y + Math.max(v.top, 0.004 * view.zoom), d.pos.z, view.labels && view.truth && view.replayT == null);
       }
     },
-    hide() { for (const v of views.values()) { v.group.visible = false; v.trail.line.visible = false; if (v.fibre) v.fibre.visible = false; v.label.style.display = 'none'; } },
+    dispose() { for (const [d, v] of views) dispose(d, v); },
+    hide() { for (const v of views.values()) { v.detail.release(); v.group.visible = false; v.trail.line.visible = false; if (v.fibre) v.fibre.visible = false; v.label.style.display = 'none'; } },
   };
 }

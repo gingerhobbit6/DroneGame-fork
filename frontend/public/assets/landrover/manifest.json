@@ -1,0 +1,29 @@
+{
+  "name": "Land Rover Wolf visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 47012,
+  "meshes": 35,
+  "bytes": 5990168,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.1599998474121094,
+    "length": 4.770999908447266,
+    "height": 2.287954568862915
+  },
+  "configuration": "Photographed ex-MoD Wolf 110 single-cab bikini pickup conversion, short canvas cab roof and empty bed.",
+  "references": [
+    "https://www.mod-sales.com/stock/land-rover-tum-wolf-110-single-cab-bikini-pickup-rhd-1",
+    "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/brochures/defender/Defender_main_brochure_tcm295-140413.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

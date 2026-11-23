@@ -1,0 +1,44 @@
+{
+  "name": "EDM4S SkyWiper with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11888,
+  "meshes": 8,
+  "bytes": 3996016,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.6084766387939453,
+    "length": 1.2870957851409912,
+    "height": 1.7479784488677979
+  },
+  "configuration": "Rifle-imitation frame, flared rectangular cover, separate cylindrical lower cover, sight and battery, following photographs in the maker-uploaded 2026 MSPO brochure. Antenna fits vary; dimensions and static operator pose are approximate.",
+  "references": [
+    "https://www.targikielce.pl/storage/file/core_files/2026/8/28/62d0ef8ee3919c3b56f79541c137daa1/SkyWiper-EDM4S-26.v1.pdf",
+    "https://ntservice.eu/wp-content/uploads/2025/10/Techninical_specification_EDM4S_v9_EN.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0.19,
+        -0.17,
+        1.112
+      ],
+      "kind": "beam"
+    }
+  }
+}

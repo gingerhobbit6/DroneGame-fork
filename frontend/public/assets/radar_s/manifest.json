@@ -1,0 +1,34 @@
+{
+  "name": "Echodyne EchoGuard visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 4000,
+  "meshes": 9,
+  "bytes": 3528516,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.8054612874984741,
+    "length": 0.6950000524520874,
+    "height": 1.382500171661377
+  },
+  "configuration": "Single sector panel, tan housing with a front window and ventilated rear casting. Published envelope 203 x 163 x 57 mm. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://www.echodyne.com/radar-systems/echoguard",
+    "https://cdn.prod.website-files.com/6a847bd932b6b758ce189d29/6a847bd932b6b758ce18aca1_TS-EchoGuard-Echodyne_6JL.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast",
+    "panels": {
+      "node": "equipment_panel",
+      "width": 0.203
+    }
+  }
+}

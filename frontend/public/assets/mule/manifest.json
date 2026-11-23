@@ -1,0 +1,23 @@
+{
+  "name": "Mule UGV visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 64432,
+  "meshes": 7,
+  "bytes": 7040908,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.130000114440918,
+    "length": 2.501009941101074,
+    "height": 1.5001318454742432
+  },
+  "configuration": "Representative uncrewed cargo carrier in the Milrem THeMIS class, empty deck and static tracks.",
+  "references": [
+    "https://milremrobotics.com/themis-family/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

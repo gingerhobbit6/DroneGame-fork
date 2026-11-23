@@ -1,0 +1,30 @@
+{
+  "name": "Merops AS3 on representative Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 63954,
+  "meshes": 35,
+  "bytes": 6479688,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 2.1119117736816406
+  },
+  "configuration": "Current white AS3 photographic exterior on an illustrative Hilux support; NATO's photographed pickup was a Ford Ranger.",
+  "references": [
+    "https://www.perennialautonomy.com/",
+    "https://www.perennialautonomy.com/images/system-as3.jpg",
+    "https://www.perennialautonomy.com/images/system-as3-scale.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

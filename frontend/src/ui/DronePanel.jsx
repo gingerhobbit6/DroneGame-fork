@@ -7,6 +7,7 @@ import { hereU } from '../sim/units.js';
 import { hex, km, useGame, useTick } from './hooks.js';
 import { view } from '../render/view.js';
 import { Movable } from './Movable.jsx';
+import { ModelLink } from './ModelLink.jsx';
 
 const M = WORLD.metresPerUnit;
 const MODES = { approach: 'Flying in', orbit: 'Orbiting on station', egress: 'Leaving after its time on station', home: 'Link lost: turning for home' };
@@ -43,6 +44,7 @@ function DroneCard({ d, game, centre }) {
         {!d.dead && <button className="up-eye" aria-pressed={following} title="Keep this drone in the middle of the view" onClick={() => { view.follow = !following; game.bump(); }}>{following ? 'Stop following' : 'Follow'}</button>}
         <button aria-label="Close the drone panel" title="Close (Esc)" onClick={() => game.selectDrone(null)}>×</button>
       </div>
+      <ModelLink id={d.type} />
       <Row label="Status">{statusOf(d)}</Row>
       <Row label="Tracked">{d.track ? `Yes, as ${d.track.short}` : d.dead ? '–' : 'No: no sensor has it'}</Row>
       <Row label="Type">{def.airframe} · {def.role === 'spotter' ? 'reconnaissance' : 'strike'}</Row>

@@ -508,3 +508,7 @@ London was then rebuilt from Geofabrik's Greater London extract. On screen at We
 | Automated tests | 0 | 509 |
 | Largest source file | 1,469 lines | 246 lines |
 | Commands to run | 1 | 1, after a one-time build |
+
+## Bombadil model galleries, 23 November 2026
+
+The Bombadil profile now links to a 112-model catalogue, the Apache study and a figure viewer. The live renderer can use the bundled artwork for nearby objects. The people picker has separate controls for figure detail and cosmetic manpacks.

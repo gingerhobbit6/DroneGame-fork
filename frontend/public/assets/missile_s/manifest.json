@@ -1,0 +1,44 @@
+{
+  "name": "Frankenburg Mark I representative launcher visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 4704,
+  "meshes": 9,
+  "bytes": 3512236,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.5111172199249268,
+    "length": 1.1699999570846558,
+    "height": 1.8812150955200195
+  },
+  "configuration": "Closed four-canister display reflecting the maker's stated standard quantity. Tripod, cradle, elevation and dimensions are illustrative; public test-stand photographs do not verify this production layout.",
+  "references": [
+    "https://frankenburg.tech/missile-systems/",
+    "https://frankenburg.tech/media-assets/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.18,
+    "mode": "fixed"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        -0.105,
+        0.622,
+        0.266
+      ],
+      "kind": "launch"
+    }
+  }
+}

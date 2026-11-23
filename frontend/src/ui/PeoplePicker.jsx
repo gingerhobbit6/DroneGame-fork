@@ -27,6 +27,14 @@ export function PeopleChoice() {
           </button>
         ))}
       </div>
+      {((choice.role === 'military') || sim.people.some(g => g.role === 'military')) && (
+        <fieldset className="people-visuals">
+          <legend>Soldier appearance</legend>
+          <label><input type="checkbox" checked={view.soldierDetail !== false} onChange={event => { view.soldierDetail = event.target.checked; game.bump(); }} /> Detailed soldiers</label>
+          <label><input type="checkbox" checked={!!view.soldierManpacks} disabled={view.soldierDetail === false} onChange={event => { view.soldierManpacks = event.target.checked; game.bump(); }} /> Show manpacks</label>
+          <small className="muted">Visual only. Manpacks do not add equipment to the simulation.</small>
+        </fieldset>
+      )}
       <div className="pick-list" role="group" aria-label="Protection">
         {Object.entries(PEOPLE).map(([id, level]) => (
           <button key={id} data-protection={id} aria-pressed={id === choice.protection} onClick={() => set({ protection: id })}>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e7e4de">
+  <title>AH-64E Apache · Bombadil</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main class="studio" aria-label="Apache helicopter model inspection">
+    <canvas id="model-canvas" aria-label="Interactive Apache helicopter. Drag to orbit, scroll to zoom, or use the view buttons." tabindex="0"></canvas>
+    <header class="identity">
+      <a class="wordmark" href="/">BOMBADIL<span id="study-number">MODEL STUDIES / 01</span></a>
+      <p class="eyebrow">BLENDER MODEL STUDY</p>
+      <h1 id="asset-title">AH-64E Apache<span id="asset-subtitle">Longbow configuration</span></h1>
+    </header>
+    <label class="asset-switch" for="asset-select"><span>Model</span>
+      <select id="asset-select" aria-label="Choose model">
+        <option value="apache" selected>AH-64E Apache</option>
+      </select>
+    </label>
+    <div class="view-note" aria-hidden="true"><span class="view-marker"></span><span id="view-name">THREE-QUARTER VIEW</span></div>
+    <section id="load-state" class="load-state" aria-live="polite" aria-atomic="true">
+      <span id="load-progress" class="load-progress" aria-hidden="true"></span>
+      <p id="load-message">Preparing the model…</p>
+      <button id="retry" type="button" hidden>Try again</button>
+    </section>
+    <aside class="specification" aria-label="Model information">
+      <span class="status-dot" aria-hidden="true"></span><span id="asset-status">Loading model</span>
+      <p id="model-statistics">A real-time, interactive 3D asset</p>
+    </aside>
+    <nav class="controls" aria-label="Model controls">
+      <div class="control-group views" aria-label="Camera views">
+        <button type="button" data-view="quarter" aria-pressed="true" disabled>3/4 view</button>
+        <button type="button" data-view="side" aria-pressed="false" disabled>Side</button>
+        <button type="button" data-view="front" aria-pressed="false" disabled>Front</button>
+        <button type="button" data-view="top" aria-pressed="false" disabled>Top</button>
+        <button type="button" data-view="detail" aria-pressed="false" disabled>Cockpit</button>
+      </div>
+      <div class="control-group options" aria-label="Display options">
+        <button id="rotors" type="button" aria-pressed="false" disabled><span class="toggle-dot" aria-hidden="true"></span><span id="motion-label">Rotors</span></button>
+        <button id="wireframe" type="button" aria-pressed="false" disabled>Wireframe</button>
+      </div>
+    </nav>
+    <p class="gesture-hint">Drag to orbit<span>·</span>Scroll to inspect</p>
+    <p class="study-note">Visual prototype · approximate external geometry</p>
+  </main>
+  <script type="module" src="/src/asset-preview/main.js"></script>
+</body>
+</html>

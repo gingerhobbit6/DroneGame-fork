@@ -31,6 +31,10 @@ The game opens on a login page. **Create account** asks for your name, a usernam
 
 Signing in opens your profile, where you can change your name, rank and organisation, your password or your recovery code, and manage deployment packs. The badge at the bottom left of the game brings the profile back, and pauses a wave in progress. Nothing on screen behind the profile is drawn while it is open.
 
+After signing in, open **Model gallery** on your profile. **Figures** opens the soldier viewer, **Model catalogue** lets you inspect the 112 bundled models, and **Apache study** opens the helicopter directly. Each opens in a separate tab.
+
+In the game, **Controls → Detailed models** shows the bundled artwork when a model is large enough on screen, including at map zoom. Select a drone or system and choose **View 3D model** to inspect its full-resolution artwork. **Model catalogue** in Controls opens all 112 models, with separate sections for vehicles and sensors. For soldiers, open the people picker and choose the military role to see **Detailed soldiers** and **Show manpacks**.
+
 ## Choosing a world
 
 The start screen offers generated ground or a real map. If map packs are installed, a real map is ready to play straight away. To defend somewhere else, press **Use my location**, move the map and click a spot, or type a position: a grid reference, decimal latitude and longitude (51.39, -1.68), British eastings and northings (422000 166000), or Estonian ones (611700 6570700). Most laptops estimate their position from Wi-Fi, so the app says how good the fix is.

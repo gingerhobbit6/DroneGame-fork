@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 const proxy = { '/api': 'http://127.0.0.1:8200' };
 
 export default defineConfig({
+  build: { rollupOptions: { input: { game: 'index.html', apache: 'apache.html', drones: 'drones.html', people: 'people.html' } } },
   server: { host: '127.0.0.1', port: 5199, strictPort: true, proxy },
   preview: { host: '127.0.0.1', port: 5199, strictPort: true, proxy },
 });
