@@ -1,0 +1,29 @@
+{
+  "name": "Remote station on representative Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 65498,
+  "meshes": 35,
+  "bytes": 6511660,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 2.3983235359191895
+  },
+  "configuration": "Generic closed 12.7mm remote station with Kongsberg photographic exterior cues, on an illustrative Hilux; no exact RS4 integration claimed.",
+  "references": [
+    "https://www.kongsberg.com/what-we-do/defence-and-security/remote-weapon-systems/protector-rs4/",
+    "https://media.toyota.co.uk/vehicles/hilux-archive-2016/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

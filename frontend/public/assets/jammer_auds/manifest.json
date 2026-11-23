@@ -1,0 +1,44 @@
+{
+  "name": "AUDS RF inhibitor exterior visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3856,
+  "meshes": 9,
+  "bytes": 3464928,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.6028202772140503,
+    "length": 1.3299999237060547,
+    "height": 2.7611002922058105
+  },
+  "configuration": "Early AUDS partner photograph with three unequal long cylindrical antenna covers and adjacent optical housing. Approximate scale; radar and full system installation omitted.",
+  "references": [
+    "https://www.vision4ce.net/34_product-details-AUDS.html",
+    "https://www.vision4ce.net/images/products/AUDS_Anti_UAV.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.6,
+    "mode": "mast"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0.29,
+        0.63,
+        0.708
+      ],
+      "kind": "beam"
+    }
+  }
+}

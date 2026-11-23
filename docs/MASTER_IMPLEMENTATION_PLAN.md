@@ -983,3 +983,8 @@ Alex asked to see where a system can stand, in green and red, with the range sti
 - [x] PR 16 merged on top of this on 16 Nov: its wizard counts roofs among its suggested spots, and the roof rule is this branch's (`roofOn` reads `roofAt`). Its Attack panel became the Enemy pane in the Run panel, and the wizard's dock tab for coverage is `propagation`.
 - [ ] Which systems may stand on a roof was my choice on 11 November (small and medium sensors and jammers). Alex has asked for sensors on roofs; effectors other than jammers stay on the ground until he says otherwise.
 - [ ] Frame rate on London with outlines is still not measured.
+
+### Model galleries and detailed figures, 23 November 2026
+
+- [x] Connect the recent model artwork and soldier renderer to Bombadil's main game and profile.
+- [x] Verify a local sign-in, the live game controls, a rendered soldier and the 112-entry model selector in Edge.

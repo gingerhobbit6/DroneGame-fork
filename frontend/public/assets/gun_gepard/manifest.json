@@ -1,0 +1,24 @@
+{
+  "name": "Gepard visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 71060,
+  "meshes": 7,
+  "bytes": 8784288,
+  "rotors": {},
+  "dimensions": {
+    "span": 3.6499998569488525,
+    "length": 7.767812252044678,
+    "height": 4.252477645874023
+  },
+  "configuration": "German-pattern Gepard exterior from KNDS and 2015 exhibition photographs; static tracks and cosmetic turret.",
+  "references": [
+    "https://knds.com/de/produkte/systeme/gepard",
+    "https://commons.wikimedia.org/wiki/File:Flugabwehrkanonenpanzer_Gepard.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

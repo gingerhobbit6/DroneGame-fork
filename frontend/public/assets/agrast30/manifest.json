@@ -1,0 +1,30 @@
+{
+  "name": "DJI Agras T30 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 23096,
+  "meshes": 33,
+  "bytes": 4615468,
+  "rotors": {
+    "rotor_1": "Y",
+    "rotor_2": "Y",
+    "rotor_3": "Y",
+    "rotor_4": "Y",
+    "rotor_5": "Y",
+    "rotor_6": "Y"
+  },
+  "dimensions": {
+    "span": 2.8131103515625,
+    "length": 2.6881909370422363,
+    "height": 0.8090651035308838
+  },
+  "configuration": "Stock six-rotor agricultural airframe with tank, legs and exterior spray fittings.",
+  "references": [
+    "https://www.dji.com/t30/specs"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

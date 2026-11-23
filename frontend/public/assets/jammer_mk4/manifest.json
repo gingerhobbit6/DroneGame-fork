@@ -1,0 +1,44 @@
+{
+  "name": "DroneGun Mk4 with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11692,
+  "meshes": 6,
+  "bytes": 3999400,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.6073490977287292,
+    "length": 0.9120957851409912,
+    "height": 1.7479784488677979
+  },
+  "configuration": "Matte-black Mk4 pistol exterior with broad front cover, side cooling ribs and rear battery. Approximate dimensions; original static soldier pose.",
+  "references": [
+    "https://www.droneshield.com/products-dismounted",
+    "https://images.squarespace-cdn.com/content/v1/660a32624c94dd36e509baf3/d3882ca1-9e57-4334-b092-b0dec5848f8a/DroneGun%2BMk4.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        -0.049,
+        0.732
+      ],
+      "kind": "beam"
+    }
+  }
+}

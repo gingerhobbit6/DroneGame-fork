@@ -1,0 +1,29 @@
+{
+  "name": "K-CEMA Jupiter on representative Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 77402,
+  "meshes": 32,
+  "bytes": 7437216,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 2.5493412017822266
+  },
+  "configuration": "Photographed K-CEMA Jupiter equipment exterior on an illustrative Hilux carrier; the exact installation is not verified.",
+  "references": [
+    "https://www.daloindustrydays.com/products/product/kirintec-kcema-jupiter",
+    "https://www.kirintec.com/wp-content/uploads/2023/05/Kirintec-Product-Catalogue-0323-WEB.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

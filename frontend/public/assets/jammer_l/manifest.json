@@ -1,0 +1,43 @@
+{
+  "name": "Generic fixed-site jammer array visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 5544,
+  "meshes": 34,
+  "bytes": 3650376,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.6461215019226074,
+    "length": 1.4049999713897705,
+    "height": 2.619999885559082
+  },
+  "configuration": "Four-sided mast array inspired by the original DroneCannon installation photograph. Compact display stand and enclosure spacing are illustrative.",
+  "references": [
+    "https://announcements.asx.com.au/asxpdf/20170703/pdf/43kc9x2rqfdl7z.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.7,
+    "mode": "mast"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.4,
+        0.46
+      ],
+      "kind": "beam"
+    }
+  }
+}

@@ -293,7 +293,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
       onDoubleClick: gameView.zoomInOn,
     });
     replay = createReplay({
-      scene: gameView.scene, rec: sim.rec, labels: gameView.labels,
+      scene: gameView.scene, rec: sim.rec, labels: gameView.labels, assets: gameView.assets,
       getStructures: () => sim.structures, labelOf: gameView.structures.labelOf, hideLive: gameView.hideLive,
       getLastSpeed: () => clock.lastSpeed, ...reviewClock,
     });

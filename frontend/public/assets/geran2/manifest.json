@@ -1,0 +1,26 @@
+{
+  "name": "Geran-2 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 24392,
+  "meshes": 9,
+  "bytes": 4184640,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.510200023651123,
+    "length": 3.4718680381774902,
+    "height": 0.8167552947998047
+  },
+  "configuration": "Dark piston-propeller Russian airframe; approximate photographed exterior.",
+  "references": [
+    "https://commons.wikimedia.org/wiki/File:Geran-2_drone_in_the_South_of_Moldova,_13_February_2025.jpg",
+    "https://tvpworld.com/91926591/pentagon-weighs-ukrainian-drone-interceptors-to-counter-iranian-uavs",
+    "https://unn.ua/en/news/russia-is-modernizing-geran-2-drones-using-foreign-components-over-100-of-which-have-been-identified-hur"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

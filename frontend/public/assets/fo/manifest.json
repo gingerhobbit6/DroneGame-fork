@@ -1,0 +1,28 @@
+{
+  "name": "Generic fibre-optic quadcopter visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 13064,
+  "meshes": 14,
+  "bytes": 3902528,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.3500000238418579,
+    "length": 0.3593030571937561,
+    "height": 0.16204708814620972
+  },
+  "configuration": "Unmarked rectangular-frame fibre-optic class representative using the original KVN exterior family. Uniformly fitted to the game's 0.35 m class span, not a claim that the real KVN is this small. Closed capsule only; no cable deployment.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/uav/486"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

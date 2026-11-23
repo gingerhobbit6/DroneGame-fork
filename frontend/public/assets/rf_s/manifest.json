@@ -1,0 +1,30 @@
+{
+  "name": "MyDefence Wingman 103 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3388,
+  "meshes": 7,
+  "bytes": 3430028,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.5976152420043945,
+    "length": 0.5149999856948853,
+    "height": 1.464500069618225
+  },
+  "configuration": "Ribbed receiver with attached lower battery, side protection and top controls, using the 244 x 96 x 54 mm body envelope. Tripod adapter is illustrative; the actual product is wearable. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://mydefence.com/wearable-solutions/wingman-drone-detector/",
+    "https://mydefence.com/wp-content/uploads/2026/02/MyDefence_Flyer_Wingman_103-105_Q1-2026.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

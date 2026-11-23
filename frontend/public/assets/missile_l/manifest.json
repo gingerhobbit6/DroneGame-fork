@@ -1,0 +1,24 @@
+{
+  "name": "NASAMS deployed launcher visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 16800,
+  "meshes": 8,
+  "bytes": 4408008,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.989999771118164,
+    "length": 4.5,
+    "height": 4.315000057220459
+  },
+  "configuration": "Photographed green six-canister NASAMS deployed pallet with stabiliser posts; closed static exterior and approximate dimensions.",
+  "references": [
+    "https://www.defensa.gob.es/agredwas/en/multimedia/fototeca/20160216_Lanzador_del_sistema_NASAMS.html",
+    "https://www.defensa.gob.es/agredwas/en/Galerias/novedades/img/20160216_Lanzador_del_sistema_NASAMS.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

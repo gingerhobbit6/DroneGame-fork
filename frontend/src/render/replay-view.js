@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { WORLD, DRONES } from '../sim/config/index.js';
 import { view } from './view.js';
 import { drawScale } from './drone-models.js';
+import { createModelVisual } from './model-visual.js';
 import { droneTemplate } from './models.js';
 import { trackColour } from './belief-view.js';
 import { labelLift } from './structure-view.js';
@@ -36,7 +37,7 @@ export function createReplay(deps) {
     const symbol = symbolSprite('hostile:uav', 16);
     g.add(model, symbol);
     group.add(g);
-    o = { group: g, model, symbol, label: labels.make(def.label, hexCss(def.color), 'dlabel') };
+    o = { group: g, model, symbol, detail: createModelVisual(g, deps.assets), label: labels.make(def.label, hexCss(def.color), 'dlabel') };
     droneObjs.set(d.u, o);
     return o;
   }
@@ -54,10 +55,12 @@ export function createReplay(deps) {
       const k = drawScale(def, view.eye ? dist : view.zoom), symbol = asSymbol(k * WORLD.metresPerUnit); // as the live view draws it
       o.group.position.set(d.x, d.y, d.z); o.group.rotation.y = d.ry; o.group.scale.setScalar(k);
       styleDrone(o, def, d.tracked, symbol, k);
+      const detail = o.detail.sync({ id: d.type, position: o.group.position, camera, enabled: view.truth && !symbol });
+      if (detail) { o.model.visible = false; detail.root.rotation.z = d.bank || 0; }
       labels.place(o.label, d.x, d.y + Math.max(droneTagHeight(def, symbol, k, dist), 0.004 * view.zoom), d.z, view.truth && view.labels);
       setStyle(o.label, 'opacity', d.tracked ? '1' : '0.5');
     }
-    for (const [uid, o] of droneObjs) if (!seen.has(uid)) { o.group.visible = false; o.label.style.display = 'none'; }
+    for (const [uid, o] of droneObjs) if (!seen.has(uid)) { o.detail.release(); o.group.visible = false; o.label.style.display = 'none'; }
 
     f.tracks.forEach((tr, i) => {
       const o = pool(trackObjs, () => {
@@ -109,7 +112,7 @@ export function createReplay(deps) {
     if (!group.visible) return;
     group.visible = false;
     scene.remove(group);
-    for (const o of droneObjs.values()) o.label.style.display = 'none';
+    for (const o of droneObjs.values()) { o.detail.release(); o.label.style.display = 'none'; }
     for (const o of trackObjs) o.label.style.display = 'none';
   }
 
@@ -152,7 +155,7 @@ export function createReplay(deps) {
   function reset() {
     exit();
     for (const o of droneObjs.values()) {
-      group.remove(o.group); o.label.remove();
+      o.detail.dispose(); group.remove(o.group); o.label.remove();
       o.symbol.material.dispose(); o.symbol.geometry.dispose(); // the models share their template's buffers; the sprite has its own
     }
     droneObjs.clear();

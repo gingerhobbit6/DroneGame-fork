@@ -1,0 +1,43 @@
+{
+  "name": "P1-SUN parked deployment equipment visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 8800,
+  "meshes": 20,
+  "bytes": 3426452,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.5947989225387573,
+    "length": 0.8799999952316284,
+    "height": 1.1150000095367432
+  },
+  "configuration": "P1-SUN exterior with pale panels informed by the July 2026 Border Guard photograph, parked upright on representative closed transit cases. No exact launch equipment or surveyed dimensions are claimed.",
+  "references": [
+    "https://mvs.gov.ua/news/rozraxunki-bezpilotnikiv-perexopliuvaciv-pidrozdilu-straz-poliuiut-na-vorozi-povitriani-cili-na-limanskomu-napriamku"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 0.32,
+    "mode": "fixed"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.79,
+        0
+      ],
+      "kind": "launch"
+    }
+  }
+}

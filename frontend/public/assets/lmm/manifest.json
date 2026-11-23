@@ -1,0 +1,24 @@
+{
+  "name": "Thales LMM Martlet visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 7140,
+  "meshes": 6,
+  "bytes": 3567688,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.18617913126945496,
+    "length": 1.3020000457763672,
+    "height": 0.18617913126945496
+  },
+  "configuration": "Approximate 1.3 m by 76 mm LMM exterior with forward and aft fins. Public manufacturer dimensions and MOD illustration; no internal components.",
+  "references": [
+    "https://www.globalsecurity.org/military/library/news/2011/04/mil-110413-thales01.htm",
+    "https://assets.publishing.service.gov.uk/media/67efe5b1cb0feef57df7e578/March_April_2025_Desider.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

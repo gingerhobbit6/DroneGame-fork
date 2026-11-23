@@ -1,0 +1,30 @@
+{
+  "name": "RapidDestroyer demonstrator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 40780,
+  "meshes": 34,
+  "bytes": 5853448,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 3.4099998474121094,
+    "length": 7.5510735511779785,
+    "height": 5.125
+  },
+  "configuration": "Photographed 2024\u201325 RFDEW demonstrator on an approximate MAN-style 4x4 carrier; fixed exterior display.",
+  "references": [
+    "https://www.gov.uk/government/news/british-soldiers-successfully-test-drone-killer-radiowave-weapon-for-first-time",
+    "https://assets.publishing.service.gov.uk/media/679caf373bd16ee4b57adf13/Desider_Edition_194__January_2025.pdf",
+    "https://www.gov.uk/government/news/british-soldiers-take-down-drone-swarm-in-groundbreaking-use-of-radio-wave-weapon"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

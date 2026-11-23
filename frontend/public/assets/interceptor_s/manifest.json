@@ -1,0 +1,26 @@
+{
+  "name": "DroneHunter F700 trailer display visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 26280,
+  "meshes": 27,
+  "bytes": 4727100,
+  "rotors": {
+    "wheel_left": "X",
+    "wheel_right": "X"
+  },
+  "dimensions": {
+    "span": 1.9639328718185425,
+    "length": 3.6015000343322754,
+    "height": 1.1470000743865967
+  },
+  "configuration": "Photographic F700 exterior parked on an explicitly representative utility trailer; static propellers and closed storage case.",
+  "references": [
+    "https://fortemtech.com/products/dronehunter-f700/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

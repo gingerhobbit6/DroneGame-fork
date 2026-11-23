@@ -1,0 +1,44 @@
+{
+  "name": "Kvertus AD G-6+ with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11576,
+  "meshes": 7,
+  "bytes": 4050944,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.6073490977287292,
+    "length": 1.2040958404541016,
+    "height": 1.7479784488677979
+  },
+  "configuration": "NAUDI manufacturer-supplied photograph: broad moulded case, diagonal front ribs, top carry handle, rear grip, external fan grille and lower battery. Approximate dimensions.",
+  "references": [
+    "https://naudi.com.ua/products/kvertus-ad-g-6",
+    "https://naudi.com.ua/cdn/shop/files/2024-07-10_11.23.00PM.png?v=1720643018&width=1946"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0.1,
+        -0.03,
+        1.03
+      ],
+      "kind": "beam"
+    }
+  }
+}

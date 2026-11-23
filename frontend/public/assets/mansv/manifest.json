@@ -1,0 +1,30 @@
+{
+  "name": "MAN SV 6-tonne visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 45592,
+  "meshes": 35,
+  "bytes": 6119444,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 3.2300000190734863,
+    "length": 7.9595232009887695,
+    "height": 3.109999895095825
+  },
+  "configuration": "MAN SV 6-tonne HX60 4x4, empty fixed dropside cargo bed and removed canopy; approximate exterior.",
+  "references": [
+    "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1025315/MAN_SV_6T_FS.pdf",
+    "https://www.army.mod.uk/media/25687/information-pack-may_2024.pdf",
+    "https://www.govsales.uk/index.php/man-hx60-18-330-4x4-drop-side-cargo-truck-50312"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

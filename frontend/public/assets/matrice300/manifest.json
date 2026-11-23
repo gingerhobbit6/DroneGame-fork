@@ -1,0 +1,29 @@
+{
+  "name": "DJI Matrice 300 RTK visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 16588,
+  "meshes": 23,
+  "bytes": 4311256,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 1.0353540182113647,
+    "length": 0.9826642870903015,
+    "height": 0.4249000549316406
+  },
+  "configuration": "Stock M300 RTK with optional commercial Zenmuse H20T camera and landing legs.",
+  "references": [
+    "https://enterprise.dji.com/matrice-300/specs",
+    "https://enterprise.dji.com/zenmuse-h20-series"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

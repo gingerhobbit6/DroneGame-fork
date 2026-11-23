@@ -1,0 +1,25 @@
+{
+  "name": "Lancet-3 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 10848,
+  "meshes": 10,
+  "bytes": 3627188,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 0.7078138589859009,
+    "length": 1.6499911546707153,
+    "height": 0.7078138589859009
+  },
+  "configuration": "Original 2019 equal-area double-X-wing Lancet-3, not the later Izdeliye-51 layout.",
+  "references": [
+    "https://zala-aero.com/news/kalashnikov-predstavil-vysokotochnyj-udarnyj-bespilotnyj-kompleks-zala-lancet/",
+    "https://www.gichd.org/fileadmin/user_upload/Explosive_Ordnance_Guide_for_Ukraine__GICHD_-_Third_edition__v06_WEB.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

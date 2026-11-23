@@ -25,6 +25,7 @@ export function buildModel(def) {
   }
   const g = base.finish(mats), h = head.finish(mats), r = riser.finish(mats);
   h.position.set(0, headY, headZ); r.position.set(0, rise?.y0 ?? 0, headZ);
+  const body = [...g.children];
   g.add(h, r);
   const raise = (k) => {
     if (!rise) return;
@@ -34,7 +35,7 @@ export function buildModel(def) {
   raise(MAX_K);
   g.add(foot(g, def.color));
   g.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; }); // a see-through part would cast a solid shadow
-  return { group: g, parts: { head: h, spin: spin ? h : null, raise } };
+  return { group: g, parts: { head: h, spin: spin ? h : null, raise, base: body, riser: r } };
 }
 
 // A thin ring in the system's map colour round the foot of its model, so its kind still shows now the model wears real paint.

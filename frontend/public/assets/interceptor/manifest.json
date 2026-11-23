@@ -1,0 +1,43 @@
+{
+  "name": "STING parked deployment equipment visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 7868,
+  "meshes": 19,
+  "bytes": 3658748,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.5947989225387573,
+    "length": 0.8799999952316284,
+    "height": 0.9850000143051147
+  },
+  "configuration": "Manufacturer-photographed upright STING exterior on representative closed transit cases. Cases and dimensions are art estimates; no dedicated launcher is asserted.",
+  "references": [
+    "https://wildhornets.com/en/sting-interceptor"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 0.32,
+    "mode": "fixed"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.66,
+        0
+      ],
+      "kind": "launch"
+    }
+  }
+}

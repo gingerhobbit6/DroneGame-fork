@@ -16,6 +16,7 @@ import { createEffects } from './effects.js';
 import { createZoneView } from './zone-view.js';
 import { createEyeView } from './eye-view.js';
 import { createMapTexture } from './map-texture.js';
+import { createAssetLibrary } from './asset-library.js';
 import { setModelEnv } from './paint.js';
 import { sizeWideLines } from './wide-lines.js';
 import { createCameraKeys, fitDistance, framing } from './camera-moves.js';
@@ -49,7 +50,8 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   renderer.shadowMap.enabled = true;
   // A faint studio reflection on the models only: scene.environment stays unset, so the map keeps its true colours.
   const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(renderer);
-  setModelEnv(pmrem.fromScene(room, 0.04).texture);
+  const reflection = pmrem.fromScene(room, 0.04);
+  setModelEnv(reflection.texture);
   room.dispose(); pmrem.dispose();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
@@ -230,11 +232,12 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   sim.on('siteHit', () => { flash = 0.4; });
 
   const labels = createLabels(labelLayer, camera);
-  const structures = createStructureViews(scene, sim, labels);
-  const people = createPeopleViews(scene, sim, labels);
-  const drones = createDroneViews(scene, sim, labels, camera);
+  const assets = createAssetLibrary({ maxInstances: 48, envMap: reflection.texture });
+  const structures = createStructureViews(scene, sim, labels, { camera, assets });
+  const people = createPeopleViews(scene, sim, labels, { camera });
+  const drones = createDroneViews(scene, sim, labels, camera, assets);
   const beliefs = createBeliefViews(scene, sim.net, labels);
-  const effects = createEffects(scene, sim, camera);
+  const effects = createEffects(scene, sim, camera, assets);
   const eyeView = createEyeView(camera, controls, sim, canvas);
   const zone = createZoneView(scene, sim);
   sim.on('terrain', zone.redraw);
@@ -272,7 +275,7 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   resize();
 
   return {
-    scene, camera, controls, labels, structures, update, refreshMap, mapPreviews, viewFromAbove, centreOn, keys, northUp, fitLaydown, zoomInOn,
+    scene, camera, controls, labels, structures, people, assets, update, refreshMap, mapPreviews, viewFromAbove, centreOn, keys, northUp, fitLaydown, zoomInOn,
     draw() {
       if (eyeView.update()) view.zoom = u(20); // from a mast, what is near is drawn true size
       else { controls.update(); view.zoom = camera.position.distanceTo(controls.target); }
@@ -281,6 +284,11 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
       shade();
       labels.declutter();
       renderer.render(scene, camera);
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      drones.dispose(); structures.dispose(); people.dispose(); effects.clear(); assets.dispose();
+      reflection.dispose(); controls.dispose(); renderer.dispose(); removeEventListener('resize', resize);
     },
     start(frame) { renderer.setAnimationLoop(frame); },
     clear() { effects.clear(); beliefs.clear(); },

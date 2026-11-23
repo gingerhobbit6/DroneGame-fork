@@ -1,0 +1,29 @@
+{
+  "name": "Generic FPV quadcopter visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 13368,
+  "meshes": 15,
+  "bytes": 3823820,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.34999996423721313,
+    "length": 0.35319823026657104,
+    "height": 0.16094772517681122
+  },
+  "configuration": "Unmarked carbon-frame FPV class representative, derived from the original hobby quad artwork and fitted to the game's 0.35 m nominal span. No payload or electronics; not a precise Chimera7 replica.",
+  "references": [
+    "https://iflight-rc.eu/en/products/chimera7-pro-v2-o4-gps",
+    "https://iflight-rc.eu/cdn/shop/files/chimera7-pro-v2-o4-gps-203582.png?v=1744331696&width=1000"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}
