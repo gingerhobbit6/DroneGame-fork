@@ -2,6 +2,7 @@
 is signed in (the session cookie is SameSite=Strict as well)."""
 
 import os
+import re
 
 from starlette.datastructures import MutableHeaders
 from starlette.responses import JSONResponse
@@ -29,6 +30,7 @@ HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cross-Origin-Resource-Policy": "same-origin",
 }
+SAFE_HOST = re.compile(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?\Z")
 
 
 class RequestGuard:
@@ -91,6 +93,14 @@ class SecurityHeaders:
                 headers.update(HEADERS)
                 if scope["path"] == REPORT_PATH:
                     headers["Content-Security-Policy"] = REPORT_CSP
+                else:
+                    host = dict(scope["headers"]).get(b"host", b"").decode("ascii", errors="ignore")
+                    if SAFE_HOST.fullmatch(host):
+                        # 'self' does not consistently cover WebSocket schemes in browsers.
+                        csp = HEADERS["Content-Security-Policy"]
+                        headers["Content-Security-Policy"] = csp.replace(
+                            "connect-src 'self'", f"connect-src 'self' ws://{host} wss://{host}",
+                        )
                 if scope["path"].startswith("/api/"):
                     headers["Cache-Control"] = "no-store"  # profiles and saves must not linger in a browser cache after signing out
                 elif headers.get("content-type", "").startswith("text/html"):

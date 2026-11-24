@@ -17,6 +17,12 @@ API = "/api/v1"
 SYSTEM = SPEC["structures"][0]
 
 
+def test_websocket_csp_is_limited_to_the_request_host(client):
+    csp = client.get(f"{API}/health").headers["content-security-policy"]
+    assert "connect-src 'self' ws://localhost wss://localhost" in csp
+    assert "ws://*" not in csp and "wss://*" not in csp
+
+
 def spec_with(**fields):
     return {**SPEC, "structures": [{**SYSTEM, **fields}]}
 

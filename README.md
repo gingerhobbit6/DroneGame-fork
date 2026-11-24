@@ -4,7 +4,7 @@ Bombadil was called Site Guard until November 2026, and some file names, folders
 
 Freddie's fork is integrated with the current vehicle mounts, detailed models and air traffic, including camera haze and fixed-raid sensor comparisons. [Integration notes](docs/FREDDIE_FORK_INTEGRATION.md) record the source revisions, save compatibility and verification.
 
-A counter-drone defence game and command-and-control simulator. You place and network real sensors and weapons around a site you choose, then watch a fusion node detect, track and engage inbound drones using [SAPIENT](docs/SAPIENT.md) (BSI Flex 335 v2.0) messages.
+A counter-drone defence game and command-and-control simulator. You place systems modelled on real sensors and weapons around a site you choose, then watch a fusion node detect, track and engage inbound drones through a simulated [SAPIENT](docs/SAPIENT.md) (BSI Flex 335 v2.0) message network. On real map packs, an optional export and outbound test stream project simulated messages into the v2.0 format. This does not make the game a fully compliant live SAPIENT node.
 
 ![Wave 5 in progress: drones approach the site while the fusion node tracks them and tasks interceptors](docs/screenshots/wave.jpg)
 
@@ -41,10 +41,10 @@ A run goes like this. The [user guide](docs/USER_GUIDE.md) covers each step in f
 1. **Choose a world.** Generated ground from a seed, or a real map of Great Britain or Estonia built from open data ([maps](docs/MAPS.md)).
 2. **Mark what you defend.** A power station by default, or any area you draw, or a foot patrol on a route ([patrol mode](docs/PATROL_MODE.md)).
 3. **Build a laydown.** Place generic or real systems from the toolbar, or deploy a unit's kit from a deployment pack. Each system's range ring follows the real ground around it ([sensors](docs/SENSORS.md), [effectors](docs/EFFECTORS.md), [vehicles](docs/VEHICLES.md)).
-4. **Network it.** Every system is a SAPIENT node, linked to the fusion node by Starlink or cellular. Links depend on the sky, the terrain, cell towers and your own jammers ([SAPIENT](docs/SAPIENT.md)).
+4. **Network it.** Every system is modelled as a SAPIENT node, linked to the fusion node by simulated Starlink or cellular. Links depend on the sky, the terrain, cell towers and your own jammers ([SAPIENT](docs/SAPIENT.md)).
 5. **Check and rehearse.** Coverage maps show what the laydown sees of each drone, and the sandbox launches any attack without risk.
 6. **Fight the waves.** The laydown locks. Drones fly in on routes and in formations; the fusion node associates detections into tracks, cues cameras, assigns weapons and asks for your approval if you set it to ([drones](docs/DRONES.md), [fusion and targeting](docs/FUSION_AND_TARGETING.md)).
-7. **Review.** Pause and scrub back through the run, read every SAPIENT message with plain-English notes, count casualties among simulated people ([people](docs/PEOPLE.md)), and compare what you spent with what the attack cost.
+7. **Review.** Pause and scrub back through the run, read the simulated SAPIENT messages with plain-English notes, count casualties among simulated people ([people](docs/PEOPLE.md)), and compare what you spent with what the attack cost.
 
 Underneath, a deterministic simulation moves in fixed steps of 0.05 game seconds. Detection, propagation, jamming, hit chance and blast are physical models with published or labelled figures ([physics and propagation](docs/PHYSICS_AND_PROPAGATION.md)). The same seeds and laydown always give the same run, which is what makes replays and saved runs exact.
 
