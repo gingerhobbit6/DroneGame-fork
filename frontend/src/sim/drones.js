@@ -105,7 +105,8 @@ function impact(w, d, onPatrol) {
   state.leaks++; tally(ledger.leaked, d.type);
   logEnd(w, d, 'leaked');
   if (!state.sandbox) state.health = Math.max(state.health - d.def.damage * (1 + spotterBonus(w)), 0);
-  if (!state.sandbox && !onPatrol) state.siteKg += d.def.warhead ?? 0; // a patrol hit is outside the site  w.emit('siteHit');
+  if (!state.sandbox && !onPatrol) state.siteKg += d.def.warhead ?? 0; // a patrol hit is outside the site
+  w.emit('siteHit');
   net.raiseAlert('critical', `${onPatrol ? 'Patrol' : 'Site'} impact by ${d.def.name}: integrity ${Math.round(state.health)}%`, d.pos, 'DISCRETE_PRIORITY_HIGH');
   w.emit('explosion', { pos: d.pos, r: u(150), color: 0xff5252 });
   removeDrone(w, d);

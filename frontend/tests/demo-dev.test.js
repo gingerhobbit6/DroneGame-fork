@@ -24,10 +24,13 @@ describe('kg of warhead on the site', () => {
   it('adds each strike drone that reaches the site, by its warhead', () => {
     sim.commands.deploy('1', '1');
     expect(sim.state.siteKg).toBe(0);
+    let flashes = 0;
+    sim.on('siteHit', () => { flashes++; }); // the view lights the site up for each hit
     sim.commands.devLaunch([{ type: 'fpv', t: 0, bearing: 0 }, { type: 'fpv', t: 0, bearing: Math.PI }]); // nothing defends the site
     runUntilQuiet();
     expect(sim.state.leaks).toBe(2);
     expect(sim.state.siteKg).toBe(2 * DRONES.fpv.warhead);
+    expect(flashes).toBe(2);
   });
 
   it('never ends the run when the demo has turned overrun off', () => {

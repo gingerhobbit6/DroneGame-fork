@@ -238,6 +238,7 @@ export function createPeopleViews(scene, sim, labels, { camera, loadSoldier } = 
       new Set([...Object.values(civ), ...Object.values(sol), bunkers.geometry]).forEach(geometry => geometry.dispose());
       clothed.dispose(); bunkers.material.dispose();
       tags.forEach(tag => tag.remove()); tags.clear();
+      marks.forEach((s) => { scene.remove(s); s.material.dispose(); s.geometry.dispose(); }); marks.clear();
     },
   };
 }
