@@ -22,7 +22,7 @@ describe('pack filters', () => {
   it('gives a dismounted patrol the soldiers’ hand-held kit and what a THeMIS takes', () => {
     const got = only({ carrier: 'dismounted' });
     for (const id of ON_FOOT.foot.takes) expect(got).toContain(id);
-    for (const id of got) expect(ON_FOOT.foot.takes.includes(id) || MOUNTS[id] === 1).toBe(true);
+    for (const id of got) expect(ON_FOOT.foot.takes.includes(id) || Object.hasOwn(MOUNTS, id)).toBe(true); // a soldier's kit or a system that fits a THeMIS slot
     expect(got).toEqual(ALL.filter((id) => PATROL_TYPES.dismounted.takes.some((c) => escortCarries(c, id))));
     expect(got).toContain('rf_s'); // light, on a THeMIS
     expect(carriedBy('radar_a800', 'dismounted')).toBe(false);
@@ -38,7 +38,7 @@ describe('pack filters', () => {
 
   it('counts as fixed only what nothing can carry', () => {
     const fixed = only({ carrier: 'fixed' });
-    expect(fixed).toContain('radar');
+    expect(fixed).toContain('missile_hvm'); // too big for any vehicle's slots
     expect(fixed).not.toContain('rf_chuyka');
     for (const id of fixed) expect(CARRIERS.filter((c) => c.id !== 'fixed').some((c) => carriedBy(id, c.id))).toBe(false);
     // every system rides with a patrol or is fixed

@@ -121,8 +121,8 @@ describe('the profile hub', { timeout: 30000 }, () => {
     expect(lines()).toContain(STRUCTURES.gun_shotgun.product);
     expect(lines()).not.toContain('Blighter A800');
     press('Under £10k', within(screen.getByRole('group', { name: 'Price' })));
-    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product, STRUCTURES.gun_shotgun.product, STRUCTURES.gun_droneround.product]);
-    expect(screen.getByText(`4 of ${all} systems match`)).not.toBeNull();
+    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product, STRUCTURES.acoustic_s.product, STRUCTURES.gun_shotgun.product, STRUCTURES.gun_droneround.product]); // the THeMIS now takes a compact acoustic array
+    expect(screen.getByText(`5 of ${all} systems match`)).not.toBeNull();
     press('RF detector', within(screen.getByRole('group', { name: 'Type' })));
     expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product]);
     press('Large', within(screen.getByRole('group', { name: 'System size' })));
