@@ -28,6 +28,16 @@ It writes `demo-maps/index.json`, builds the page with `vite build --mode demo`,
 
 For development, `npm run demo:dev` serves the demo at `http://localhost:5199/demo.html` with `demo-maps/` at `/maps/`.
 
+## As a project of its own
+
+The demo can live outside this repo, with only what it needs. From `frontend/`:
+
+```powershell
+node tools/export-demo-project.mjs "$HOME/Documents/BombadilDemo" --packs <folder of slim .sgmap files>
+```
+
+This copies the game's source, the demo page and build, the map builder, the demo tests and the generated starter defences into that folder (and runs `git init` if it is not a repository). Run it again after a fix here to bring the fix over. It replaces `src/`, `tools/`, `tests/`, `demo-launcher/` and `docs/`, and never touches `.git`, `node_modules`, any `.sgmap`, `maps.config.json` or your `<map>.laydown.json` files. Make code changes in this repo, and map and starter-defence changes in the project. The project has its own README and the same commands (`npm ci`, `npm run demo:dev`, `npm run demo:build`).
+
 ## Setting up each map's starter defence
 
 You choose what each map starts with.

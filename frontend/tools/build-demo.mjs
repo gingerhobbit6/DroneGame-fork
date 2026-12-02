@@ -28,11 +28,13 @@ const laydownFor = (file) => {
 export async function entryFor(file, config, seeds) {
   const data = readFileSync(join(mapsDir, file));
   const { pack } = await decodePack(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
-  const { header } = pack, mine = config[file] ?? {};
+  const { header } = pack, mine = config[file] ?? {}, laydown = laydownFor(file);
+  // the scenario seed: yours in maps.config.json, else the one the starter defence file carries or was tuned on, else 1
+  const tuned = (laydown && readJson(join(mapsDir, laydown), {}).seed) ?? seeds[file.replace(/\.sgmap$/, '')]?.seed;
   return {
     file, hash: pack.hash, name: mine.name || String(header.name || file).slice(0, 80), blurb: mine.blurb || '',
     east: header.east, north: header.north, half: header.half, tier: header.tier, lidarHalf: header.lidarHalf || 0,
-    seed: String(mine.seed ?? seeds[file]?.seed ?? '1'), laydown: laydownFor(file), bytes: data.length,
+    seed: String(mine.seed ?? tuned ?? '1'), laydown, bytes: data.length,
   };
 }
 
@@ -40,7 +42,8 @@ async function writeManifest() {
   const config = readJson(configFile, {}), seeds = readJson(join(mapsDir, 'demo-seeds.json'), {});
   const maps = [];
   for (const file of sgmaps()) {
-    if (!config[file]) config[file] = { name: '', blurb: 'A real place, built from open map data.', seed: '1' }; // a stub for you to fill in
+    // a stub for you to fill in. No seed: it comes from demo-seeds.json (what the starter defence was tuned on), unless you set one here
+    if (!config[file]) config[file] = { name: '', blurb: 'A real place, built from open map data.' };
     maps.push(await entryFor(file, config, seeds));
   }
   writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
@@ -59,7 +62,9 @@ if (args[0] === '--slim') {
   mkdirSync(mapsDir, { recursive: true });
   for (const pack of args.slice(1)) {
     const out = join(mapsDir, basename(pack));
-    run('uv', ['--directory', join(here, '..', 'tools', 'mapbuild'), 'run', 'python', '-m', 'mapbuild.slim', '--pack', resolve(pack), '--out', out]);
+    const mapbuild = [join(here, 'tools', 'mapbuild'), join(here, '..', 'tools', 'mapbuild')].find((p) => existsSync(p)); // the demo project has it beside tools/, the game's repo one level up
+    if (!mapbuild) { console.error('The map builder (tools/mapbuild) is not here.'); process.exit(1); }
+    run('uv', ['--directory', mapbuild, 'run', 'python', '-m', 'mapbuild.slim', '--pack', resolve(pack), '--out', out]);
   }
 }
 
