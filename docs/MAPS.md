@@ -208,6 +208,21 @@ The national files come to 7.28 GB (6.8 GiB). The agency publishes no checksums,
 
 Processing follows the British rules with Estonian inputs ([`estonia.py`](../tools/mapbuild/mapbuild/estonia.py)): ground is the mean of the 10 m pixels in each cell, tall cover and building heights are the 90th percentile of the 5 m lidar, woods are ETAK's forest type only, power lines are 35 kV and over, and roads map to the game's classes. Place names are the settlement units, each named once with its type word ("linn", "küla") left off. A build where more than 90% of the posts have no Estonian height is refused. Past the border, Copernicus heights fill the gaps, the pack carries an outline of where the basic map is blank so the game can shade it, and GeoNames supplies names in Latin letters, drawn large for an administrative centre or a place of 2,000 people or more.
 
+### World packs: anywhere else in the northern hemisphere
+
+Give `--centre` as latitude and longitude in decimal degrees, such as `"35.557,-115.468"` ([`world.py`](../tools/mapbuild/mapbuild/world.py)). The pack is on the UTM zone of its middle, and its easting carries the zone, zone x 1,000,000 plus the UTM easting, so the game can tell it from a British or Estonian position ([`grids.js`](../frontend/src/sim/grids.js)). Positions read out as MGRS.
+
+| Data | What it gives | Kept? |
+|---|---|---|
+| Copernicus DEM GLO-30, per 1 degree tile | Heights at 30 m, a surface model, so woods and buildings are in them; its water mask | Yes, `world/copernicus` |
+| ESA WorldCover 2021, 3 degree tiles read in place | Woods (tree cover and mangroves) and water at 10 m, where the OpenStreetMap shapes leave the ground open | No |
+| OpenStreetMap, one Overpass query for the pack's box | Buildings (8 m tall), roads in the game's classes, power lines, woods, water and place names | No |
+| Sentinel-2 | The satellite picture, as for Great Britain | No |
+
+There is no national map picture, so OS, Light and Dark are not offered: the game opens on satellite. There is no lidar, so `--lidar-km` is taken as 0. The Overpass query and the satellite search name the pack's own area; the height and land cover tiles cover whole degrees.
+
+If Python's downloads stop part way on a machine (one Windows machine with Python 3.14 cut every reply at 32 KB while curl fetched it whole), set `MAPBUILD_CURL=1` to fetch through `curl.exe` instead ([`curl_fetch.py`](../tools/mapbuild/mapbuild/curl_fetch.py)).
+
 ### Size and time
 
 Measured on 9 November 2026 by reading the headers of the three packs on the development machine, all 70 km:

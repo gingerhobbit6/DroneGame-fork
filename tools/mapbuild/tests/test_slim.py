@@ -104,6 +104,31 @@ def test_the_satellite_goes_and_the_map_becomes_a_smaller_jpeg(tmp_path):
     assert "satellite" not in head["credits"] and head["credits"]["osmap"] == "OS"
 
 
+def test_keep_satellite_keeps_the_satellite_picture_and_its_credit(tmp_path):
+    make_pack(tmp_path / "big.sgmap")
+    run(tmp_path, "--keep-satellite")
+    head, found = sections(tmp_path / "small.sgmap")
+    layers = [s["layer"] for s in head["sections"] if s["name"].startswith("picture")]
+    assert sorted(layers) == ["osmap", "satellite"]
+    assert head["credits"]["satellite"] == "Sentinel" and head["credits"]["osmap"] == "OS"
+
+
+def test_drop_map_keeps_only_the_satellite_picture_and_its_credit(tmp_path):
+    big = make_pack(tmp_path / "big.sgmap")
+    run(tmp_path, "--keep-satellite", "--drop-map")
+    head, _ = sections(tmp_path / "small.sgmap")
+    assert [s["layer"] for s in head["sections"] if s["name"].startswith("picture")] == ["satellite"]
+    assert "osmap" not in head["credits"] and head["credits"]["satellite"] == "Sentinel"
+    assert head["gridsSha256"] == big["gridsSha256"]
+
+
+def test_drop_map_alone_is_refused_as_it_would_leave_no_picture(tmp_path):
+    make_pack(tmp_path / "big.sgmap")
+    with pytest.raises(SystemExit, match="needs --keep-satellite"):
+        run(tmp_path, "--drop-map")
+    assert not (tmp_path / "small.sgmap").exists()
+
+
 def test_the_palette_colours_survive_the_shrink(tmp_path):
     rgb = slim.to_rgb(palette_png(4, 2))
     assert rgb.shape == (3, 2, 4)

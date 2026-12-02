@@ -108,7 +108,7 @@ export async function paintPictures(f, pictures, layer, still) {
 async function paintLive({ g, west, top, px }, data, still, onTile) {
   const corner = (x, z) => latLonOf(data.geo, x, -z);
   const a = corner(-data.R, -data.R), b = corner(data.R, data.R), c = corner(data.R, -data.R), d = corner(-data.R, data.R);
-  const tiles = tilesOver({ north: Math.max(a.lat, c.lat), south: Math.min(b.lat, d.lat), east: Math.max(b.lon, c.lon), west: Math.min(a.lon, d.lon) }, OSM_ZOOM, gridFor(data.geo.n0));
+  const tiles = tilesOver({ north: Math.max(a.lat, c.lat), south: Math.min(b.lat, d.lat), east: Math.max(b.lon, c.lon), west: Math.min(a.lon, d.lon) }, OSM_ZOOM, gridFor(data.geo.n0, data.geo.e0));
   let failed = 0;
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(MAX_TILE_REQUESTS, tiles.length) }, async () => {
@@ -230,7 +230,7 @@ function paintGrid({ g, west, top, span, size, px, ts = 1 }) {
 // shortcut: one zone for the whole map, as no pack yet straddles a zone edge; split the lines at the edge if one ever does.
 function paintMgrs(f, data) {
   const { g, west, top, span, px } = f;
-  const STEP = 5000, toGrid = gridFor(data.geo.n0), zone = utmZone(toLatLon(data.geo.e0, data.geo.n0).lon);
+  const STEP = 5000, toGrid = gridFor(data.geo.n0, data.geo.e0), zone = utmZone(toLatLon(data.geo.e0, data.geo.n0).lon);
   const at = (e, n) => { const { lat, lon } = fromUtm(zone, e, n), p = toGrid(lat, lon); return [px(p.e - west), px(top - p.n)]; };
   const corners = [[west, top], [west + span, top], [west, top - span], [west + span, top - span]].map(([e, n]) => { const c = toLatLon(e, n); return toUtm(c.lat, c.lon, zone); });
   const e0 = Math.floor(Math.min(...corners.map((c) => c.e)) / 1000) * 1000, e1 = Math.max(...corners.map((c) => c.e));

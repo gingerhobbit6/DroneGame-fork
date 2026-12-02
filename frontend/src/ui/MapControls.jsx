@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { terrainState } from '../sim/terrain.js';
 import { STRUCTURES, WORLD } from '../sim/config/index.js';
-import { gridRef, isEstonian, mgrsAt, onGrid, parsePosition } from '../sim/grids.js';
+import { gridRef, isEstonian, isUtm, mgrsAt, onGrid, parsePosition } from '../sim/grids.js';
 import { parseWorldId } from '../sim/world-pack.js';
 import { contourStep, heightRange } from '../render/topo.js';
 import { view } from '../render/view.js';
@@ -38,20 +38,24 @@ const OVERLAYS = [
   ['scenery', 'Trees and buildings', 'The 3D trees and buildings. Hide them to place against the map picture: they still block sight lines'],
 ];
 // The grids a real map can show. MGRS covers the world, so every map has it as well as its own national grid.
-const gridChoices = (estonian) => [
-  ['national', `${estonian ? 'L-EST97' : 'OS'} grid`, `Labelled 1 km squares of the ${estonian ? 'Estonian' : 'British'} national grid`],
+const NATIONAL = { british: ['OS', 'British national grid'], estonian: ['L-EST97', 'Estonian national grid'], utm: ['UTM', 'UTM grid, in this map\'s zone'] };
+const gridKind = (geo) => (isUtm(geo.e0) ? 'utm' : isEstonian(geo.n0) ? 'estonian' : 'british');
+const gridChoices = (kind) => [
+  ['national', `${NATIONAL[kind][0]} grid`, `Labelled 1 km squares of the ${NATIONAL[kind][1]}`],
   ['mgrs', 'MGRS grid', 'Labelled 1 km squares of the Military Grid Reference System, which covers the world'],
 ];
 // The G key steps through them, then turns the grid off.
 export const nextGrid = (grid) => (grid === 'national' ? 'mgrs' : grid === 'mgrs' ? false : 'national');
 const CLOSE_ZOOM = 200; // how far the camera sits, at most, after centring on the player: about 4 km of ground in view
 
+const MAP_PICTURE = ['os', 'light', 'dark']; // the national map picture, as it is or restyled
 const usable = (id, source) => {
   if ((id === 'satellite' || id === 'hybrid') && !source?.pictures.some((p) => p.layer === 'satellite')) return 'Not in this map pack';
+  if (MAP_PICTURE.includes(id) && source && !source.pictures.some((p) => p.layer === 'osmap')) return 'Not in this map pack'; // a pack from outside Britain and Estonia has no national map
   if (id === 'live' && globalThis.navigator?.onLine === false) return 'Needs internet';
   return null;
 };
-export const mapName = (id, world) => (isEstonian(parseWorldId(world)?.n0) ? ESTONIAN_MAPS : REAL_MAPS).find(([map]) => map === id)?.[1] || id;
+export const mapName = (id, world) => (isEstonian(parseWorldId(world)?.n0, parseWorldId(world)?.e0) ? ESTONIAN_MAPS : REAL_MAPS).find(([map]) => map === id)?.[1] || id;
 // The next map the M key can show, skipping any that can't be used.
 export function nextBaseMap(current, source) {
   const ids = REAL_MAPS.map(([id]) => id).filter((id) => !usable(id, source));
@@ -68,6 +72,7 @@ export function Credits({ geo, source, here }) {
     credits.heights, // heights from another source, which its licence asks to credit whatever is shown
     credits.names, // names from another source past a border, likewise
     credits.osm, // OpenStreetMap buildings and landmark names, drawn on every base map
+    credits.landcover, // a world pack's woods and water, from ESA WorldCover under CC BY
   ];
   // The data licences ask for these credits with the map, so they fold behind a © rather than going: the grid reference stays in view.
   return createPortal( // always on screen, outside any panel
@@ -115,7 +120,7 @@ export function MapControls() {
   useBeside('conditions-panel', 'minimap', 'right', [weather]);
   useBeside('hud-bottom-left', 'minimap', 'right', [legend]);
 
-  const maps = !geo ? GENERATED_MAPS : isEstonian(geo.n0) ? ESTONIAN_MAPS : REAL_MAPS;
+  const maps = !geo ? GENERATED_MAPS : isEstonian(geo.n0, geo.e0) ? ESTONIAN_MAPS : REAL_MAPS;
   const source = game.mapSource?.(seed);
   const gameView = game.getView();
   useEffect(() => {
@@ -230,7 +235,7 @@ export function MapControls() {
               {OVERLAYS.map(([key, label, about]) => (
                 <button key={key} id={`map-overlay-${key}`} className={`map-chip${view[key] || forced(key) ? ' on' : ''}`} aria-pressed={view[key] || forced(key)} disabled={forced(key)} title={forced(key) ? 'Part of this map' : about} onClick={() => game.setViewOption(key, !view[key])}>{label}</button>
               ))}
-              {gridChoices(isEstonian(geo.n0)).map(([id, label, about]) => (
+              {gridChoices(gridKind(geo)).map(([id, label, about]) => (
                 <button key={id} id={`map-grid-${id}`} className={`map-chip${view.mapGrid === id ? ' on' : ''}`} aria-pressed={view.mapGrid === id} title={`${about}. Click it again to hide the grid; G steps through the grids`} onClick={() => game.setViewOption('mapGrid', view.mapGrid === id ? false : id)}>{label}</button>
               ))}
             </div>

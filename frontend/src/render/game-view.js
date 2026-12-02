@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SITE, BUILD } from '../sim/config/index.js';
 import { terrainState } from '../sim/terrain.js';
 import { u } from '../sim/units.js';
+import { REACH_RULES } from '../sim/attack-area.js';
 import { buildWorldView, drapedRing, groundU, makeHillshade } from './terrain-view.js';
 import { createLabels } from './labels.js';
 import { createStructureViews } from './structure-view.js';
@@ -122,6 +123,7 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
     const data = terrainState.data, source = data.geo && getMapSource(sim.state.terrainSeed);
     if (!source) return Promise.resolve(null);
     if (['satellite', 'hybrid'].includes(view.baseMap) && !source.pictures.some((p) => p.layer === 'satellite')) view.baseMap = 'os'; // the last world had it, this one doesn't
+    if (['os', 'light', 'dark'].includes(view.baseMap) && !source.pictures.some((p) => p.layer === 'osmap')) view.baseMap = source.pictures.some((p) => p.layer === 'satellite') ? 'satellite' : 'topo'; // no national map outside Britain and Estonia
     return map.paint(data, source, { baseMap: view.baseMap, roads: view.mapRoads, grid: view.mapGrid, contours: view.mapContours }).then((result) => {
       if (terrainState.data === data && !result.stale) { view.hillshade = map.small; worldView.mesh.material = map.material; } // back on the ground, if the last paint failed
       wake();
@@ -305,7 +307,8 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
     flash = Math.max(0, flash - real);
     siteMat.emissiveIntensity = flash > 0 ? flash * 1.5 : 0;
     siteRing.mesh.material.opacity = flash > 0 ? 1 : siteOpacity; // a real site has no station to light up
-    siteRing.mesh.visible = buildRing.mesh.visible = !sim.siteIsFree(); // a drawn area is the site, and you can build anywhere
+    siteRing.mesh.visible = !sim.siteIsFree(); // a drawn area is the site, and you can build anywhere
+    buildRing.mesh.visible = siteRing.mesh.visible && !REACH_RULES.anywhere;
   }
 
   function resize() {

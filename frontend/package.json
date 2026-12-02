@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "demo:dev": "vite --mode demo",
     "demo:build": "node tools/build-demo.mjs",
+    "demo:zip": "node tools/build-demo.mjs --zip",
+    "demo:remote": "node tools/demo-remote.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "balance": "node tools/balance.js",

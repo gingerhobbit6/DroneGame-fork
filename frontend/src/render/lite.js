@@ -5,7 +5,7 @@
 import { view } from './view.js';
 
 export const FULL_MAP = 4096; // the map canvas, px a side, in the full game
-export const LITE_MAPS = [2048, 2048, 1536]; // by level: lite, then scenery off (same map), then the smaller map
+export const LITE_MAPS = [4096, 2048, 1536]; // by level: lite at the full game's map (13 m a pixel, so the 10 m satellite shows), then scenery off and a 2048 map, then smaller
 export const LITE_FPS = 30; // the most frames a second drawn
 export const LITE_STRIDE = 5; // the least grid cells between terrain mesh vertices
 export const LITE_SEGMENTS = 400; // the most terrain mesh segments a side (the full game allows 540)

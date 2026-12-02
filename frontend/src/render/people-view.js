@@ -13,6 +13,8 @@ import { hexCss, setText } from './labels.js';
 import { view } from './view.js';
 import { civilianParts, soldierParts } from './figures.js';
 import { REST, STEP, idleTurn, partMatrices, placeParts, pose } from './poses.js';
+import { asSymbol, echelonFor, setSymbol, symbolScale, symbolSprite } from './symbols.js';
+import { TRUE_UNIT, drawnUnit } from './system-parts.js';
 
 const CAPACITY = PEOPLE_LIMITS.groups * PEOPLE_LIMITS.perGroup;
 const CLOTHES = [0x3f5a78, 0x6b7f58, 0x8a8f96, 0x7a4a3a, 0xb8b2a4, 0x2f3b4a, 0xa8743c, 0x9b2d30, 0xd9d4c7];
@@ -61,6 +63,7 @@ export function createPeopleViews(scene, sim, labels) {
   const far = [...meshes.civilian, ...meshes.military], near = [...parts.civilian, ...parts.military].map((p) => p.mesh);
   for (const mesh of [...far, ...near]) mesh.castShadow = true;
   const tags = new Map(); // group -> label
+  const marks = new Map(); // group of soldiers -> its map symbol, by echelon, shown zoomed out with map symbols on, as systems are
 
   // Everyone drawn, by role and slot: where they stand (x, ground, z), their scale and turn, whether down, and their colours.
   const placed = { civilian: new Float32Array(CAPACITY * 6), military: new Float32Array(CAPACITY * 6) };
@@ -202,6 +205,17 @@ export function createPeopleViews(scene, sim, labels) {
     const live = new Set(sim.people);
     for (const [g, tag] of tags) if (!live.has(g)) { tag.remove(); tags.delete(g); }
     sim.people.forEach((g, gi) => label(g, counts ? counts[gi] : g.hits.length));
+    const symbols = asSymbol(drawnUnit() / TRUE_UNIT), px = symbolScale();
+    for (const [g, s] of marks) if (!live.has(g) || g.role !== 'military') { scene.remove(s); s.material.dispose(); s.geometry.dispose(); marks.delete(g); }
+    for (const g of sim.people) {
+      if (g.role !== 'military') continue;
+      let s = marks.get(g);
+      if (!s) { s = symbolSprite('friend:infantry:section', 15); scene.add(s); marks.set(g, s); }
+      setSymbol(s, `friend:infantry:${echelonFor(g.count)}`);
+      s.position.set(g.x, g.y + u(1), g.z);
+      s.visible = symbols;
+      s.scale.setScalar(px);
+    }
   }
 
   return { sync };

@@ -9,7 +9,7 @@ import { parseWorldId } from '../src/sim/world-pack.js';
 import { STRUCTURES } from '../src/sim/config/index.js';
 
 const DIR = join(import.meta.dirname, '..', 'demo-maps');
-const MAPS = ['area_484_151', 'area_488_122', 'area_529_179'];
+const MAPS = readdirSync(DIR).filter((f) => f.endsWith('.sgmap')).map((f) => f.replace(/\.sgmap$/, '')); // every map the demo offers
 const read = (file) => JSON.parse(readFileSync(join(DIR, file), 'utf8'));
 const laydowns = readdirSync(DIR).filter((f) => f.endsWith('.laydown.json'));
 const specOf = (file) => { const saved = read(file); return saved.spec || saved; }; // a saved laydown, or a bare spec, as openLaydown reads either

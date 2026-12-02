@@ -11,6 +11,8 @@ from glob import glob
 
 import numpy as np
 import rasterio
+import shapely
+import shapely.geometry
 from pyproj import Transformer
 from rasterio.enums import Resampling
 from rasterio.errors import NotGeoreferencedWarning
@@ -95,7 +97,16 @@ def scenes_for(window: Window, years: list[int], crs: int = BRITISH_CRS) -> list
                 raise SystemExit("satellite scene search returned too many entries")
             for item in items:
                 found[item["id"]] = item
-    return sorted(found.values(), key=lambda i: i["properties"]["eo:cloud_cover"])
+    box = shapely.box(west, south, east, north)
+    def share(item) -> float:
+        """How much of the pack the scene's footprint covers, in tenths, so near-equal shares sort by cloud."""
+        try:
+            footprint = shapely.geometry.shape(item.get("geometry"))
+            return round(footprint.intersection(box).area / box.area, 1) if footprint.is_valid else 0.0
+        except (TypeError, ValueError, AttributeError, shapely.errors.GEOSException):
+            return 0.0
+    # Biggest share of the pack first: where nearly every scene is clear (a desert), clearest first alone picks tiles that barely touch it
+    return sorted(found.values(), key=lambda i: (-share(i), i["properties"]["eo:cloud_cover"]))
 
 
 def composite(layers: list[np.ndarray], rows: int = 500) -> np.ndarray:

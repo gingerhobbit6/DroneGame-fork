@@ -204,6 +204,32 @@ export const FIELD_SYSTEMS = {
     },
   },
 
+  radar_echoshield: {
+    product: 'Echodyne EchoShield', variantOf: 'radar', size: 'M', name: 'EchoShield', short: 'ECS', cost: 150000, shotCost: 0, color: 0x82b1ff, role: 'sensor', kind: 'radar', published: 3700, mount: 15, falseAlarm: 0.12,
+    health: 30, signature: 0.9, emits: [{ label: 'Ku-band radar 15.4–16.6 GHz', f: [[15.4, 16.6]] }],
+    lowAlt: 30, lowRange: 500,
+    arc: 120, elevation: 80, // one panel, as EchoGuard: more panels widen the arc
+    desc: 'Echodyne’s longer-range sister to EchoGuard: the same electronically scanned metamaterial panel, in Ku band, with about three times the reach. Each panel looks through 120°.',
+    sapient: {
+      nodeType: 'NODE_TYPE_RADAR', subType: ['Compact', 'C-UAS'], scan: 'SCAN_TYPE_FIXED', interval: 1,
+      noise: { az: 0.8, el: 1.5, range: 8 }, velocity: true,
+    },
+    ref: {
+      class: 'Medium-range 3D drone-detection radar',
+      analogues: ['Echodyne EchoShield'],
+      published: 'Echodyne’s brochure gives typical tracking ranges of 3.7 km for a DJI Phantom 4, 6.6 km for a Matrice 600 and 11.1 km for a Cessna. Ku band; listed at 15.4 to 16.6 GHz. Each panel covers 120° in azimuth by 80° in elevation. About 17.8 kg on one product sheet.',
+      basis: 'Game range is the 3.7 km Phantom 4 tracking figure, as EchoGuard’s is its Phantom 4 figure. The arc and elevation are as published. Accuracy, low-flyer clutter and the 15 m mast are ASSUMPTIONS, carried over from EchoGuard.',
+      confidence: 'Maker figures (typical, not maximum, tracking ranges)',
+      sources: [
+        { label: 'Echodyne: EchoShield', url: 'https://www.echodyne.com/radar-solutions/echoshield/' },
+        { label: 'Echodyne: government brochure (tracking ranges)', url: 'https://www.echodyne.com/media/dwjnwrv1/brochure-gov-echodyne_5my2.pdf' },
+        { label: 'EverythingRF: EchoShield', url: 'https://everythingrf.com/products/radar-systems/echodyne-corp/1069-2160-echoshield' },
+        { label: 'trade.gov: Echodyne (Ku-band pulse-Doppler)', url: 'https://www.trade.gov/sites/default/files/2024-08/ECHODYNE.pdf' },
+      ],
+      cost: { capex: 'No public price. Game price $150,000 is a placeholder: above EchoGuard’s reported $45,000 and well below a rotating radar’s.', confidence: 'ASSUMPTION: tune this yourself', sources: [] },
+    },
+  },
+
   jammer_vepr: {
     product: 'Kvertus AD VEPR M100', variantOf: 'jammer_l', size: 'L', name: 'Kvertus VEPR M100', short: 'VPR', model: 'jammer', cost: 30000, shotCost: 0, color: 0x8e24aa, role: 'effector', kind: 'jammer', published: 3000, mount: 9, fire: 'jam',
     health: 30, signature: 2.5, emits: [], bands: ['control900', 'control24', 'video58', 'gnss'], slow: 0.5, killTime: 5,

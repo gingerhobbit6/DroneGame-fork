@@ -4,11 +4,13 @@ import { DRONES, WAVES } from './config/index.js';
 import { DEFAULT_MIX, slotsFor } from './attack-mix.js';
 import { waveStream } from './rng.js';
 import { spawnDrone } from './drones.js';
+import { updateDevLaunches } from './dev-launch.js';
 import { money } from './economy.js';
 import { captureLaydown, costProblem, unwired } from './laydown.js';
 
 // beginRun rebuilds the run when the first wave starts, so nothing from the build phase can affect it.
-export function startWave(w, beginRun) {
+// opts.empty: a wave that sends nothing of its own, for drones the dev tools launch (dev-launch.js)
+export function startWave(w, beginRun, opts = {}) {
   const { state, net } = w;
   if (state.waveActive || state.over || !state.started) return;
   if (state.sandbox) { w.emit('toast', 'Exit the sandbox first: it resets the run and keeps your laydown'); return; }
@@ -24,7 +26,7 @@ export function startWave(w, beginRun) {
   }
   if (state.wave === 0) beginRun();
   state.wave++;
-  state.queue = makeWave(state.wave, waveStream(state.seed, state.wave), state.attack, state.attackCounts);
+  state.queue = opts?.empty ? [] : makeWave(state.wave, waveStream(state.seed, state.wave), state.attack, state.attackCounts);
   state.waveTime = 0;
   state.waveActive = true;
   state.autoTimer = -1;
@@ -33,6 +35,7 @@ export function startWave(w, beginRun) {
 
 export function updateWaves(w, dt, beginRun) {
   const { state, drones } = w;
+  updateDevLaunches(w, dt);
   if (state.sandbox) {
     state.sbTime += dt;
     while (state.sbQueue.length && state.sbQueue[0].t <= state.sbTime) { const q = state.sbQueue.shift(); spawnDrone(w, q.type, q.bearing, q); }
@@ -43,7 +46,7 @@ export function updateWaves(w, dt, beginRun) {
       const q = state.queue.shift();
       spawnDrone(w, q.type, q.bearing, q);
     }
-    if (!state.queue.length && !drones.some((d) => d.def.role !== 'spotter')) {
+    if (!state.queue.length && !state.devQueue.length && !drones.some((d) => d.def.role !== 'spotter')) {
       for (const d of drones) d.mode = 'egress'; // spotters withdraw once the strike is over
       state.waveActive = false;
       w.emit('toast', `Wave ${state.wave} cleared. Budget left ${money(state.budget)}`);

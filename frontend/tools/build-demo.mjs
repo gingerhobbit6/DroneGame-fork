@@ -3,19 +3,20 @@
 //   node tools/build-demo.mjs                 write demo-maps/index.json from the packs in demo-maps/, then build the folder
 //   node tools/build-demo.mjs --manifest      only write demo-maps/index.json (the dev server and the built folder both read it)
 //   node tools/build-demo.mjs --slim <pack.sgmap> [...]   slim full packs into demo-maps/ first (needs uv; see docs/DEMO.md)
+//   node tools/build-demo.mjs --zip           build the folder, then zip it as Bombadil-Demo.zip, which the live demo offers as a download
 //
 // A map is a slim pack in demo-maps/ (<name>.sgmap). Its look comes from demo-maps/maps.config.json (name, blurb, scenario seed),
 // which this script adds a stub to for a new pack. Its starter defence is <name>.laydown.json, the one you made by hand with
 // ?author, or <name>.auto.laydown.json, the one the generator made. The finished folder is Bombadil-Demo/.
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { decodePack } from '../src/api/pack-store.js';
 
 const here = resolve(import.meta.dirname, '..');
 const mapsDir = join(here, 'demo-maps'), configFile = join(mapsDir, 'maps.config.json'), outDir = join(here, 'Bombadil-Demo');
-const args = process.argv.slice(2);
+const args = process.argv.slice(2), zip = args.includes('--zip');
 
 const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
 const sgmaps = () => readdirSync(mapsDir).filter((f) => f.endsWith('.sgmap')).sort();
@@ -60,11 +61,11 @@ const run = (cmd, argv, cwd = here) => {
 
 if (args[0] === '--slim') {
   mkdirSync(mapsDir, { recursive: true });
-  for (const pack of args.slice(1)) {
+  for (const pack of args.slice(1).filter((a) => a !== '--zip')) {
     const out = join(mapsDir, basename(pack));
     const mapbuild = [join(here, 'tools', 'mapbuild'), join(here, '..', 'tools', 'mapbuild')].find((p) => existsSync(p)); // the demo project has it beside tools/, the game's repo one level up
     if (!mapbuild) { console.error('The map builder (tools/mapbuild) is not here.'); process.exit(1); }
-    run('uv', ['--directory', mapbuild, 'run', 'python', '-m', 'mapbuild.slim', '--pack', resolve(pack), '--out', out]);
+    run('uv', ['--directory', mapbuild, 'run', 'python', '-m', 'mapbuild.slim', '--pack', resolve(pack), '--out', out, '--keep-satellite', '--drop-map']); // the demo only ever shows the satellite view, so the OS map pictures would be downloaded for nothing
   }
 }
 
@@ -89,3 +90,15 @@ for (const f of readdirSync(launcher)) copyFileSync(join(launcher, f), join(outD
 const total = maps.reduce((n, m) => n + m.bytes, 0);
 console.log(`\nBuilt ${outDir}: ${maps.length} maps, ${(total / 1e6).toFixed(0)} MB of maps. Copy that whole folder; the player double-clicks "Start Demo.bat".`);
 if (!statSync(join(outDir, 'index.html')).size) process.exit(1);
+
+// The whole folder in one file, for another computer: the live demo's start screen offers it (vite.config.js serves it at
+// /download/). Unzip, then double-click "Start Demo.bat". Windows and macOS have a tar that writes zips; elsewhere, zip.
+if (zip) {
+  const file = join(here, 'Bombadil-Demo.zip'), part = `${file}.part`;
+  rmSync(part, { force: true });
+  const made = spawnSync('tar', ['-a', '-c', '-f', part, 'Bombadil-Demo'], { cwd: here, stdio: 'inherit' }).status === 0
+    || spawnSync('zip', ['-r', '-q', part, 'Bombadil-Demo'], { cwd: here, stdio: 'inherit' }).status === 0;
+  if (!made) { console.error('Could not zip the folder: neither tar nor zip worked.'); process.exit(1); }
+  renameSync(part, file); // whole or not at all, so a download never gets half a zip
+  console.log(`Zipped it: ${file}, ${(statSync(file).size / 1e6).toFixed(0)} MB.`);
+}

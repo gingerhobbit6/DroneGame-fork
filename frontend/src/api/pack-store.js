@@ -3,6 +3,7 @@
 
 import { parsePack } from '../sim/world-pack.js';
 import { readOutlines } from '../sim/outlines.js';
+import { digest256 } from './sha256.js';
 
 const MAGIC = 'SGMAP', VERSIONS = [1, 2], HEAD = 10; // 2 added the outlines section; a version 1 pack has boxes only
 const MAX_OUTLINES = 16 * 1024 * 1024; // London's 500,000 buildings need 4.2 MB
@@ -87,7 +88,7 @@ export async function decodePack(buffer) {
     at += s.rawLength;
   }
 
-  const hash = await crypto.subtle.digest('SHA-256', all);
+  const hash = await digest256(all); // crypto.subtle where the page is secure, otherwise sha256.js
   if (hex(hash) !== header.gridsSha256) throw new Error('This map pack is damaged: its grids do not match their fingerprint.');
   const grids = { ground: new Float32Array(all.buffer, 0, cells), canopy: raw.canopy, bldg: raw.bldg, cover: raw.cover };
   const feature = section('features');

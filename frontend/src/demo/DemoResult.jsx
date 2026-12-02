@@ -4,6 +4,7 @@ import { DeploymentReport } from '../ui/DeploymentReport.jsx';
 import { unanswered } from '../ui/assistant/guide.js';
 import { useGame } from '../ui/hooks.js';
 import { useDemo } from './demo-context.js';
+import { kgColour, kgText } from './SimplePanels.jsx';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -25,7 +26,7 @@ export function DemoResult() {
   return (
     <div className="card demo-result">
       <h1>{state.ended ? 'Stood down' : 'The site was overrun'}</h1>
-      <p className="lead">You held out for <b>{plural(survived, 'wave')}</b>.</p>
+      <p className="lead">Over <b>{plural(survived, 'attack')}</b>, <b id="res-kg" style={{ color: kgColour(state.siteKg ?? 0) }}>{kgText(state.siteKg ?? 0)} kg</b> of enemy warhead exploded inside the site.</p>
       <div className="stats">
         <span>Drones stopped <b id="res-kills">{state.kills}</b></span>
         <span>Got through <b id="res-leaks">{state.leaks}</b></span>

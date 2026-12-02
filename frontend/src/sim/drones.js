@@ -85,6 +85,9 @@ export function damageDrone(w, d, amount, by, src) {
 // each spotter on station makes every strike hit harder
 export const spotterBonus = (w) => w.drones.reduce((sum, d) => sum + (d.mode === 'orbit' && !d.videoJammed ? d.def.spotBonus || 0 : 0), 0); // a spotter with jammed video can't help
 
+// overrun: the run ends when the site's health reaches nothing. The demo turns it off: it scores kg of warhead on the site instead.
+export const SITE_RULES = { overrun: true };
+
 // onPatrol: the patrol's spot, when that is what it reached. It lands among the people there, as a strike on a system lands on it.
 function impact(w, d, onPatrol) {
   const { state, ledger, net } = w;
@@ -101,11 +104,11 @@ function impact(w, d, onPatrol) {
   state.leaks++; tally(ledger.leaked, d.type);
   logEnd(w, d, 'leaked');
   if (!state.sandbox) state.health = Math.max(state.health - d.def.damage * (1 + spotterBonus(w)), 0);
-  w.emit('siteHit');
+  if (!state.sandbox && !onPatrol) state.siteKg += d.def.warhead ?? 0; // a patrol hit is outside the site  w.emit('siteHit');
   net.raiseAlert('critical', `${onPatrol ? 'Patrol' : 'Site'} impact by ${d.def.name}: integrity ${Math.round(state.health)}%`, d.pos, 'DISCRETE_PRIORITY_HIGH');
   w.emit('explosion', { pos: d.pos, r: u(150), color: 0xff5252 });
   removeDrone(w, d);
-  if (state.health <= 0 && !state.sandbox) { state.over = true; w.emit('gameOver'); }
+  if (state.health <= 0 && !state.sandbox && SITE_RULES.overrun) { state.over = true; w.emit('gameOver'); }
 }
 
 // Gone for good, alive: it counts as escaped. Returns false, as a mover does once its drone has gone.

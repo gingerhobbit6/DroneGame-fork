@@ -2,4 +2,5 @@
 // A leaf module, so people.js can use it without importing laydown.js, which imports people.js.
 
 export const LAYDOWN_LOCKED = 'The laydown is locked once the first wave starts';
-export const designLocked = (w) => w.state.wave > 0;
+// w.designUnlocked: the demo's dev tools can keep everything editable during the attack (setDesignUnlocked)
+export const designLocked = (w) => w.state.wave > 0 && !w.designUnlocked;

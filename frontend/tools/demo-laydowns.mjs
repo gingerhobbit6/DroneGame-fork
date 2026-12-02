@@ -4,7 +4,7 @@
 // Writes, for each map, demo-maps/<pack>.auto.laydown.json (what openLaydown reads; a hand-made <pack>.laydown.json is never touched)
 // and one demo-maps/demo-seeds.json keyed by pack file name.
 //
-//   NODE_OPTIONS=--max-old-space-size=4096 node tools/demo-laydowns.mjs [pack.sgmap | pack-name ...] [--packs <dir>] [--out <dir>] [--dry]
+//   NODE_OPTIONS=--max-old-space-size=4096 node tools/demo-laydowns.mjs [pack.sgmap | pack-name ...] [--packs <dir>] [--out <dir>] [--seeds N] [--dry]
 //
 // With no pack named, the three demo maps in the packs folder (default ~/site-guard-maps/packs). A name or a path may be given for any
 // other pack. Everything is deterministic: spots come from suggestSpot (which draws no random numbers) and the waves from the seed.
@@ -29,8 +29,8 @@ const opt = (name, fallback) => { const i = argv.indexOf(name); return i < 0 ? f
 const PACKS = resolve(opt('--packs', join(homedir(), 'site-guard-maps', 'packs')));
 const OUT = resolve(opt('--out', join(HERE, '..', 'demo-maps')));
 const DRY = argv.includes('--dry');
-const named = argv.filter((a, i) => !a.startsWith('--') && !['--packs', '--out'].includes(argv[i - 1]));
-export const MAPS = ['area_484_151', 'area_488_122', 'area_529_179'];
+const named = argv.filter((a, i) => !a.startsWith('--') && !['--packs', '--out', '--seeds'].includes(argv[i - 1]));
+export const MAPS = ['area_207_726', 'area_371_588', 'area_484_151', 'area_529_179', 'mojave_ivanpah']; // mountains, forest, temperate, urban, desert
 
 export const WAVES_PLAYED = 4;   // waves the preset is judged through
 export const TARGET_SURVIVE = 3; // it should hold this many waves in the test, and fall (or be badly hurt) soon after
@@ -40,7 +40,7 @@ const TRIAL_WAVES = 6;           // how far a trial plays on: past the target, t
 // A mild attack: first-person-view strikes, with a fixed-wing drone later (waves.js sends one from wave 2). No fibre-optic, so a
 // jammer has something to do and a novice is not met by something nothing in the starter kit can answer.
 export const MIX = ['fpv', 'fw'];
-export const SEEDS = ['1', '2', '3', '4', '5', '6', '7', '8'];
+export const SEEDS = Array.from({ length: Math.max(1, Number(opt('--seeds', 8)) || 8) }, (_, i) => String(i + 1)); // --seeds N widens the search, as a dense forest needed
 
 const log = (...a) => console.log(...a);
 

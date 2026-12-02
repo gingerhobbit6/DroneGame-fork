@@ -22,8 +22,8 @@ if (target === repo || target.startsWith(repo + '\\') || target.startsWith(repo 
 // what comes over from frontend/, replaced each time
 const FOLDERS = ['src', 'demo-launcher'];
 const FILES = ['demo.html', 'vite.config.js', 'vitest.config.js', 'package-lock.json'];
-const TOOLS = ['build-demo.mjs', 'demo-laydowns.mjs', 'check-pack.mjs'];
-const TESTS = ['demo.test.jsx', 'demo-laydowns.test.js', 'lite.test.js'];
+const TOOLS = ['build-demo.mjs', 'demo-laydowns.mjs', 'check-pack.mjs', 'demo-remote.mjs', 'tailnet-relay.py'];
+const TESTS = ['demo.test.jsx', 'demo-laydowns.test.js', 'lite.test.js', 'demo-dev.test.js', 'grids-utm.test.js', 'sha256.test.js'];
 const SKIP = new Set(['node_modules', '.venv', '__pycache__', '.pytest_cache', 'dist', 'dist-demo', 'Bombadil-Demo']);
 
 const keep = (src) => !src.split(/[\\/]/).some((part) => SKIP.has(part));
@@ -47,7 +47,7 @@ for (const name of FILES) copyFileSync(join(frontend, name), join(target, name))
 const pkg = JSON.parse(readFileSync(join(frontend, 'package.json'), 'utf8'));
 writeFileSync(join(target, 'package.json'), JSON.stringify({
   name: 'bombadil-demo', private: true, version: pkg.version, type: 'module',
-  scripts: { dev: 'vite --mode demo', 'demo:dev': 'vite --mode demo', 'demo:build': 'node tools/build-demo.mjs', test: 'vitest run', 'check-pack': 'node tools/check-pack.mjs' },
+  scripts: { dev: 'vite --mode demo', 'demo:dev': 'vite --mode demo', 'demo:build': 'node tools/build-demo.mjs', 'demo:zip': 'node tools/build-demo.mjs --zip', 'demo:remote': 'node tools/demo-remote.mjs', test: 'vitest run', 'check-pack': 'node tools/check-pack.mjs' },
   dependencies: pkg.dependencies, devDependencies: pkg.devDependencies,
 }, null, 2) + '\n');
 
@@ -61,7 +61,7 @@ if (packsAt) for (const f of readdirSync(packsAt)) if (f.endsWith('.sgmap') && !
 if (!existsSync(join(target, 'README.md'))) {
   writeFileSync(join(target, 'README.md'), `# Bombadil demo
 
-A short, simple version of the Bombadil counter-drone game for someone who has never played it: three real maps, a ready-made defence on each,
+A short, simple version of the Bombadil counter-drone game for someone who has never played it: five real places to defend,
 and a single "Show advanced" button for the full game. It runs in the browser with no server.
 
 This folder is exported from the main game's repo with \`node tools/export-demo-project.mjs\`. Its source (\`src/\`, \`tools/\`, \`tests/\`, \`docs/\`) is
@@ -72,13 +72,14 @@ replaced each time that runs, so make code changes in the main repo. What is you
 npm ci
 npm run demo:dev        # http://localhost:5199/demo.html  (add ?author to save a map's starter defence)
 npm run demo:build      # makes Bombadil-Demo/: copy it to the other computer, and they double-click "Start Demo.bat"
+npm run demo:zip        # the same, zipped too, for the Download button of npm run demo:remote
 npm test
 \`\`\`
 
 Everything else, including adding a new map, is in [docs/DEMO.md](docs/DEMO.md).
 `);
 }
-if (!existsSync(join(target, '.gitignore'))) writeFileSync(join(target, '.gitignore'), 'node_modules/\ndist-demo/\nBombadil-Demo/\ncoverage/\n# map packs are big and built locally: keep them out of git\n*.sgmap\ndemo-maps/index.json\n.venv/\n__pycache__/\n');
+if (!existsSync(join(target, '.gitignore'))) writeFileSync(join(target, '.gitignore'), 'node_modules/\ndist-demo/\nBombadil-Demo/\nBombadil-Demo.zip\ncoverage/\n# map packs are big and built locally: keep them out of git\n*.sgmap\ndemo-maps/index.json\n.venv/\n__pycache__/\n');
 if (!existsSync(join(target, '.git'))) spawnSync('git', ['init', '-q'], { cwd: target, stdio: 'inherit' });
 
 console.log(`Exported the demo project to ${target}`);

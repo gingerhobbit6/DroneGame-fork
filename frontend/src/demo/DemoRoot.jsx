@@ -9,6 +9,7 @@ import { DemoContext, readAdvanced, saveAdvanced } from './demo-context.js';
 import { GameContext } from '../ui/hooks.js';
 import { GUEST } from './demo-api.js';
 import { AuthorBar, isAuthoring } from './AuthorBar.jsx';
+import { DevPanel, isDev } from './DevPanel.jsx';
 
 // What the full screen's panels ask of an account: nobody has a deployment pack, and nothing hides the game.
 const GUEST_ACCOUNT = { user: GUEST, activeUnit: null, covered: false, deploy() {}, openProfile() {}, editPack() {}, signOut() {}, leave() {} };
@@ -26,7 +27,8 @@ export function DemoRoot({ game }) {
     <AccountContext.Provider value={GUEST_ACCOUNT}>
       <DemoContext.Provider value={demo}>
         <App game={game} simple={!advanced} />
-        {isAuthoring() && <GameContext.Provider value={game}><AuthorBar /></GameContext.Provider>}
+        {isDev() ? <GameContext.Provider value={game}><DevPanel /></GameContext.Provider> /* it has the author's save button too */
+          : isAuthoring() && <GameContext.Provider value={game}><AuthorBar /></GameContext.Provider>}
       </DemoContext.Provider>
     </AccountContext.Provider>
   );

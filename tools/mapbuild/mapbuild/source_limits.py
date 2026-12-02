@@ -1,5 +1,6 @@
 """Small limits at the boundaries where downloaded map data enters native readers."""
 
+import os
 import posixpath
 import shutil
 import urllib.error
@@ -24,6 +25,15 @@ MIN_FREE_BYTES = 8_000_000_000
 SHAPE_MAGIC = b"\x00\x00\x27\x0a"
 
 
+def opener_handlers() -> list:
+    """What every urlopen in the builder goes through. MAPBUILD_CURL=1 fetches through the curl command instead (curl_fetch.py)."""
+    handlers = [HttpsRedirects]
+    if os.environ.get("MAPBUILD_CURL") == "1":
+        from .curl_fetch import CurlHTTPS
+        handlers.append(CurlHTTPS())
+    return handlers
+
+
 class HttpsRedirects(urllib.request.HTTPRedirectHandler):
     """A redirect may change the host, as a download address can lead on to a file store, but it may not leave https."""
 
@@ -34,8 +44,16 @@ class HttpsRedirects(urllib.request.HTTPRedirectHandler):
 
 
 def read_capped(reply, limit: int, description: str) -> bytes:
-    """Read at most one byte past the limit, even when Content-Length is absent."""
-    data = reply.read(limit + 1)
+    """Read at most one byte past the limit, even when Content-Length is absent. One read() can return less than was asked for
+    before the end (seen with Python 3.14 over TLS: 32 KB of a 43 KB listing), so it reads until the reply ends."""
+    parts, size = [], 0
+    while size <= limit:
+        chunk = reply.read(limit + 1 - size)
+        if not chunk:
+            break
+        parts.append(chunk)
+        size += len(chunk)
+    data = b"".join(parts)
     if len(data) > limit:
         raise SystemExit(f"{description} is larger than expected")
     return data

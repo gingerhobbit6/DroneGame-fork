@@ -4,7 +4,7 @@
 import { BUILD, WORLD } from './config/index.js';
 import { terrainState } from './terrain.js';
 import { canRoof, hdist, u } from './units.js';
-import { reachProblem, siteIsFree } from './attack-area.js';
+import { REACH_RULES, reachProblem, siteIsFree } from './attack-area.js';
 import { inCorridor } from './route.js';
 import { hostFor } from './sharing.js';
 
@@ -20,7 +20,7 @@ export function groundProblem(w, x, z) {
 // kept clear of a wall, where it would be neither on the roof nor clear of the building.
 export function spotProblem(w, x, z, def) {
   const xm = x * WORLD.metresPerUnit, zm = z * WORLD.metresPerUnit, data = terrainState.data;
-  if (!siteIsFree(w) && Math.hypot(x, z) < u(BUILD.minDist)) return `Too close to the station (minimum ${BUILD.minDist} m)`;
+  if (!siteIsFree(w) && !REACH_RULES.anywhere && Math.hypot(x, z) < u(BUILD.minDist)) return `Too close to the station (minimum ${BUILD.minDist} m)`;
   const far = reachProblem(w, x, z);
   if (far) return far;
   if (w.patrol && !inCorridor(w.patrol, x, z)) return 'With a patrol, systems stand inside its corridor';

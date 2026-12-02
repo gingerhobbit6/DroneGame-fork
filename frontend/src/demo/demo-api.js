@@ -39,5 +39,37 @@ export function createDemoApi(base = './maps/') {
   };
 }
 
-// where a listed pack's bytes come from
-export const demoFetchFile = (base = './maps/') => (file) => fetch(`${base}${encodeURIComponent(file)}`);
+// Packs this browser has already downloaded, kept in IndexedDB with the server's tag for them. A pack is tens of megabytes: browsers
+// will not keep one in their own cache, and Cache Storage needs https, which a Tailscale address over http is not (demo:remote).
+const KEPT_DB = 'bombadil-demo-maps', KEPT = 'packs';
+export function keptPacks(idb = globalThis.indexedDB) {
+  if (!idb) return null;
+  const use = (mode, fn) => new Promise((resolve, reject) => {
+    const open = idb.open(KEPT_DB, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(KEPT);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction(KEPT, mode), request = fn(tx.objectStore(KEPT));
+      tx.oncomplete = () => { db.close(); resolve(request.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+  return { get: (file) => use('readonly', (s) => s.get(file)), put: (file, kept) => use('readwrite', (s) => s.put(kept, file)) };
+}
+
+// where a listed pack's bytes come from: the copy this browser kept, if the server says it is still the same (a 304 with no body),
+// otherwise the server's, which is then kept. Without a tag from the server (a plain file host), or with storage blocked, it
+// simply downloads.
+export const demoFetchFile = (base = './maps/', kept = keptPacks()) => async (file) => {
+  const url = `${base}${encodeURIComponent(file)}`;
+  const have = kept && await kept.get(file).catch(() => null);
+  const reply = await (have?.etag && have.blob ? fetch(url, { headers: { 'If-None-Match': have.etag } }) : fetch(url));
+  // what the pack store reads of a reply (api/pack-store.js fileOf): no body stream, so it takes the blob whole, with no copy
+  const asReply = (blob) => ({ ok: true, status: 200, headers: new Headers({ 'Content-Length': String(blob.size) }), blob: async () => blob });
+  if (reply.status === 304 && have?.blob) return asReply(have.blob);
+  const etag = reply.ok && kept ? reply.headers?.get?.('ETag') : null;
+  if (!etag) return reply;
+  const blob = await reply.blob();
+  await kept.put(file, { etag, blob }).catch(() => {}); // a full or blocked store just means downloading it again next time
+  return asReply(blob);
+};

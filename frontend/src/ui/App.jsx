@@ -56,8 +56,10 @@ function SimpleParts() {
       {started && (
         <>
           <SimpleHud />
-          <SimpleControls />
-          <SimpleToolbar />
+          <div id="simple-right">{/* the demo's two right-hand panels, one under the other, however tall the launch list grows */}
+            <SimpleControls />
+            <SimpleToolbar />
+          </div>
           <DemoCoach />
           <DemoCredits />
         </>

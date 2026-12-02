@@ -6,7 +6,7 @@ import { makeWorld, pickMasts } from './world.js';
 import { hashSeed, mulberry32 } from './rng.js';
 import { gridRef, onGrid, toLatLon } from './grids.js';
 
-const ID = /^pack:([0-9a-f]{32}):(\d{6}):(\d{7}):real$/;
+const ID = /^pack:([0-9a-f]{32}):(\d{6,8}):(\d{7}):real$/; // a UTM easting carries its zone, so it can have eight figures (grids.js)
 const CELL = 20, MAX_N = 4001, WATER = 4; // 80 km at most
 const MAX_BUILDINGS = 500000, MAX_HEIGHT = 20000; // metres: no ground is that high or deep, so anything past it is damage
 const MAX_SIDE = 1000; // metres: the largest building in a real pack so far is 577 m long, and a vast one would wall off the map
@@ -32,7 +32,7 @@ const name = (n) => Array.isArray(n) && n.length === 5 && typeof n[0] === 'strin
   typeof n[1] === 'string' && n[1].length <= 64 && typeof n[2] === 'string' && n[2].length <= 32 &&
   Number.isFinite(n[3]) && Number.isFinite(n[4]); // text, kind, height, x, z
 // A pack's data licences go on screen with the map, and an imported file can put anything there: only the ones the map shows, as text, cut short.
-const CREDITS = ['satellite', 'osmap', 'lidar', 'heights', 'names', 'osm'], MAX_CREDIT = 600;
+const CREDITS = ['satellite', 'osmap', 'lidar', 'heights', 'names', 'osm', 'landcover'], MAX_CREDIT = 600; // landcover: ESA WorldCover, in a world pack
 const LANDMARK = 'Landmark'; // a name row that labels a building (tools/mapbuild/mapbuild/osm.py), not a place on the ground picture
 const cleanCredits = (c) => Object.fromEntries(CREDITS.filter((k) => typeof c?.[k] === 'string').map((k) => [k, c[k].slice(0, MAX_CREDIT)]));
 

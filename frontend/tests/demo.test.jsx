@@ -10,7 +10,8 @@ import { worldId } from '../src/sim/world-pack.js';
 import { GameContext } from '../src/ui/hooks.js';
 import { ApiError } from '../src/api/client.js';
 import { GUEST, createDemoApi, demoFetchFile } from '../src/demo/demo-api.js';
-import { ADVANCED_KEY, DemoContext, readAdvanced, saveAdvanced } from '../src/demo/demo-context.js';
+import { ADVANCED_KEY, DemoContext, demoSettings, readAdvanced, saveAdvanced, setDemoSettings } from '../src/demo/demo-context.js';
+import { STRUCTURES } from '../src/sim/config/index.js';
 import { DemoRoot } from '../src/demo/DemoRoot.jsx';
 import { DemoStart, openDemoMap } from '../src/demo/DemoStart.jsx';
 import { DemoCoach } from '../src/demo/DemoCoach.jsx';
@@ -20,6 +21,7 @@ import { SimpleControls, SimpleHud, startAttack } from '../src/demo/SimplePanels
 import { AuthorBar, isAuthoring, mapOfWorld, starterFile } from '../src/demo/AuthorBar.jsx';
 import { MIXED, setUp } from './support/scenarios.js';
 import { createFakeStorage } from './support/fake-api.js';
+import { u } from '../src/sim/units.js';
 
 const MAP = { file: 'a.sgmap', hash: 'f'.repeat(32), name: 'Test place', blurb: 'Somewhere real', east: 484000, north: 151000, half: 27000, tier: 'lidar', lidarHalf: 27000, seed: '7', laydown: 'a.laydown.json', bytes: 10 };
 const MAP_B = { ...MAP, file: 'b.sgmap', name: 'Other place', laydown: null, seed: undefined };
@@ -81,6 +83,25 @@ describe('the demo api', () => {
   it('fetches a pack by name from beside the page', async () => {
     await demoFetchFile('./maps/')('a b.sgmap');
     expect(globalThis.fetch).toHaveBeenCalledWith('./maps/a%20b.sgmap');
+  });
+  it('keeps a downloaded pack, and asks only whether it has changed next time', async () => {
+    const shelf = new Map(), kept = { get: async (f) => shelf.get(f), put: async (f, v) => { shelf.set(f, v); } };
+    let version = 'v1';
+    globalThis.fetch = vi.fn(async (url, opts) => (opts?.headers?.['If-None-Match'] === `"${version}"`
+      ? new Response(null, { status: 304 })
+      : new Response(`bytes of ${version}`, { status: 200, headers: { ETag: `"${version}"` } })));
+    const fetchFile = demoFetchFile('./maps/', kept), text = async (reply) => (await reply.blob()).text();
+    expect(await text(await fetchFile('a.sgmap'))).toBe('bytes of v1');
+    expect(shelf.get('a.sgmap').etag).toBe('"v1"');
+    const again = await fetchFile('a.sgmap'); // a 304: the kept copy, no download
+    expect(again.status).toBe(200);
+    expect(await text(again)).toBe('bytes of v1');
+    expect(globalThis.fetch).toHaveBeenLastCalledWith('./maps/a.sgmap', { headers: { 'If-None-Match': '"v1"' } });
+    version = 'v2'; // rebuilt on the server
+    expect(await text(await fetchFile('a.sgmap'))).toBe('bytes of v2');
+    expect(shelf.get('a.sgmap').etag).toBe('"v2"');
+    const broken = { get: async () => { throw new Error('blocked'); }, put: async () => { throw new Error('full'); } };
+    expect(await text(await demoFetchFile('./maps/', broken)('a.sgmap'))).toBe('bytes of v2'); // storage trouble only costs a download
   });
 });
 
@@ -159,7 +180,16 @@ describe('the demo page', () => {
 });
 
 describe('the start card', () => {
-  it('lists the maps, and opens one: its pack, the world, its laydown, the next wave on its own, twice the speed', async () => {
+  const withStarter = () => setDemoSettings(storage, { ...demoSettings(storage), starter: true });
+  it('opens a map blank, unless the dev options ask for its starter defence', async () => {
+    vi.spyOn(game, 'ensureWorld').mockResolvedValue(null);
+    vi.spyOn(game.commands, 'deploy').mockReturnValue(null);
+    const load = vi.spyOn(game.commands, 'loadLaydown').mockReturnValue(null);
+    expect(await openDemoMap(game, MAP)).toBeNull();
+    expect(load).not.toHaveBeenCalled();
+  });
+  it('lists the maps, and opens one: its pack, the world, its laydown, no waves of their own, twice the speed', async () => {
+    withStarter();
     const ensure = vi.spyOn(game, 'ensureWorld').mockResolvedValue(null);
     const deploy = vi.spyOn(game.commands, 'deploy').mockReturnValue(null);
     const load = vi.spyOn(game.commands, 'loadLaydown').mockReturnValue(null);
@@ -173,7 +203,7 @@ describe('the start card', () => {
     expect(ensure).toHaveBeenCalledWith(world);
     expect(deploy).toHaveBeenCalledWith('7', world);
     expect(load).toHaveBeenCalledWith({ structures: [] }, world); // a saved laydown holds its spec
-    expect(auto).toHaveBeenCalledWith(true);
+    expect(auto).toHaveBeenCalledWith(false); // no waves of their own: the player launches each attack
     expect(game.clock.speed).toBe(2);
   });
   it('opens a map with no laydown on an empty site, using the default seed', async () => {
@@ -185,6 +215,7 @@ describe('the start card', () => {
     expect(load).not.toHaveBeenCalled();
   });
   it('accepts a bare spec as a laydown', async () => {
+    withStarter();
     stubFetch({ 'a.laydown.json': { structures: [{ id: 'radar' }] } });
     vi.spyOn(game, 'ensureWorld').mockResolvedValue(null);
     vi.spyOn(game.commands, 'deploy').mockReturnValue(null);
@@ -193,6 +224,7 @@ describe('the start card', () => {
     expect(load.mock.calls[0][0]).toEqual({ structures: [{ id: 'radar' }] });
   });
   it('says why when a map cannot be opened', async () => {
+    withStarter();
     const ensure = vi.spyOn(game, 'ensureWorld');
     ensure.mockResolvedValueOnce('No such pack.');
     expect(await openDemoMap(game, MAP)).toBe('No such pack.');
@@ -214,6 +246,21 @@ describe('the start card', () => {
     await waitFor(() => expect($('[role=alert]').textContent).toBe('The pack is broken.'));
     expect(screen.getAllByText('Defend this place')[0].disabled).toBe(false);
   });
+  it('offers the whole demo as a zip only where the server has one', async () => {
+    show(<DemoStart />);
+    await waitFor(() => screen.getByText('Test place'));
+    expect($('#demo-download')).toBeNull(); // the stub answers 404, as a copy that was itself downloaded does
+    cleanup();
+    const maps = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (url, opts) => (String(url).endsWith('Bombadil-Demo.zip') && opts?.method === 'HEAD'
+      ? { ok: true, status: 200, headers: new Headers({ 'Content-Type': 'application/zip', 'Content-Length': '110000000', 'Last-Modified': 'Tue, 24 Nov 2026 10:00:00 GMT' }) }
+      : maps(url, opts)));
+    show(<DemoStart />);
+    await waitFor(() => expect($('#demo-download')).not.toBeNull());
+    expect($('#demo-download').getAttribute('href')).toBe('./download/Bombadil-Demo.zip');
+    expect($('#demo-download').textContent).toBe('Download the whole demo (110 MB)');
+    expect($('.demo-download').textContent).toContain('Start Demo.bat');
+  });
   it('says when the maps are missing, and offers everything to someone who knows the game', async () => {
     stubFetch({});
     const setAdvanced = vi.fn();
@@ -229,12 +276,12 @@ describe('the simple controls', () => {
   it('shows the scoreboard and says what to do', () => {
     game.commands.deploy('1', '1');
     show(<SimpleHud />);
-    expect($('#health-num').textContent).toBe('100%');
+    expect($('#site-kg').textContent).toBe('0 kg');
     expect($('#wave').textContent).toBe('0');
     expect($('#budget').textContent).toMatch(/^£/);
-    expect($('#simple-say').textContent).toContain('press Start');
+    expect($('#simple-say').textContent).toContain('launch some drones');
     act(() => { game.sim.state.wave = 2; game.bump(); });
-    expect($('#simple-say').textContent).toContain('next one starts by itself');
+    expect($('#simple-say').textContent).toContain('Launch more');
     act(() => { game.sim.state.waveActive = true; game.bump(); });
     expect($('#simple-say').textContent).toContain('coming in');
     act(() => { game.sim.state.over = true; game.sim.state.ended = true; game.bump(); });
@@ -242,17 +289,39 @@ describe('the simple controls', () => {
     act(() => { game.sim.state.ended = false; game.bump(); });
     expect($('#simple-say').textContent).toContain('overrun');
   });
-  it('starts the attack, wiring anything loose first', () => {
+  it('counts casualties under the warhead on the site', () => {
+    game.commands.deploy('1', '1');
+    show(<SimpleHud />);
+    expect($('#casualties').textContent).toBe('0');
+    act(() => { game.commands.placePeople(u(600), 0, 8, 'open', 'military'); Object.assign(game.sim.state, { casualties: 3, killed: 1, injured: 2 }); game.bump(); });
+    expect($('#simple-casualties').textContent).toContain('1 killed, 2 injured of 8');
+  });
+  it('launches drones of one type as an attack of only those, with everything on Starlink first', () => {
     game.commands.deploy('1', '1');
     game.commands.place('radar', 30, 30);
-    const wire = vi.spyOn(game.commands, 'autoWire');
     show(<SimpleControls />);
-    expect($('#btn-wave').textContent).toBe('Start the attack');
-    fireEvent.click($('#btn-wave'));
-    expect(wire).toHaveBeenCalled();
+    expect($('#btn-wave')).toBeNull();
+    const rows = [...document.querySelectorAll('.launch-row')].map((r) => r.dataset.type);
+    expect(rows).toEqual(demoSettings(storage).drones);
+    fireEvent.click(screen.getByLabelText('Launch 5 Geran-2'));
+    expect(game.sim.structures.find((s) => s.def.id === 'radar').uplink).toBe('starlink');
+    expect([...game.sim.net.fusion.uplinks]).toEqual(['starlink']);
     expect(game.sim.state.wave).toBe(1);
-    expect($('#btn-wave').textContent).toBe('Wave 1 under way');
-    expect($('#btn-wave').disabled).toBe(true);
+    expect(game.sim.state.queue).toEqual([]); // no wave of its own
+    expect(game.sim.state.devQueue.map((q) => q.type)).toEqual(Array(5).fill('geran2'));
+    expect($('#simple-launch .label').textContent).toContain('ATTACK 1 UNDER WAY');
+    fireEvent.click(screen.getByLabelText('Launch 1 KVN')); // into the same attack
+    expect(game.sim.state.wave).toBe(1);
+    expect(game.sim.state.devQueue).toHaveLength(6);
+  });
+  it('launches a combined attack of the chosen drones', () => {
+    game.commands.deploy('1', '1');
+    setDemoSettings(storage, { ...demoSettings(storage), drones: ['orlan10', 'geran2', 'gerbera'] });
+    show(<SimpleControls />);
+    expect(document.querySelectorAll('.launch-row')).toHaveLength(3);
+    fireEvent.click($('#btn-combined'));
+    expect(game.sim.state.wave).toBe(1);
+    expect(new Set(game.sim.state.devQueue.map((q) => q.type))).toEqual(new Set(['orlan10', 'geran2', 'gerbera']));
   });
   it('starts when a system no link can reach only warns the first time', () => {
     const start = vi.spyOn(game.commands, 'startWave');
@@ -283,15 +352,43 @@ describe('the simple controls', () => {
     expect(reset).toHaveBeenCalledWith('keep');
     expect(game.clock.speed).toBe(2);
   });
+  it('asks twice before going back to the list of maps', () => {
+    game.commands.deploy('1', '1');
+    const leave = vi.spyOn(game, 'leaveWorld').mockImplementation(() => {});
+    show(<SimpleControls />);
+    fireEvent.click($('#simple-change-map'));
+    expect(leave).not.toHaveBeenCalled();
+    expect($('#simple-change-map').textContent).toBe('Sure? Click again');
+    fireEvent.click($('#simple-change-map'));
+    expect(leave).toHaveBeenCalled();
+  });
 });
 
-describe('the four things to add', () => {
+describe('the things to add', () => {
   beforeEach(() => { game.commands.deploy('1', '1'); });
-  it('offers the standard radar, camera, jammer and interceptor, each with its price', () => {
+  it('offers the standard radar, camera, RF detector, jammer and interceptor, each with its price', () => {
     show(<SimpleToolbar />);
-    for (const kind of ['radar', 'camera', 'jammer', 'interceptor']) expect($(`#simple-${kind}`)).not.toBeNull();
+    for (const kind of ['radar', 'camera', 'rf', 'jammer', 'interceptor']) expect($(`#simple-${kind}`)).not.toBeNull();
+    expect($('#simple-gun')).toBeNull();
     expect($('#simple-radar .price').textContent).toMatch(/^£/);
     expect(simpleSystem('radar')).toBe('radar');
+  });
+  it('places the system the dev options chose for each card, and shows no card for none', () => {
+    setDemoSettings(storage, { ...demoSettings(storage), cards: { radar: 'radar_giraffe', gun: 'gun_s' } });
+    show(<SimpleToolbar />);
+    expect($('#simple-camera')).toBeNull();
+    expect($('#simple-radar small').textContent).toBe(STRUCTURES.radar_giraffe.product);
+    fireEvent.click($('#simple-gun'));
+    expect(game.getTool()).toBe('gun_s');
+  });
+  it('gives each of up to three systems of a kind a card of its own, each saying which it is', () => {
+    setDemoSettings(storage, { ...demoSettings(storage), cards: { radar: ['radar_s', 'radar_echoshield'], rf: ['rf_s', 'rf', 'rf_l', 'rf_elysion'] } });
+    show(<SimpleToolbar />);
+    expect([...document.querySelectorAll('.simple-card')].map((c) => c.id)).toEqual(['simple-radar', 'simple-radar-2', 'simple-rf', 'simple-rf-2', 'simple-rf-3', 'simple-soldiers-4', 'simple-soldiers-8', 'simple-soldiers-20', 'simple-remove']);
+    expect($('#simple-radar small').textContent).toBe('Small radar: Echodyne EchoGuard');
+    expect($('#simple-radar-2 small').textContent).toBe('Echodyne EchoShield');
+    fireEvent.click($('#simple-radar-2'));
+    expect(game.getTool()).toBe('radar_echoshield');
   });
   it('picks one, hints at the map, and lets go of it once something is placed', () => {
     show(<SimpleToolbar />);
@@ -299,6 +396,18 @@ describe('the four things to add', () => {
     expect(game.getTool()).toBe('radar');
     expect($('#simple-hint')).not.toBeNull();
     act(() => { game.commands.place('radar', 30, 30); });
+    expect(game.getTool()).toBeNull();
+  });
+  it('offers the soldiers the dev options choose, in the open, placing one group a click', () => {
+    setDemoSettings(storage, { ...demoSettings(storage), soldiers: [8, 20] });
+    game.commands.deploy('1', '1');
+    show(<SimpleToolbar />);
+    expect($('#simple-soldiers-4')).toBeNull();
+    fireEvent.click($('#simple-soldiers-20'));
+    expect(game.getTool()).toBe('people');
+    expect(view.people).toMatchObject({ count: 20, role: 'military', protection: 'open' });
+    expect($('#simple-soldiers-20').getAttribute('aria-pressed')).toBe('true');
+    act(() => { game.commands.placePeople(u(600), 0, 20, 'open', 'military'); });
     expect(game.getTool()).toBeNull();
   });
   it('keeps Take one away picked, and says the defence is locked during a wave', () => {
@@ -352,17 +461,18 @@ describe('the results', () => {
     finish();
     show(<DemoResult />);
     expect(screen.getByText('The site was overrun')).toBeTruthy();
-    expect($('.lead').textContent).toContain('2 waves'); // the third one was the one that did it
+    expect($('.lead').textContent).toContain('2 attacks'); // the third one was the one that did it
     expect($('#res-kills').textContent).toBe('9');
     expect($('#res-leaks').textContent).toBe('2');
     expect($('#res-advice').textContent.length).toBeGreaterThan(20);
     expect($('details').open).toBe(false);
   });
   it('counts a stood-down run as all its waves, and a single wave as one', () => {
-    finish({ ended: true, wave: 1 });
+    finish({ ended: true, wave: 1, siteKg: 34 });
     show(<DemoResult />);
     expect(screen.getByText('Stood down')).toBeTruthy();
-    expect($('.lead').textContent).toContain('1 wave.');
+    expect($('.lead').textContent).toContain('1 attack,');
+    expect($('#res-kg').textContent).toBe('34 kg');
   });
   it('tries again with the same defence, goes to another map, or shows everything', () => {
     finish();

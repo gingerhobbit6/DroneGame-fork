@@ -135,10 +135,13 @@ def jpeg(rgb: np.ndarray, quality: int) -> bytes:
         return memory.read()
 
 
-def slim_pictures(pictures: list[dict], factor: int, quality: int) -> list[dict]:
+def slim_pictures(pictures: list[dict], factor: int, quality: int, dropped: tuple = DROPPED_LAYERS) -> list[dict]:
     slimmed = []
     for picture in pictures:
-        if picture.get("layer") in DROPPED_LAYERS:
+        if picture.get("layer") in dropped:
+            continue
+        if picture.get("layer") == "satellite":  # kept whole: Sentinel-2's 10 m is already coarser than the OS map, and the demo opens on it
+            slimmed.append(picture)
             continue
         data = jpeg(shrink(to_rgb(picture["data"]), factor), quality)
         slimmed.append({**picture, "type": "image/jpeg", "data": data})
@@ -146,9 +149,13 @@ def slim_pictures(pictures: list[dict], factor: int, quality: int) -> list[dict]
 
 
 def slim(pack: str, out: str, buildings: int = DEFAULT_BUILDINGS, factor: int = DEFAULT_SHRINK, quality: int = DEFAULT_QUALITY,
-         name: str | None = None, say=print) -> dict:
+         name: str | None = None, say=print, keep_satellite: bool = False, drop_map: bool = False) -> dict:
     """Writes the smaller pack and returns its header. The pack read is never changed, and a pack whose ground would not come through
-    exactly the same is not written."""
+    exactly the same is not written. keep_satellite keeps the satellite picture, at its full 10 m, for the satellite view. drop_map
+    leaves out the map pictures (the OS map), for a pack only ever shown on satellite, such as the demo's; it needs keep_satellite."""
+    if drop_map and not keep_satellite:
+        raise SystemExit("--drop-map needs --keep-satellite: without either picture the pack would have no map to show")
+    dropped = (("osmap",) if drop_map else ()) + (() if keep_satellite else DROPPED_LAYERS)
     if os.path.exists(out) and os.path.samefile(out, pack):  # by the file itself: another spelling or a link is the same pack
         raise SystemExit("--out must not be the pack itself: the old pack is the only copy of its ground and pictures")
     if buildings < 0 or factor < 1 or not 1 <= quality <= 100:
@@ -166,10 +173,10 @@ def slim(pack: str, out: str, buildings: int = DEFAULT_BUILDINGS, factor: int = 
     elif outlines is not None and struct.unpack("<I", outlines[:4])[0] != len(rows):
         raise SystemExit("the pack's outlines are not for its buildings")
     say(f"buildings: {min(len(rows), buildings)} drawn, of {len(rows)}; roads {len(features.get('roads', []))}, names {len(features.get('names', []))}, power lines {len(features.get('lines', []))} kept")
-    slimmed = slim_pictures(pictures, factor, quality)
+    slimmed = slim_pictures(pictures, factor, quality, dropped)
     say(f"pictures: {len(slimmed)} map pieces, {sum(len(p['data']) for p in slimmed) / 1e6:.1f} MB, of {len(pictures)} pieces, {sum(len(p['data']) for p in pictures) / 1e6:.1f} MB")
     kept = {k: v for k, v in header.items() if k not in ("gridsSha256", "sections")}
-    kept["credits"] = {k: v for k, v in kept.get("credits", {}).items() if k not in DROPPED_LAYERS}  # no satellite shown, so none to credit
+    kept["credits"] = {k: v for k, v in kept.get("credits", {}).items() if k not in dropped}  # no satellite shown, so none to credit
     if name:
         kept["name"] = name
     written = packfile.write_pack(out, kept, grids, features, slimmed, say, outline_data=outlines)
@@ -187,10 +194,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shrink", type=int, default=DEFAULT_SHRINK, help="shrink the map pictures to 1/N of their width and height (default %(default)s)")
     parser.add_argument("--quality", type=int, default=DEFAULT_QUALITY, help="JPEG quality of the map pictures, 1 to 100 (default %(default)s)")
     parser.add_argument("--name", help="a new name for the pack; the ground and so its fingerprint are not affected")
+    parser.add_argument("--keep-satellite", action="store_true", help="keep the satellite picture at its full 10 m, so the pack still offers the satellite and hybrid views")
+    parser.add_argument("--drop-map", action="store_true", help="leave out the map pictures (the OS map) too, for a pack only shown on satellite; needs --keep-satellite")
     args = parser.parse_args(argv)
     began = time.time()
     say = lambda text: print(f"[{time.time() - began:5.0f}s] {text}", flush=True)
-    written = slim(args.pack, args.out, args.buildings, args.shrink, args.quality, args.name, say)
+    written = slim(args.pack, args.out, args.buildings, args.shrink, args.quality, args.name, say, args.keep_satellite, args.drop_map)
     say(f"wrote {args.out}: {os.path.getsize(args.pack) / 1e6:.1f} MB became {os.path.getsize(args.out) / 1e6:.1f} MB, the same ground ({written['gridsSha256'][:16]})")
     return 0
 

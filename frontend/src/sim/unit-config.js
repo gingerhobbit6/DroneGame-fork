@@ -44,7 +44,7 @@ const wattLimits = (id) => [Math.max(wattStep(id), Math.round(watts(id) / 10 / w
 export const UNIT_FIELDS = [
   {
     key: 'mount', label: 'Mast height', unit: 'm', step: 0.5, base: (c) => c.mount, direct: 'mount',
-    limits: { radar_s: [5, 25], radar: [5, 35], radar_a800: [5, 35], radar_a400: [5, 35], radar_giraffe: [2, 20], radar_l: [10, 40], rf_s: [1, 10], rf: [2, 15], rf_elysion: [2, 15], rf_l: [2, 20], camera_s: [5, 20], camera: [5, 25], camera_l: [5, 30], camera_podview: [2, 15], radar_xenta: [3, 20], rf_chuyka: [1, 3], rf_rfpatrol: [1, 3], ...each(JAMMERS, [1, 20]), acoustic_s: [2, 6], acoustic: [2, 6], acoustic_l: [2, 10] },
+    limits: { radar_s: [5, 25], radar: [5, 35], radar_a800: [5, 35], radar_a400: [5, 35], radar_giraffe: [2, 20], radar_l: [10, 40], rf_s: [1, 10], rf: [2, 15], rf_elysion: [2, 15], rf_l: [2, 20], camera_s: [5, 20], camera: [5, 25], camera_l: [5, 30], camera_podview: [2, 15], radar_xenta: [3, 20], radar_echoshield: [5, 25], rf_chuyka: [1, 3], rf_rfpatrol: [1, 3], ...each(JAMMERS, [1, 20]), acoustic_s: [2, 6], acoustic: [2, 6], acoustic_l: [2, 10] },
     price: (v, c) => (v - c.mount) * MAST_PRICE * c.cost,
     help: 'Higher sees over more trees and terrain, at a price.',
   },

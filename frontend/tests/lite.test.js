@@ -15,9 +15,9 @@ describe('lite choices', () => {
     for (const n of [200, 1000, 2500, 4150]) expect(terrainStride(3, n, true)).toBeGreaterThanOrEqual(terrainStride(3, n, false));
   });
 
-  it('the map canvas is 4096 normally, 2048 in lite, and 1536 at the last level', () => {
+  it('the map canvas is 4096 normally and at first in lite, 2048 once the watchdog steps down, and 1536 at the last level', () => {
     expect(mapSizeFor(false, 2)).toBe(FULL_MAP);
-    expect(mapSizeFor(true, 0)).toBe(2048);
+    expect(mapSizeFor(true, 0)).toBe(FULL_MAP);
     expect(mapSizeFor(true, 1)).toBe(2048);
     expect(mapSizeFor(true, 2)).toBe(1536);
     expect(mapSizeFor(true, 9)).toBe(1536);
