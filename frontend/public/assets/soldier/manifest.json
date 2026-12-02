@@ -1,0 +1,90 @@
+{
+  "name": "Original soldier visual prototype",
+  "generator": "Blender 5.2.4 LTS",
+  "category": "person-template",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "targetBodyHeight": 1.75,
+  "bodyHeight": 1.7479784488677979,
+  "triangles": 13192,
+  "bytes": 571540,
+  "parts": [
+    {
+      "name": "soldier_torso",
+      "triangles": 4268,
+      "pivot": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_leg_l",
+      "triangles": 1160,
+      "pivot": [
+        -0.09,
+        0.9,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_leg_r",
+      "triangles": 1160,
+      "pivot": [
+        0.09,
+        0.9,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_arms",
+      "triangles": 2716,
+      "pivot": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_head",
+      "triangles": 2572,
+      "pivot": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_hands",
+      "triangles": 616,
+      "pivot": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "optional": false
+    },
+    {
+      "name": "soldier_manpack",
+      "triangles": 700,
+      "pivot": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "optional": true
+    }
+  ],
+  "skinTint": "Per instance, shared with existing people rendering",
+  "detailLimit": 128,
+  "detailDistanceMetres": 120,
+  "textures": "Vertex colours only",
+  "provenance": "Original geometry and procedural vertex colours. No reference photographs are distributed.",
+  "limitations": "Illustrative uniform and radio, rigid pose segments, no engineering or anatomical scan. Manpack is cosmetic."
+}

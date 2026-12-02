@@ -1,0 +1,26 @@
+{
+  "name": "Feilong-300D visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 11924,
+  "meshes": 7,
+  "bytes": 3662016,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.502000093460083,
+    "length": 3.4747323989868164,
+    "height": 0.5642920732498169
+  },
+  "configuration": "Zhuhai 2024 photographed FL-300D exhibit; approximate external proportions and scale.",
+  "references": [
+    "https://www.maphotosg.com/airshow-china-2024/",
+    "https://www.cna.com.tw/news/aopl/202509250139.aspx"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

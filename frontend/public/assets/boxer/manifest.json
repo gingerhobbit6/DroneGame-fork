@@ -1,0 +1,34 @@
+{
+  "name": "Boxer visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 65884,
+  "meshes": 42,
+  "bytes": 6458368,
+  "rotors": {
+    "wheel_1l": "X",
+    "wheel_1r": "X",
+    "wheel_2l": "X",
+    "wheel_2r": "X",
+    "wheel_3l": "X",
+    "wheel_3r": "X",
+    "wheel_4l": "X",
+    "wheel_4r": "X"
+  },
+  "dimensions": {
+    "span": 3.455000162124634,
+    "length": 8.02072811126709,
+    "height": 2.587677478790283
+  },
+  "configuration": "Unarmed Boxer 8x8 APC-style carrier; illustrative closed hatch arrangement, optional roof equipment omitted.",
+  "references": [
+    "https://www.artec-boxer.com/vehicles/armoured-personnel-carrier/",
+    "https://www.artec-boxer.com/fileadmin/user_upload/product-brochures/Update/Artec-BOXER-Armoured-Personnel-Carrier-brochure.pdf",
+    "https://www.rheinmetall.com/en/media/news-watch/news/2025/01/2025-01-21-first-boxer-built-in-the-uk-presented"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

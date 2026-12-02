@@ -19,6 +19,11 @@ What is still open now the rebuild to React, FastAPI and SQLite is on `main`. De
 
 Full detail is in `docs/MASTER_IMPLEMENTATION_PLAN.md`.
 
+- [x] Integrate the Blender collection into live play and replay, with reduced assets, bounded loading, all seven new carriers, typed projectiles and crewed transit traffic. See [Live model integration](LIVE_MODEL_INTEGRATION.md).
+- [x] Add Civilian, Grey zone, Wartime and Custom airspace, including independent birds and friendly transits, route limits and non-hostile loss counts.
+- [x] Define named sensor/effector positions for all ten configurable carriers, with compatibility, clearance reservations, inventory and matching live/replay models. See `VEHICLE_MOUNTING.md`.
+- [ ] Benchmark large populations and detailed battles on target hardware, then tune shadow/population levels if needed.
+
 **Feature A: configurable sensors and jammers**
 
 - [x] A1: per-unit definitions and kind checks, with digests unchanged
@@ -132,8 +137,8 @@ Full detail is in `docs/MASTER_IMPLEMENTATION_PLAN.md`.
 - [ ] Hit chance: 5 of 17 rest on a reported figure (NASAMS, Sting, DroneHunter, P1-SUN, Gepard). The Paladin's 1.0 and the Gepard's 0.4 come from the same Gepard crew reports, which needs a look, and the Paladin's 300 m/s round is about a quarter of the other 30 to 35 mm guns
 - [x] Missiles have a minimum range (`minRange`): Starstreak's published 300 m, CAMM's reported "under 1 km" taken as 1 km, and 300 m or 1 km by class for the rest. A missile leaves a closer drone to something else
 - [ ] No effector has a ceiling: reach is still a sphere round the system, so interceptor drones can climb to a Geran at 2 to 4 km, and the range rings do not show a missile's dead zone inside its minimum range
-- [ ] Starstreak, NASAMS, Rapid Ranger and Sky Sabre are capped at 400 m/s, well below the real missiles. Guns now fly at 840 to 1,175 m/s and hit, so the reason for the cap needs checking
-- [ ] The P1-SUN flies at 80 m/s, copied from the Sting, though its own source gives 310 km/h (about 86 m/s)
+- [x] Replace the obsolete 400 m/s missile cap with qualified public speed references and verify swept collision at the higher speeds. Flight acceleration, coast and moving-target relative collision remain approximations; see `PROJECTILE_ASSETS_AND_SPEEDS.md`.
+- [x] Give P1-SUN its own 310 km/h (86.1 m/s) reference from the photographed SkyFall exhibit placard, with variant and claim qualifications.
 - [ ] Heights are reported for only about 7 of 30 real drones, and warheads are assumed or unverified for the Matrice 30T, Matrice 300, EVO Max 4T, Agras T30, ASN-301 and Skywalker. No range is published for the AUDS jammer or the K-CEMA Jupiter
 - [ ] The Skywalker is drawn at 0.35 m, its type's size, as its own span is not public; a Skywalker X8 is 2.1 m. Lancet-3's 1 m span is assumed and its length taken as 1.65 times that
 

@@ -1,0 +1,32 @@
+{
+  "name": "Skyranger 30 on Boxer visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 67796,
+  "meshes": 51,
+  "bytes": 6551424,
+  "rotors": {
+    "wheel_1l": "X",
+    "wheel_1r": "X",
+    "wheel_2l": "X",
+    "wheel_2r": "X",
+    "wheel_3l": "X",
+    "wheel_3r": "X",
+    "wheel_4l": "X",
+    "wheel_4r": "X"
+  },
+  "dimensions": {
+    "span": 3.0240001678466797,
+    "length": 8.02072811126709,
+    "height": 3.950000047683716
+  },
+  "configuration": "Photographed Boxer 8x8 with static Skyranger 30 exterior; approximate external artwork.",
+  "references": [
+    "https://www.artec-boxer.com/fileadmin/user_upload/product-brochures/Update/Artec-BOXER-Skyranger-30-brochure.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

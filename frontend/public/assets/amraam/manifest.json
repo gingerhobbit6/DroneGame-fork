@@ -1,0 +1,26 @@
+{
+  "name": "AIM-120C AMRAAM for NASAMS visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 7012,
+  "meshes": 7,
+  "bytes": 3573992,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.30405381321907043,
+    "length": 3.6620001792907715,
+    "height": 0.30405381321907043
+  },
+  "configuration": "3.66 m by 177.8 mm AIM-120 family with clipped C-style fins, approximately 0.427 m diagonal fin envelope. Generic live-round colours; not AMRAAM-ER.",
+  "references": [
+    "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104576/aim-120-amraam/",
+    "https://www.af.mil/News/Art/igphoto/2000424178/",
+    "https://www.ydn.com.tw/tw/News/ugC_News_Detail.aspx?ID=633006",
+    "https://www.kongsberg.com/what-we-do/defence-and-security/integrated-air-and-missile-defence/nasams-air-defence-system/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

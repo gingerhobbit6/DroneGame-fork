@@ -1,0 +1,26 @@
+{
+  "name": "CH-901 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 7492,
+  "meshes": 7,
+  "bytes": 3547572,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 1.2000000476837158,
+    "length": 1.1602146625518799,
+    "height": 0.2983713150024414
+  },
+  "configuration": "Zhuhai 2018 tandem-wing exhibit with optical nose; approximate 1.2 m length and span, unverified scale.",
+  "references": [
+    "https://news.jstv.com/a/20181110/1541834039843.shtml",
+    "https://www.armyrecognition.com/archives/archives-land-defense/land-defense-2018/china-defense-industry-presents-ch-901-suicide-drone-at-sofex-2018"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

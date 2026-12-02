@@ -1,7 +1,7 @@
 // Turning the mouse into a point on the ground, and the green or red preview of the system being placed.
 
 import * as THREE from 'three';
-import { DRONES, STRUCTURES, WORLD } from '../sim/config/index.js';
+import { DRONES, mountLoadoutProblem, STRUCTURES, WORLD } from '../sim/config/index.js';
 import { drawnUnit } from './system-parts.js';
 import { BEARINGS, predictRange, usesPath } from '../sim/site-range.js';
 import { standingAt } from '../sim/sensor-model.js';
@@ -12,6 +12,8 @@ import { drapedRing } from './terrain-view.js';
 import { view } from './view.js';
 import { labelLift, ringThickness } from './structure-view.js';
 import { DRAG_TYPE, readDrop } from '../drag.js';
+import { structureAnchor } from './carrier-views.js';
+import { createVehicleLoadoutModel } from './vehicle-loadout-model.js';
 
 const PICK_PX = 16;
 const PEOPLE_MARKER = 0.006; // the placement marker's size per scene unit from the camera
@@ -34,8 +36,9 @@ export function slideToShow(camera, x, y, z, px, py, width = innerWidth, height 
 export function pickStructure(structures, camera, px, py, width = innerWidth, height = innerHeight, tolerance = PICK_PX) {
   let best = null, bd = tolerance;
   for (const s of structures) {
-    _base.copy(s.pos).project(camera);
-    _top.copy(s.pos).setY(s.pos.y + labelLift(s.def)).project(camera);
+    structureAnchor(s, _base);
+    _top.copy(_base).setY(s.pos.y + labelLift(s.def)).project(camera);
+    _base.project(camera);
     if (_base.z >= 1 || _top.z >= 1) continue; // behind the camera
     const ax = ((_base.x + 1) / 2) * width, ay = ((1 - _base.y) / 2) * height;
     const dx = ((_top.x + 1) / 2) * width - ax, dy = ((1 - _top.y) / 2) * height - ay;
@@ -87,7 +90,8 @@ export function groundHit(ray, far, out, lift = () => 0) {
   return null;
 }
 
-export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = (tool) => STRUCTURES[tool], onGroundClick, onSelect, onDrop = () => {}, onDoubleClick = () => {} }) {
+export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = (tool) => STRUCTURES[tool], getLoadout = () => null, assets,
+  onGroundClick, onSelect, onDrop = () => {}, onDoubleClick = () => {} }) {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -144,6 +148,19 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
   ghostMarker.scale.setScalar(drawnUnit());
   ghost.add(ghostMarker);
   const placing = createPlacingView({ scene, problemAt: (x, z) => sim.spotProblem(x, z, ghostDef) });
+  let loadoutModel = null, loadoutKey = null;
+
+  function refreshLoadout() {
+    const loadout = getLoadout(), key = JSON.stringify(loadout);
+    if (key !== loadoutKey) {
+      loadoutModel?.dispose(); loadoutModel = null; loadoutKey = key;
+      if (loadout && !mountLoadoutProblem(loadout.vehicle, loadout.mounts)) {
+        loadoutModel = createVehicleLoadoutModel(loadout.vehicle, loadout.mounts, assets);
+        ghost.add(loadoutModel.group);
+      }
+    }
+    return loadout;
+  }
 
   function refresh() {
     if (ghostRing) { ghost.remove(ghostRing.mesh); ghostRing.mesh.geometry.dispose(); ghostRing = null; }
@@ -161,10 +178,12 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
   }
 
   function update() {
-    const tool = getTool();
+    const tool = getTool(), loadout = refreshLoadout();
     if (ghostRing || tool === 'sell' || tool === 'people' || tool === 'move') {
       ghost.visible = mouseOnGround && !!tool && sim.state.started;
-      ghost.position.set(mouseGround.x, mouseGround.y + 0.1, mouseGround.z);
+      ghost.position.set(mouseGround.x, mouseGround.y + (loadoutModel ? 0 : .1), mouseGround.z);
+      ghostMarker.visible = !loadoutModel;
+      loadoutModel?.sync({ position: mouseGround, camera, unit: drawnUnit(), visible: ghost.visible });
       ghostMarker.scale.setScalar(tool === 'people' ? camera.position.distanceTo(ghost.position) * PEOPLE_MARKER : drawnUnit()); // people are tiny, so it must not hide them up close
       if (ghostRing && mouseOnGround && (ghostAt.x !== mouseGround.x || ghostAt.z !== mouseGround.z)) {
         const now = performance.now(), predicting = ghostRadii && now - predictedAt > PREDICT_EVERY_MS;
@@ -177,10 +196,11 @@ export function createPlacement({ scene, camera, canvas, sim, getTool, defFor = 
         ghostRing.update(mouseGround.x, mouseGround.z); // re-drape the ring over the ground under the cursor
         if (!ghostRadii || predicting) ghostAt = { x: mouseGround.x, z: mouseGround.z }; // a spot skipped to throttle is predicted once the cursor rests
       }
-      const ok = tool === 'sell' || tool === 'move' || (tool === 'people' ? sim.canPlacePeople(mouseGround.x, mouseGround.z, view.people.protection) : sim.canPlace(mouseGround.x, mouseGround.z, ghostDef));
+      const ok = tool === 'sell' || tool === 'move' || (tool === 'people' ? sim.canPlacePeople(mouseGround.x, mouseGround.z, view.people.protection)
+        : loadout ? sim.canPlaceVehicle?.(loadout.vehicle, mouseGround.x, mouseGround.z, loadout.mounts)
+          : sim.canPlace(mouseGround.x, mouseGround.z, ghostDef));
       ghostMat.color.set(tool === 'sell' ? 0xff9800 : tool === 'move' ? 0x40c4ff : ok ? 0x66ff66 : 0xff5252);
-    } else ghost.visible = false;
-    // where it can stand, round the cursor. Asked again when the systems standing change, as each keeps others off the ground beside it
+    } else { ghost.visible = false; loadoutModel?.sync({ position: mouseGround, camera, unit: drawnUnit(), visible: false }); }
     const standing = sim.structures.reduce((sum, s) => sum + s.pos.x + s.pos.z, sim.structures.length);
     placing.update(ghost.visible && ghostRing && ghostDef && view.placing ? mouseGround : null, camera.position.distanceTo(ghost.position) * WORLD.metresPerUnit, `${tool}:${standing}`);
   }

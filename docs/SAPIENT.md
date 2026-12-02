@@ -1,10 +1,10 @@
 # SAPIENT
 
-What SAPIENT is, how a SAPIENT system works, and how this game uses it. Every simulated sensor, weapon and the fusion node talk to each other in SAPIENT messages, so this page is the reference for the network the whole game runs on. How the fusion node turns those messages into tracks and decisions is in [FUSION_AND_TARGETING.md](FUSION_AND_TARGETING.md).
+What SAPIENT is, how a SAPIENT system works, and how this game models its messages. Every simulated sensor and weapon, along with the fusion node, exchanges SAPIENT-shaped messages inside the game. This page describes that simulation and its current limits. How the fusion node turns the messages into tracks and decisions is in [FUSION_AND_TARGETING.md](FUSION_AND_TARGETING.md).
 
 ## What SAPIENT is
 
-SAPIENT (Sensing for Asset Protection with Integrated Electronic Networked Technology) is an open standard and open architecture for networking sensors and effectors from different makers. The UK Ministry of Defence developed it through Dstl, and the British Standards Institution publishes it as **BSI Flex 335**, the interface control document (ICD). The game follows **BSI Flex 335 version 2.0**.
+SAPIENT (Sensing for Asset Protection using Integrated Electronic Networked Technology) is an open standard and open architecture for networking sensors and effectors from different makers. The UK Ministry of Defence developed it through Dstl, and the British Standards Institution publishes it as **BSI Flex 335**, the interface control document (ICD). The game models parts of **BSI Flex 335 version 2.0**; it does not yet implement a compliant live interface.
 
 The idea behind it, as Dstl's summary puts it, rests on four principles:
 
@@ -21,7 +21,7 @@ Because every node speaks the same interface whatever kind of sensor or weapon i
 |---|---|
 | Origins | Dstl's SAPIENT ICD went through several versions; version 7 replaced XML messages with Protocol Buffers (protobuf) |
 | BSI Flex 335 v1.0 | Came into effect on 31 May 2023, sponsored by the MOD, with an industry advisory group |
-| BSI Flex 335 v2.0 | Published in 2024, and the current version at the time of writing. Both BSI versions cover effectors (jammers, kinetic systems, lasers and RF weapons) as well as sensors |
+| BSI Flex 335 v2.0 | Published in 2024, and the version assessed here. Both BSI versions cover effectors (jammers, kinetic systems, lasers and RF weapons) as well as sensors |
 | Defence adoption | The MOD has adopted SAPIENT as its standard for counter-uncrewed aircraft systems (counter-UAS) |
 | NATO | Evaluated in NATO's counter-UAS Technical Interoperability Exercises (TIE); NATO is adopting it as the basis of a standardisation recommendation (STANREC) for counter-UAS |
 | In use | Used to help protect the 2025 NATO summit in The Hague |
@@ -69,18 +69,18 @@ flowchart LR
 4. **It is tasked.** The fusion node sends a Task: point at a place (`look_at`), change mode (`mode_change`), change sensitivity or reporting rate, move, patrol or follow, or a free-text `request`. The node answers with a TaskAck: accepted, rejected with reasons, and later completed or failed.
 5. **People are told.** Alerts carry anything an operator should know or decide; an AlertAck carries the answer.
 
-**On the wire.** Every message is a protobuf `SapientMessage`: a timestamp, the sender's node id, an optional destination id, and exactly one content message. Node ids are UUIDs; reports, objects, tasks and alerts are identified by ULIDs, which sort by time. Dstl's test harness sends each message over TCP as binary protobuf, preceded by its length as a 4-byte little-endian integer.
+**On the wire.** Every message is a protobuf `SapientMessage`: the UTC time of its content, the sender's node id, an optional destination id, and exactly one content message. Node ids are UUIDs; reports, objects, tasks and alerts are identified by ULIDs, which sort by time. Dstl's test harness sends each message over TCP as binary protobuf, preceded by its length as a 4-byte little-endian integer.
 
-**What the standard leaves open.** It does not define how a node detects or fuses, the names used in classifications and behaviours (free text), or any message for permission to fire or for confirming a kill. Systems agree those between themselves.
+**What the standard leaves open.** It does not define how a node detects or fuses, nor does it have a dedicated message for permission to fire or confirming a kill. It does define a core object classification taxonomy, a behaviour taxonomy, and how extensions are declared. Capabilities and some task requests use descriptive text.
 
 ## How the game uses SAPIENT
 
-The game runs a complete SAPIENT network inside the simulation. It has no real network connection; messages are JavaScript objects in the proto3 JSON form of the official definitions (`snake_case` field names, enums by name, RFC 3339 timestamps), so they map one to one onto the binary messages.
+The game simulates SAPIENT message exchange inside one browser process. Its game logic does not depend on a live SAPIENT connection. Messages are JavaScript objects using field names and enum names from the official proto3 definitions, with RFC 3339 timestamps. Many are structurally parseable as protobuf JSON, but that does not establish semantic, lifecycle or wire-protocol conformance. A separate, opt-in v2.0 projection and outbound test stream are described under [Interoperability](#interoperability). The [v2.0 requirements matrix](SAPIENT_V2_REQUIREMENTS.md) assesses the original game bus separately.
 
 **What is simulated.**
 
 - **Nodes.** Every placed system is a node with its own UUID, plus three fixed nodes: the fusion node, the C2 operator screen and the site's perimeter sensor. Sensors and effectors register with the fusion node; the fusion node registers with the operator screen.
-- **Middleware.** Every message passes a validator ([`sapient.js`](../frontend/src/sim/sapient.js)) that checks the envelope, the ids and each message type's mandatory fields, and answers a bad message with an Error, as middleware would.
+- **Middleware.** Every message passes a lightweight validator ([`sapient.js`](../frontend/src/sim/sapient.js)) that checks the envelope, ids and selected mandatory fields. It records an Error for a message that fails those checks. This is not the standard's complete field and semantic validation.
 - **The network itself.** Each message is carried by Starlink or cellular, with delay, queueing and loss that depend on the sky, terrain, cell towers and your own jammers ([`comms.js`](../frontend/src/sim/comms.js)). A task only takes effect when it arrives, and a node whose status reports stop getting through is reported as lost contact.
 - **Time and ids.** Timestamps follow simulated time from 2026-01-01T00:00:00Z, so a paused or fast-forwarded run stays consistent. Ids come from the seeded random stream, so a replayed run produces the same ids.
 
@@ -95,6 +95,8 @@ The game runs a complete SAPIENT network inside the simulation. It has no real n
 | [`sim/network/tasking.js`](../frontend/src/sim/network/tasking.js), [`cameras.js`](../frontend/src/sim/network/cameras.js) | Tasks to effectors, jammers and cameras, and their acknowledgements |
 | [`sim/network/authority.js`](../frontend/src/sim/network/authority.js) | Alerts, and operator approval of engagements |
 | [`sim/comms.js`](../frontend/src/sim/comms.js) | Delay and loss over Starlink or cellular |
+| [`sapient-v2/project.js`](../frontend/src/sapient-v2/project.js), [`taxonomy.js`](../frontend/src/sapient-v2/taxonomy.js) | Copies game messages into an optional v2.0 projection, maps supported taxonomy and rejects unsupported export cases |
+| [`ui/sapient-v2-stream.js`](../frontend/src/ui/sapient-v2-stream.js), [`backend/app/routes/sapient_bridge.py`](../backend/app/routes/sapient_bridge.py) | Opt-in outbound test stream over a same-origin WebSocket and backend TCP bridge |
 | [`ui/dock/`](../frontend/src/ui/dock/) | The Nodes, Messages and Network tabs |
 | [`ui/sapient-help.js`](../frontend/src/ui/sapient-help.js) | Plain-English notes for each field, used by Explain |
 
@@ -139,54 +141,52 @@ Crewed systems worked by hand ([EFFECTORS.md](EFFECTORS.md#crewed-systems-off-th
 The **SAPIENT** panel shows the network as it runs ([USER_GUIDE.md](USER_GUIDE.md)):
 
 - **Nodes:** every node with its SAPIENT type, mode, task and message counts.
-- **Messages:** every message, filterable by type and node. **Explain** adds a plain-English note beside each field, **Inject fault** sends a malformed report to show the middleware's Error, and **Export** saves the log as newline-delimited JSON.
+- **Messages:** retained messages, filterable by type and node. **Explain** adds a plain-English note beside each field, **Inject fault** sends a malformed report to show the middleware's Error, and **Export** saves the original retained log as newline-delimited JSON. **Export v2** downloads a separate projected log; **V2 report** then downloads its conversion report. **Start v2 stream** begins optional outbound test/replay output.
 - **Network:** each node's Starlink or cellular link and the packets on it.
 
 ## Where the game departs from the standard
 
-These are deliberate.
+These include game conventions and current conformance gaps.
 
 - **Engaging.** SAPIENT has no engage command. The fusion node sends a Task with `request: "Engage"` and the track in `command_parameter`, which effectors declare in their registration.
 - **Weapon release.** SAPIENT has no message for asking permission to fire. When engagement authority requires it, the fusion node sends an Alert to the operator screen, and the operator's answer comes back as an AlertAck: accepted, rejected, or cancelled if it lapses.
 - **Kill confirmation.** There is no message for it. The effector completes its task, the fusion node raises an Alert, and confirms only once the sensors have lost the track.
-- **Free-text values.** Classification types (Air Vehicle, UAV, Multirotor, the drone's model), behaviour (Approaching, Departing, Loitering) and capability entries are free-form in the standard. The values here are illustrative, not taken from any taxonomy.
+- **Taxonomy.** Classification and behaviour are not wholly free text in v2.0. The internal game messages use unqualified class names such as `Air Vehicle` and `UAV`, and sometimes the deprecated `Unknown`. V2.0 requires namespaced core classes or declared extensions. `Approaching` and `Departing` are not in its behaviour taxonomy; `Loitering` is. These values make otherwise parseable internal detections semantically non-conformant; the optional projection maps supported values separately.
 - **Regions.** The standard requires every mode to declare a region definition, so each declares an area of interest, but no node acts on region tasks and the fusion node never sends them.
 - **Two shortcuts outside the network.** The fusion node reads an effector's magazine directly rather than from its status, and a slewing jammer turns to its target without a task of its own. Both are marked `shortcut:` in `tasking.js`.
 - **Height on generated ground.** On a real map, `z` is height above the WGS84 ellipsoid, as `LOCATION_DATUM_WGS84_E` says. On generated ground there is no real geodesy, so `z` is height above the station base and latitude and longitude are placed around a fictional origin ([MAPS.md](MAPS.md)).
 - **Bearings.** On generated ground bearings are from true north (`RANGE_BEARING_DATUM_TRUE`). On a real map the scene is aligned to the national grid, so they are from grid north (`RANGE_BEARING_DATUM_GRID`).
 
-## Conformance
+## What has been checked
 
-In November 2026 a run with one of each common system type (radars, RF detectors, cameras, jammers, interceptors, a missile and lasers) was played for two waves without a browser. All 10,040 messages were then parsed strictly against the official v2.0 `.proto` files with Python `protobuf`, rejecting unknown fields, and checked against the standard's own field rules (`is_mandatory`, `is_ulid`, `is_uuid`, mandatory `oneof`s).
+In November 2026 a run with one of each common system type (radars, RF detectors, cameras, jammers, interceptors, a missile and lasers) was played for two waves without a browser. All 10,040 messages were then parsed strictly against the official v2.0 `.proto` files with Python `protobuf`, rejecting unknown fields, and checked against selected protobuf field options (`is_mandatory`, `is_ulid`, `is_uuid`, mandatory `oneof`s).
 
-- Every message parsed: every field name and enum value is the standard's.
-- 10,039 met every rule. The one that did not is the deliberate fault from **Inject fault**.
+- Every message parsed: its field names and enum values were recognised by that version of the protobuf definitions.
+- 10,039 passed those structural and field-option checks. The one that did not was the deliberate fault from **Inject fault**. This result did not check all normative BSI Flex 335 rules, including taxonomy values and the live connection lifecycle.
 - Before this check every registration failed at least one rule (missing `settle_time`, task definitions and `sub_class` levels, and declared no commands), and the RF directed-energy weapon was typed as a laser. Those were fixed.
 
-The in-game validator checks the envelope, ids and the mandatory fields of each message type, including each registration's modes. It is lighter than a full check against the `.proto` files. [`sapient-registration.test.js`](../frontend/tests/sapient-registration.test.js) registers every system in the catalogue and requires the validator to accept each one. The game has not been run against Dstl's test harness, which needs a live TCP connection (see below).
+The in-game validator checks the envelope, ids and selected mandatory fields of each message type, including parts of each registration's modes. It is lighter than a full check against the `.proto` files and BSI Flex 335. [`sapient-registration.test.js`](../frontend/tests/sapient-registration.test.js) registers every system in the catalogue and requires that validator to accept each one. There is no claim of full SAPIENT compliance.
+
+A complete one-wave fixture produced 2,798 internal messages. The deliberately malformed detection and its synthetic error accounted for both exclusions. All 2,796 exported messages parsed with Dstl's protobufs, and all 13 nodes completed the startup sequence in the local checker. Dstl's v5.2.4 message validator rejected all 13 registrations because they contain explicit zero durations. It accepted the other 2,783 messages. The V2 report identifies each affected registration and field. A full peer session with the Dstl harness remains untested. [Implementation evidence and reproduction commands](SAPIENT_V2_IMPLEMENTATION.md)
+
+A separate recorder-availability fixture has one accepted replay registration. It measured 500 ms of simulated time from an empty recorder to the first frame the replay viewer could use. Dstl accepted the registration and all four statuses before and after the backend replay transformation. [Recorder evidence](SAPIENT_V2_IMPLEMENTATION.md#accepted-recorder-registration)
 
 ## Interoperability
 
-The simulation runs in the browser and never opens a network connection to SAPIENT equipment.
+Normal play still uses the browser's internal message bus. The optional output path copies messages from that bus and cannot change simulation decisions, task delivery, scores or replay digests.
 
-**What works today.** **Export** on the Messages tab saves the log as newline-delimited JSON in the proto3 JSON form, which a protobuf library reads directly. Two limits:
+**Exports.** **Export** saves the retained game log as newline-delimited JSON. **Export v2** makes a separate protobuf JSON projection, and **V2 report** downloads the counts, exclusions and mapping warnings from that export. The projection maps supported core classes and behaviours without changing the game messages. It rejects generated ground because its fictional coordinates cannot truthfully be labelled WGS84, and it excludes the game's `Error`, whose `packet` is base64 JSON rather than the original protobuf bytes. Both exports use only the newest 5,000 retained messages; registrations may have rolled out of a long run. A v2 export is a test artefact, not a complete traffic capture or proof of full conformance.
 
-- The log keeps the newest 5,000 messages, so in a long run the registrations that describe each node have already gone from an export.
-- An Error's `packet` holds the offending message as base64 JSON, not as protobuf bytes.
+**Outbound test stream.** An operator can set `SAPIENT_V2_HOST` and `SAPIENT_V2_PORT` on the backend to choose one TCP destination. When neither is set, the bridge is disabled; both are required to enable it. On a real map pack, a signed-in user can press **Start v2 stream** in the Messages tab. The browser sends a projected registration and latest status for retained active edge nodes, then forwards new edge-node registration, status and detection messages over a same-origin WebSocket. The backend validates selected protobuf fields, opens a separate TCP session for each edge node, waits for `RegistrationAck`, and sends binary protobuf with the required four-byte little-endian length prefix. It reads peer messages and attempts reconnects, but does not execute external tasks or feed external detections into the game; a peer task stops that node's stream. Fusion-node output and the game's internal task, acknowledgement and alert traffic are outside this browser stream.
 
-**What a live link would need.** A browser cannot open a raw TCP connection, so a link would go through the backend:
+The wire registration identifies the source as a simulation replay and declares zero task capacity in each mode. The bridge strips command declarations and active-task references before transmission. Observation timestamps follow simulated time. The game export retains the simulation's internal capability declarations. Full node conformance remains unproven. [Conformance plan](SAPIENT_CONFORMANCE_PLAN.md) · [Requirements matrix](SAPIENT_V2_REQUIREMENTS.md) · [Bridge security boundary](security/SAPIENT_V2_BOUNDARY.md)
 
-1. The browser streams messages to the FastAPI backend over a WebSocket.
-2. The backend encodes each one as binary protobuf, using classes generated from the official `.proto` files, and sends it over TCP, length-prefixed, to Dstl's middleware or test harness, or to a C2 system.
-
-Sending only (the game as a source of simulated sensors and tracks for a real operator screen, or for checking with the test harness) is the useful and contained case. Feeding real sensors into the game's fusion node would break seeded replays and is not planned. [ADR 0001](adr/0001-simulation-runs-in-the-browser.md) records that real SAPIENT nodes are a reason to move work to the server.
-
-SAPIENT itself has no authentication or encryption. A bridge should listen only on the local machine or a closed network, treat every inbound message as untrusted, and validate it against the `.proto` files before use.
+SAPIENT itself specifies no authentication or encryption. The app checks the browser's session and same-origin WebSocket access, while the selected TCP leg remains an unauthenticated protocol connection. Use a local or closed test network and treat peer messages as untrusted.
 
 ## Further reading
 
 - [GOV.UK: SAPIENT autonomous sensor system](https://www.gov.uk/guidance/sapient-autonomous-sensor-system): what it is, adoption, and where to get the ICD and tools.
 - [GOV.UK: BSI publishes updated SAPIENT standard](https://www.gov.uk/government/news/new-milestone-as-bsi-publishes-updated-sapient-standard): the version 2.0 announcement.
-- [dstl/SAPIENT-Proto-Files](https://github.com/dstl/SAPIENT-Proto-Files): the message definitions this game follows.
+- [dstl/SAPIENT-Proto-Files](https://github.com/dstl/SAPIENT-Proto-Files): the official message definitions used to check the game's simulated message structure.
 - [dstl/BSI-Flex-335-v2-Test-Harness](https://github.com/dstl/BSI-Flex-335-v2-Test-Harness): Dstl's compliance test harness.
 - [GLOSSARY.md](GLOSSARY.md): node, fusion node, ICD and other terms.

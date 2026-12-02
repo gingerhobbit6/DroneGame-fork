@@ -15,7 +15,7 @@ export const SYMBOL_PX = 36; // how big a symbol is drawn on the screen, in pixe
 export const asSymbol = (timesLife) => view.symbols && !view.eye && timesLife > SYMBOL_OVER;
 
 const S = 64, K = 0.38; // the canvas, and its pixels per unit of the 200 x 200 box the standard draws symbols in
-const FILL = { friend: '#80e0ff', hostile: '#ff8080', unknown: '#ffff80', pending: '#ffff80', unseen: '#8a94a3' };
+const FILL = { friend: '#80e0ff', 'friendly-air': '#80e0ff', neutral: '#80dfaa', hostile: '#ff8080', unknown: '#ffff80', pending: '#ffff80', unseen: '#8a94a3' };
 const TEXT = { radar: 'RAD', rf: 'RF', camera: 'EO', acoustic: 'ACU', jammer: 'EW', gun: 'GUN', laser: 'LSR' }; // text icons, where no glyph is standard
 
 const hostileAir = (g) => { g.moveTo(45, 150); g.lineTo(45, 70); g.lineTo(100, 20); g.lineTo(155, 70); g.lineTo(155, 150); };
@@ -26,6 +26,7 @@ const unknownAir = (g) => {
 const UAV = [[-45, -19], [0, 4], [45, -19], [45, -5], [0, 20], [-45, -5]];
 const ROTOR = [[-36, -12], [36, 12], [36, -12], [-36, 12]]; // the rotary-wing bow tie
 const MISSILE = [[0, -44], [8, -30], [8, 18], [20, 34], [-20, 34], [-8, 18], [-8, -30]];
+const AIRCRAFT = [[-5, -36], [5, -36], [8, -7], [37, 12], [37, 20], [7, 9], [6, 29], [17, 36], [-17, 36], [-6, 29], [-7, 9], [-37, 20], [-37, 12], [-8, -7]];
 const shape = (g, y, pts) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(100 + a, y + b); g.fill(); };
 
 function draw(g, aff, icon) {
@@ -34,6 +35,8 @@ function draw(g, aff, icon) {
   g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.fillStyle = FILL[aff];
   g.beginPath();
   if (land) g.arc(100, 86, 60, 0, Math.PI * 2);
+  else if (aff === 'neutral') { g.moveTo(45, 150); g.lineTo(45, 30); g.lineTo(155, 30); g.lineTo(155, 150); }
+  else if (aff === 'friendly-air') { g.moveTo(40, 150); g.lineTo(40, 90); g.arc(100, 90, 60, Math.PI, 0); g.lineTo(160, 150); }
   else (aff === 'hostile' || aff === 'unseen' ? hostileAir : unknownAir)(g);
   g.fill();
   if (aff === 'pending') g.setLineDash([16, 12]);
@@ -42,6 +45,7 @@ function draw(g, aff, icon) {
   if (icon === 'rotary') { shape(g, y - 20, ROTOR); shape(g, y + 16, UAV); }
   else if (icon === 'uav' || icon === 'interceptor') shape(g, y, UAV);
   else if (icon === 'missile') shape(g, y, MISSILE);
+  else if (icon === 'aircraft') shape(g, y, AIRCRAFT);
   else { g.font = 'bold 42px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TEXT[icon] ?? '?', 100, y + 2); }
 }
 
@@ -75,20 +79,24 @@ export function setSymbol(s, key) {
 }
 
 // A fused track's symbol: pending while tentative, unknown until a camera names the airframe, then hostile.
-export const trackSymbol = (tr) => (tr.status === 'tentative' ? 'pending:uav'
+export const trackSymbol = (tr) => (tr.status === 'tentative' ? 'pending:uav' : tr.neutral ? 'neutral:aircraft'
   : tr.airframe && tr.airframe !== 'Unknown' ? `hostile:${tr.airframe === 'Multirotor' ? 'rotary' : 'uav'}` : 'unknown:uav');
 // A true drone's symbol: hostile once a sensor has it, grey while none does.
-export const droneSymbol = (def, tracked) => `${tracked ? 'hostile' : 'unseen'}:${def.airframe === 'Multirotor' ? 'rotary' : 'uav'}`;
+export const droneSymbol = (def, tracked, allegiance) => {
+  const nonCombat = allegiance === 'neutral' || allegiance === 'friendly';
+  const affiliation = !tracked ? 'unseen' : allegiance === 'friendly' ? 'friendly-air' : allegiance === 'neutral' ? 'neutral' : 'hostile';
+  return `${affiliation}:${def.airframe === 'Multirotor' || def.model === 'heli' ? 'rotary' : nonCombat ? 'aircraft' : 'uav'}`;
+};
 
 // The scale that draws a symbol px pixels tall under a parent drawn `parent` times its size.
 export const symbolScale = (px = SYMBOL_PX, parent = 1) => (px * VIEW_HEIGHT) / (globalThis.innerHeight || 768) / parent;
 
 // The same drawing for the live view and the replay. A drone shows as its model, in its own paint whether a sensor has it or
 // not (its name tag is fainter while none does), or with map symbols on and zoomed out as its symbol.
-export function styleDrone(o, def, tracked, symbol, k) {
+export function styleDrone(o, def, tracked, symbol, k, allegiance) {
   o.model.visible = !symbol; o.symbol.visible = symbol;
   if (!symbol) return;
-  setSymbol(o.symbol, droneSymbol(def, tracked));
+  setSymbol(o.symbol, droneSymbol(def, tracked, allegiance));
   o.symbol.material.opacity = tracked ? 1 : 0.85; // grey already says no sensor has it: fainter than this was lost against the hills
   o.symbol.scale.setScalar(symbolScale(SYMBOL_PX, k));
 }

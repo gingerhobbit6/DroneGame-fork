@@ -160,10 +160,12 @@ class TestLaydowns:
         assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["patrolColumn"] == column
 
     def test_a_vehicle_carries_up_to_three_systems_in_a_column(self, client):
-        column = [{"vehicle": "patria", "system": "radar_a800", "also": ["gun_hmg", "jammer_s"], "gap": 40}]
+        column = [{"vehicle": "patria", "system": "radar_s", "also": ["rf_rfpatrol", "camera_s"], "gap": 40}]
         made = client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": column}))
         assert made.status_code == 201
         assert client.get(f"{API}/laydowns/{made.json()['id']}").json()["spec"]["patrolColumn"] == column
+        overlapping = [{**column[0], "also": ["gun_hmg", "jammer_s"]}]
+        assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": overlapping})).status_code == 422
         four = [{**column[0], "also": ["gun_hmg", "jammer_s", "rf"]}]
         assert client.post(f"{API}/laydowns", json=laydown(spec={**SPEC, "patrol": [[10, 10], [30, 10]], "patrolColumn": four})).status_code == 422
 

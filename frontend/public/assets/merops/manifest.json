@@ -1,0 +1,26 @@
+{
+  "name": "MEROPS AS3 Surveyor visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 3328,
+  "meshes": 8,
+  "bytes": 3426244,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 1.2350000143051147,
+    "length": 0.9950000047683716,
+    "height": 0.34893590211868286
+  },
+  "configuration": "Grey US Army photographed Surveyor appearance, straight wing, vertical tip plates, canted tail and pusher propeller. Approximately 0.95 m body and 1.24 m span are unverified art estimates.",
+  "references": [
+    "https://pit.army.mil/success/gtead-delivers-rapid-counterdrone-capability-natos-eastern-flank/",
+    "https://www.perennialautonomy.com/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

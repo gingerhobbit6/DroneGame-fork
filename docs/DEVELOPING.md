@@ -22,7 +22,7 @@ How to set up, run and test Bombadil, how the reference digests pin its behaviou
 
 | Tool | Version | Where the requirement comes from |
 |---|---|---|
-| Node.js | 22.12 or later on the 22 line, or 24, or 26 and later | The installed Vitest 5.0.5 declares `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`, and Vite 8.3.5 `^20.19.0 \|\| >=22.12.0`, in their `engines` fields. [`package.json`](../frontend/package.json) sets none of its own |
+| Node.js | 22.22.2 or later on the 22 line, 24.15 or later on the 24 line, or 26 and later | The pinned jsdom 30.1.3 and its DOM dependencies require `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`. Vite and Vitest accept lower versions, but the interface tests need the stricter runtime. [`package.json`](../frontend/package.json) sets none of its own |
 | npm | The one that comes with Node | Installs exactly what [`package-lock.json`](../frontend/package-lock.json) lists |
 | uv | A current release | Runs the backend and the map builder from their `uv.lock` files |
 | Python | 3.12 or later | `requires-python` in [`backend/pyproject.toml:5`](../backend/pyproject.toml#L5) and [`tools/mapbuild/pyproject.toml:5`](../tools/mapbuild/pyproject.toml#L5). uv installs one if needed |

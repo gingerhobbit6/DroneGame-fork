@@ -31,6 +31,10 @@ The game opens on a login page. **Create account** asks for your name, a usernam
 
 Signing in opens your profile, where you can change your name, rank and organisation, your password or your recovery code, and manage deployment packs. The badge at the bottom left of the game brings the profile back, and pauses a wave in progress. Nothing on screen behind the profile is drawn while it is open.
 
+After signing in, open **Model gallery** on your profile. **Figures** opens the soldier viewer, **Model catalogue** lets you inspect the 112 bundled models, and **Apache study** opens the helicopter directly. Each opens in a separate tab.
+
+In the game, **Controls → Detailed models** shows the bundled artwork when a model is large enough on screen, including at map zoom. Select a drone or system and choose **View 3D model** to inspect its full-resolution artwork. **Model catalogue** in Controls opens all 112 models, with separate sections for vehicles and sensors. For soldiers, open the people picker and choose the military role to see **Detailed soldiers** and **Show manpacks**.
+
 ## Choosing a world
 
 The start screen offers generated ground or a real map. If map packs are installed, a real map is ready to play straight away. To defend somewhere else, press **Use my location**, move the map and click a spot, or type a position: a grid reference, decimal latitude and longitude (51.39, -1.68), British eastings and northings (422000 166000), or Estonian ones (611700 6570700). Most laptops estimate their position from Wi-Fi, so the app says how good the fix is.
@@ -157,7 +161,7 @@ The same scenario seed, terrain seed and laydown give the same run. Time between
 
 ## Deployment packs
 
-A deployment pack is a military unit, from a fireteam to a battalion, with a callsign and the real sensors, effectors, vehicles and groups of people assigned to it. Build packs in your profile. Press **Deploy** on a pack and the game lists its kit in a tray at the top of the toolbar, with how many of each are left to place. Drag each onto the map. A pack's systems come out of the same budget as any other. A vehicle is placed with one of the pack's systems on board, chosen in the tray, and stands it at the vehicle's mast height. With a pack deployed, a patrol's column takes only the pack's vehicles. To go back to buying systems one by one, choose **No pack** in your profile, or **None** in the start screen's pack list. Packs belong to your account; laydowns, runs and figure sets are shared by every account on this computer.
+A deployment pack is a military unit, from a fireteam to a battalion, with a callsign and the real sensors, effectors, vehicles and groups of people assigned to it. Build packs in your profile. Press **Deploy** on a pack and the game lists its kit in a tray at the top of the toolbar, with how many of each are left to place. For a vehicle, select equipment for its named positions, then drag or click the vehicle onto the map. Empty positions stay empty; incompatible equipment, reserved space and insufficient stock are explained beside the selection. A fitted carrier consumes one vehicle and one item for every device. The patrol column uses the same mounting rules and pack stock. Select any mounted device to see its siblings and edit the vehicle loadout before the first wave. Packs belong to your account; laydowns, runs and figure sets are shared by every account on this computer. See [Vehicle mounting](VEHICLE_MOUNTING.md) for capacity assumptions.
 
 ## Simulated people
 

@@ -24,6 +24,7 @@ export function deploymentReport(w) {
     },
     lost: Object.entries(ledger.lost).map(([id, n]) => ({ name: STRUCTURES[id].name, n })),
     health: Math.max(state.health, 0) / SITE.maxHealth,
+    trafficLosses: { civilian: state.neutralsDown ?? 0, friendly: state.friendlyDown ?? 0, birds: state.birdsDown ?? 0 },
     killed: state.killed, injured: state.injured, people: w.people.reduce((n, g) => n + g.count, 0),
   };
 }

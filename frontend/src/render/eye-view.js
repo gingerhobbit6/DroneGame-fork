@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { antennaHeight } from '../sim/site-range.js';
 import { u } from '../sim/units.js';
 import { view } from './view.js';
+import { structureAnchor } from './carrier-views.js';
+import { TRUE_UNIT } from './system-parts.js';
 
 const EYE_ABOVE_MAST = 2; // metres: just above its own antennas, so the model does not fill the view
 const FOLLOW = 4, SETTLE = 1.5; // how quickly it turns to a new target, and back after a look round, per second
@@ -51,7 +53,8 @@ export function createEyeView(camera, controls, sim, canvas) {
       controls.enabled = !s;
     }
     if (!eye) return false;
-    camera.position.set(eye.pos.x, eye.pos.y + u(antennaHeight(eye.def) + EYE_ABOVE_MAST), eye.pos.z);
+    structureAnchor(eye, camera.position, TRUE_UNIT);
+    camera.position.y = eye.pos.y + u(antennaHeight(eye.def) + EYE_ABOVE_MAST);
     look.lerp(target(eye), 1 - Math.exp(-FOLLOW * dt));
     if (!turn.drag) { const k = Math.exp(-SETTLE * dt); turn.yaw *= k; turn.pitch *= k; }
     dir.subVectors(look, camera.position).applyAxisAngle(up, turn.yaw);

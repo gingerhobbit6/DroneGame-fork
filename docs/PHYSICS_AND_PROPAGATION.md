@@ -276,15 +276,23 @@ The classifier library affects only what the detector names, not whether it dete
 
 ### Pixels on target
 
-A camera's catalogue range is where a 0.35 m drone (`refSize`) covers 4 pixels. Reach for a drone of size `s` is linear in size ([`site-range.js:39`](../frontend/src/sim/site-range.js#L39)):
+A camera's catalogue range is where a 0.35 m drone (`refSize`) covers 4 pixels. Geometric pixel reach for a drone of size `s` is linear in size; zoom multiplies that reach:
 
-$$R = R_{pub}\cdot\frac{s}{0.35\ \text{m}},\qquad \text{pixels on target} = \frac{4R}{r}$$
+$$R_{pixels} = R_{pub}\cdot\frac{s}{0.35\ \text{m}}\cdot zoom,\qquad \text{pixels on target} = \frac{4R_{pixels}}{r}$$
+
+Detection range additionally follows Freddie's calibrated Koschmieder contrast model in [`site-range.js`](../frontend/src/sim/site-range.js). With visibility $V=23,000$ m and $\sigma=3.912/V$, the range $R$ satisfies:
+
+$$\frac{R_{pixels}}{R}\exp[-\sigma(R-R_{pub})]=1$$
+
+The reference target keeps its catalogue range, and smaller targets keep the pixel law. For larger targets or a zoomed view, a bounded Newton iteration finds the contrast limit. A blocked line still has zero reach. Detection probability, measurement noise, coverage maps and range predictions share this limit. Recognition and identification use geometric pixel counts, so haze does not incorrectly reduce the number of pixels across a target that was detected.
+
+The visibility and common law for visible and thermal cameras are assumptions. Rain, light and thermal sharpness still alter the channel's reference range before this calculation. The model does not include wavelength-dependent extinction or a measured target contrast.
 
 ([`camera-model.js:9`](../frontend/src/sim/camera-model.js#L9)). The catalogue ranges themselves follow from the optics: R = s · N_px / (4 · FOV in radians). Worked out with the stated pixel counts and views, that gives 642 m for the medium camera (1280 pixels across 10°, catalogue 650 m), 267 m for the small one (640 across 12°, catalogue 260 m) and 452 m for the large one (640 across 7.1°, catalogue 450 m).
 
 Detect, recognise, identify ([`camera-model.js:8`](../frontend/src/sim/camera-model.js#L8)):
 
-| Level | Pixels across | Range as a share of detection reach | What the camera reports |
+| Level | Pixels across | Range as a share of geometric pixel reach | What the camera reports |
 |---|---|---|---|
 | Detect | 4 | 1 | "UAV" |
 | Recognise | 8 | 1/2 | airframe (multirotor or fixed wing) at 0.85 confidence |
@@ -324,7 +332,7 @@ A camera uses its better channel ([`conditions.js:28`](../frontend/src/sim/condi
 
 Crews working a gun or jammer by hand see a drone where its span fills 0.065°, from field trials in which half the observers saw a Phantom 4 at 245 m and a Mavic Air at 307 m, capped at 3 km for haze, scaled by the visible-light factor but never below half with night sights ([`crew.js:13`](../frontend/src/sim/config/crew.js#L13), [`crew.js:19`](../frontend/src/sim/crew.js#L19)). That gives 309 m for an FPV and 2,204 m for a Shahed-class drone in daylight. They need a clear line, as a camera does.
 
-**Real physics.** Real detection range depends on target contrast against the sky or ground background, atmospheric transmission (Beer-Lambert extinction from haze and rain, which falls off exponentially with range), the system's modulation transfer function and noise, and the observer or algorithm. The game has none of these, only geometry (pixels on target) with fixed weather factors. Its pixel thresholds are a sound basis, so the geometric parts (zoom, resolution, size) scale correctly. The weather and night factors are the weakest part.
+**Real physics.** Real detection range depends on target contrast against the sky or ground background, atmospheric transmission, the system's modulation transfer function and noise, and the observer or algorithm. The game combines pixel geometry with a calibrated exponential contrast law and fixed weather factors. It does not model measured target contrast, full optical transfer or spectral atmospheric transmission. The visibility, weather and night factors remain assumptions.
 
 ## 6. Acoustic sensing
 
@@ -506,14 +514,16 @@ The Shahed-class drone is faster than the FPV but less evasive (0.8 against 0.6)
 
 ### Time of flight and how a round flies
 
-A round leaves its launcher at a constant `missileSpeed` ([`effectors.js:34`](../frontend/src/sim/effectors.js#L34)). A gun round starts straight at the target; a missile or interceptor starts climbing at 0.6 of its speed. Each step its velocity is blended towards the direction of its target with factor 1 - e^(-4 dt), a first-order steering lag with a 0.25 s time constant ([`effectors.js:126`](../frontend/src/sim/effectors.js#L126)). It fuzes when within `fuze` metres of the target, checked along the whole path flown in the step so a fast round cannot pass through ([`effectors.js:134`](../frontend/src/sim/effectors.js#L134)). Only then is the hit rolled, with the range and cue error from launch ([`effectors.js:137`](../frontend/src/sim/effectors.js#L137)). A round's life is 1.5 x range / speed; it dies on the ground; if its target dies, it turns to the nearest tracked drone within 1.5 km ([`effectors.js:121`](../frontend/src/sim/effectors.js#L121)).
+A round has a configured reference `missileSpeed` ([`effectors.js:34`](../frontend/src/sim/effectors.js#L34)). A gun round starts straight at the target; a missile or interceptor starts climbing at 0.6 of its reference speed. Each step its velocity is blended towards the direction of its target with factor 1 - e^(-4 dt), a first-order steering lag with a 0.25 s time constant ([`effectors.js:126`](../frontend/src/sim/effectors.js#L126)). It fuzes when within `fuze` metres of the target, checked along the whole path flown in the step so a fast round cannot pass through ([`effectors.js:134`](../frontend/src/sim/effectors.js#L134)). Only then is the hit rolled, with the range and cue error from launch ([`effectors.js:137`](../frontend/src/sim/effectors.js#L137)). A round's life is 1.5 x range / speed; it dies on the ground; if its target dies, it turns to the nearest tracked drone within 1.5 km ([`effectors.js:121`](../frontend/src/sim/effectors.js#L121)).
+
+Version 0.21.0 removes the old 400 m/s missile cap and uses [qualified public speed references](PROJECTILE_ASSETS_AND_SPEEDS.md). The launch blend is not a measured acceleration curve, and maximum speed is not average speed to a target. Rendering scale does not affect the travelled distance.
 
 Before firing, the fusion node checks that a round can meet the track within its range, using `meetTime`, which solves |p + vt| = v_m t ([`hit-chance.js:18`](../frontend/src/sim/hit-chance.js#L18), [`network/tasking.js:176`](../frontend/src/sim/network/tasking.js#L176)). Examples from the function:
 
 | Engagement | Time to meet |
 |---|---|
-| Interceptor (80 m/s) against a Shahed-class drone (45 m/s) head on at 5 km | 40.0 s |
-| Same, chasing it from behind at 2 km | 57.1 s |
+| STING reference (280/3.6 m/s) against a Shahed-class drone (45 m/s) head on at 5 km | 40.7 s |
+| Same, chasing it from behind at 2 km | 61.0 s |
 | Small interceptor (25 m/s) against an FPV (30 m/s) flying away at 500 m | never |
 | Heavy machine gun (850 m/s) against an FPV coming in at 1 km | 1.14 s |
 

@@ -1,0 +1,25 @@
+{
+  "name": "ASN-209 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 6040,
+  "meshes": 7,
+  "bytes": 3453956,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 7.5,
+    "length": 4.268716812133789,
+    "height": 1.5237246751785278
+  },
+  "configuration": "Red and white CATIC exhibition configuration, twin booms and pusher propeller.",
+  "references": [
+    "https://web.archive.org/web/20130916203220/http://www.catic.cn/indexPortal/home/index.do?cid=744&ckw=FWUAV&cmd=goToChannel&columnType=102&columnid=1912&cpid=1651&dataid=4291&likeType=view"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

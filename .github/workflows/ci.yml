@@ -58,6 +58,29 @@ jobs:
         run: npm ci
       - name: Build production frontend
         run: npm run build
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.11.26'
+          python-version: '3.13'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Capture the complete simulation and recorder replay
+        run: |
+          node tools/capture-sapient-v2.mjs "$RUNNER_TEMP/sapient-v2.ndjson"
+          node tools/capture-recorder-replay.mjs "$RUNNER_TEMP/recorder-replay.ndjson"
+      - name: Check out the pinned Dstl validator sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dstl/BSI-Flex-335-v2-Test-Harness
+          ref: 6a2999d70d761d224914ddd8fa3f663af5005be0
+          path: dstl-v2-harness
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Require Dstl recorder acceptance and check one-wave export and replay regressions
+        run: |
+          uv --directory ../backend run --frozen python -m tools.check_dstl_regressions "$RUNNER_TEMP/sapient-v2.ndjson" --recorder "$RUNNER_TEMP/recorder-replay.ndjson" --harness "$GITHUB_WORKSPACE/dstl-v2-harness"
       # This includes reference.test.js, which checks the recorded simulation digests.
       # One worker keeps generated worlds from multiplying the memory needed.
       - name: Test all frontend paths and reference digests with coverage

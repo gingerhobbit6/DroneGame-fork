@@ -8,7 +8,7 @@ import { SIGNED_OUT } from '../../api/client.js';
 import { App } from '../App.jsx';
 import { AuthScreen } from './AuthScreen.jsx';
 import { ProfileHub } from './ProfileHub.jsx';
-import { AccountContext, kitOf } from './pack.js';
+import { AccountContext, kitOf, vehiclesOf } from './pack.js';
 import { initials } from './parts.jsx';
 import './account.css';
 
@@ -73,7 +73,8 @@ export function Root({ game }) {
     const apply = () => {
       waiting = game.sim.designLocked();
       if (waiting) return;
-      game.commands.setPacked(activeUnit ? kitOf(activeUnit.assets) : false);
+      if (activeUnit) game.commands.setPacked(kitOf(activeUnit.assets), vehiclesOf(activeUnit.assets));
+      else game.commands.setPacked(false);
       game.usePackLoadouts(activeUnit ? activeUnit.assets.systems : null); // withdrawn: its settings go too
     };
     const onReset = () => { if (waiting) apply(); }; // the change is made once the run is reset

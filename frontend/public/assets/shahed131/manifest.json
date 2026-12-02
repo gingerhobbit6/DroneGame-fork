@@ -1,0 +1,26 @@
+{
+  "name": "Shahed-131 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 16584,
+  "meshes": 9,
+  "bytes": 3585656,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.2019999027252197,
+    "length": 2.6097302436828613,
+    "height": 0.6667501330375671
+  },
+  "configuration": "Dark September 2023 Iranian exhibit Shahed-131, upper-only fins and compact rear housing; approximate dimensions.",
+  "references": [
+    "https://commons.wikimedia.org/wiki/File:National_Aerospace_Park_in_September_2023_(13).jpg",
+    "https://www.govinfo.gov/content/pkg/GOVPUB-D5_200-PURL-gpo247709/pdf/GOVPUB-D5_200-PURL-gpo247709.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

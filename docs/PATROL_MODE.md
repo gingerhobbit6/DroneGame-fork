@@ -20,7 +20,7 @@ Every member follows the route at its own place along it, offset to the side of 
 
 ## Mobile and static systems
 
-Mobile systems ride in the column on a Patria 6x6, a Toyota Hilux or a Milrem THeMIS uncrewed ground vehicle, up to three systems on each and one heavy at most ([`patrol.js`](../frontend/src/sim/config/patrol.js), `MAX_ON_VEHICLE`, an assumption). The systems on one vehicle share a strike and are lost together. Static systems are placed from the toolbar, inside the corridor, and stay where they are: an overwatch radar on high ground, or a jammer at a choke point. Both come from the same systems and budget.
+Mobile systems ride on any of the ten compatible carriers. Each vehicle has a named loadout of two to four positions, with role and clearance restrictions described in [Vehicle mounting](VEHICLE_MOUNTING.md). One column row counts one vehicle, irrespective of its fitted devices. Static systems are placed from the toolbar, inside the corridor, and stay where they are. Both come from the same system inventory and budget.
 
 Sensors work on the move. Weapons fire from the halt: while any weapon in the column has an engagement task, the whole patrol stops, and it walks on once the task ends. A jammer works on the move. Making this a per-system choice was considered and left out: the only systems that need it today are jammers, and the rule already exempts them.
 
@@ -29,7 +29,7 @@ Sensors work on the move. Weapons fire from the halt: while any weapon in the co
 Opened from the Area to defend panel, the patrol planner ([`PatrolPlanner.jsx`](../frontend/src/ui/PatrolPlanner.jsx), worked out in [`patrol-bearers.js`](../frontend/src/ui/patrol-bearers.js)) plans the one patrol a game has. It is one of two kinds (`PATROL_TYPES`):
 
 - **Dismounted**: the soldiers walk, in single file, a staggered column or a wedge, at one spacing for the whole patrol (2 to 30 m). Each soldier can carry up to two hand-held systems (`MAX_ON_FOOT`), and a THeMIS walks beside them with light systems. Anything bigger is greyed out: it needs a mounted patrol.
-- **Mounted**: the vehicles (Patria, Hilux, THeMIS) drive the route at `driveSpeed` (8 m/s, an assumption) in a column, staggered or box, at one spacing (10 to 80 m), and carry every system. The soldiers ride, spread over the vehicles.
+- **Mounted**: compatible carriers from the ten-vehicle inventory drive the route at `driveSpeed` (8 m/s, an assumption) in a column, staggered or box, at one spacing (10 to 80 m). Named loadout positions constrain which systems each vehicle carries. The soldiers ride, spread over the vehicles.
 
 Every soldier and vehicle that can carry a system is a marker of the same size, at its place in the formation, to scale. Click one to see what it carries and add systems from the deployment pack, each greyed out with the reason where it cannot take it. Fill from the pack loads the patrol from what the pack has left (soldiers one system each before anyone takes a second, soldier-only weapons first; vehicles largest first, heaviest systems first), and Clear empties it to do by hand. Going beyond the pack is allowed, with a warning. A soldier's systems are saved with their place in the formation (`soldier`), so they stay with that soldier when the formation or spacing changes. A patrol drawn before choosing a kind, or saved before there was one, is mixed: soldiers walk with any vehicles, as patrols always did, and the Area panel's older column editor still edits it.
 
@@ -74,14 +74,14 @@ These are unchanged: the patrol has the same integrity as the site, a strike tha
 
 ## Saving
 
-A saved laydown carries the route as `patrol: [[x, z], ...]`, the column as `patrolColumn: [{ vehicle, system, gap, side }, ...]`, and the plan as `patrolPlan: { width, formation }`. The backend checks each one. The game checks the route again on the ground when it is restored. A laydown saved before this round gets a 200 m corridor and single file, and its route, once a loop, is now walked as an open route from its first waypoint to its last.
+A saved laydown carries the route as `patrol: [[x, z], ...]`, each column row as `{vehicle, mounts: [{slot, system, settings?}], gap, side}`, and the plan as `patrolPlan: {width, formation}`. Legacy single-`system` rows remain readable. The backend checks the shape and slot compatibility; the game also validates route, stock and aggregate cost before replacing the current deployment. Old saves retain their default corridor and formation handling.
 
 ## Determinism, replay and digests
 
 - Nothing in the patrol or the enemy search draws a random number. Spotters look once a second of game time, so the same seed and laydown give the same run.
 - A run with no patrol runs none of this code, so the fixed-site reference digests do not change. The tests check it.
 - A patrol run adds its distance walked, phase, trips and the enemy's fix to its digest.
-- Replay does not yet record where the patrol or its escort was, so a replay draws them where they are now.
+- Replay retains recorded positions, hull headings, mounted equipment identities and independent aim. It elects one hull owner from the recorded carrier group, even if its live counterpart was removed.
 
 ## What it does now
 

@@ -1,0 +1,44 @@
+{
+  "name": "Rafael Iron Beam director visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 5068,
+  "meshes": 11,
+  "bytes": 3552688,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.5,
+    "length": 2.2699999809265137,
+    "height": 2.799999952316284
+  },
+  "configuration": "Rafael brochure tan beam-director exterior: large blue-green aperture, smaller upper optic, raised hood and side yoke. Closed base cabinet and overall dimensions are representative; no power or cooling equipment internals.",
+  "references": [
+    "https://www.rafael.co.il/wp-content/uploads/2024/03/iron-beam-39880236.pdf",
+    "https://www.rafael.co.il/system/iron-beam/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.3,
+    "mode": "fixed"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0.1,
+        0.69,
+        0.519
+      ],
+      "kind": "beam"
+    }
+  }
+}

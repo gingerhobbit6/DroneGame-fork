@@ -1,0 +1,26 @@
+{
+  "name": "Molniya-2 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 8364,
+  "meshes": 9,
+  "bytes": 3634760,
+  "rotors": {
+    "propeller_left": "Z",
+    "propeller_right": "Z"
+  },
+  "dimensions": {
+    "span": 1.600000023841858,
+    "length": 1.4846093654632568,
+    "height": 0.41525799036026
+  },
+  "configuration": "Grey and white 2025 two-tractor-propeller airframe with conventional tail.",
+  "references": [
+    "https://commons.wikimedia.org/wiki/File:Molniya-2.png",
+    "https://commons.wikimedia.org/wiki/File:Atlant-Aero-Molnija_(wreckage)_%D0%BC%D0%BE%D0%BB%D0%BD%D0%B8%D1%8F_20260702_02cr.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

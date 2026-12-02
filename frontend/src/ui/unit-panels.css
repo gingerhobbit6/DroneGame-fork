@@ -1,12 +1,14 @@
 /* the Unit panel sits beside the control panel. With the dock open it moves beside the left column, not over the toolbar. */
-#unit-panel { right: 214px; bottom: 60px; width: 300px; max-width: calc(100vw - 24px); max-height: calc(100vh - 132px); overflow-y: auto; z-index: 5; font-size: 12px; line-height: 16px; color: #b9c7dc; user-select: text; }
+#unit-panel { right: var(--controls-panel-offset); bottom: 60px; width: 300px; max-width: calc(100vw - 24px); max-height: calc(100vh - 132px); overflow-y: auto; z-index: 5; font-size: 12px; line-height: 16px; color: #b9c7dc; user-select: text; }
 #dock:not(.hidden) ~ #unit-panel { right: auto; left: 256px; }
-#drone-panel { right: 214px; top: 64px; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100vh - 140px); overflow-y: auto; z-index: 5; font-size: 12px; line-height: 16px; color: #b9c7dc; user-select: text; }
+#drone-panel { right: var(--controls-panel-offset); top: 64px; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100vh - 140px); overflow-y: auto; z-index: 5; font-size: 12px; line-height: 16px; color: #b9c7dc; user-select: text; }
 .up-head { display: flex; align-items: flex-start; gap: 6px; padding-left: 6px; border-left: 4px solid; font-size: 13px; color: #fff; }
 .up-head b { flex: 1; }
 .up-head button { padding: 0 6px; border: 0; background: transparent; font-size: 16px; }
 .up-review { margin-top: 6px; padding: 1px 6px; border-radius: 3px; background: #b71c1c; color: #fff; font-size: 11px; }
 .up-desc { margin: 6px 0; }
+.model-link { display: inline-block; width: fit-content; padding: 4px 0; color: #84caff; text-underline-offset: 3px; }
+.model-link + .model-link { margin-left: 12px; }
 .up-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px; padding: 3px 0; border-top: 1px solid #263754; }
 .up-row > span:first-child { color: #7f93b2; }
 .up-row > span:last-child { color: #dbe4f0; }

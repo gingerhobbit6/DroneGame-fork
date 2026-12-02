@@ -28,6 +28,7 @@ describe('fixed raids', () => {
     expect(s.protection).toBeCloseTo(1 - (w + v) / (2 * w + 2 * v));
     expect(s.leaks).toBe(2);
     expect(scoreGame({ invalid: 'x' })).toBeNull();
+    expect(scoreGame({ ...game, cutOff: true })).toBeNull();
     const sum = summarise([s, s, null]);
     expect(sum.games).toBe(2); expect(sum.invalid).toBe(1);
     expect(sum.exchange).toBeCloseTo(35.7);

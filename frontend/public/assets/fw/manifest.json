@@ -1,0 +1,26 @@
+{
+  "name": "Generic fixed-wing strike drone visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 17072,
+  "meshes": 8,
+  "bytes": 3993848,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.499999761581421,
+    "length": 3.458035945892334,
+    "height": 0.813501238822937
+  },
+  "configuration": "Unmarked piston-powered delta-wing class representative based on the original Shahed-family exterior study, uniformly fitted to a 2.5 m nominal span. No additional named production variant is claimed.",
+  "references": [
+    "https://commons.wikimedia.org/wiki/File:2023_IRGC_Aerospace_Force_achievements_Exhibition_in_Qom_(33).jpg",
+    "https://www.dia.mil/Portals/110/Documents/News/Military_Power_Publications/UAV_Book.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

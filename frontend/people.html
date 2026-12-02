@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldier study · Bombadil</title><link rel="icon" href="data:,"></head><body><main>
+<div id="stage" aria-label="Interactive soldier inspection. Drag to orbit and scroll to zoom."></div>
+<header><a href="/">BOMBADIL</a><h1>Soldiers</h1><p>Shared bodies. Optional manpacks.</p></header>
+<aside><output id="status" aria-live="polite">Preparing scene…</output><p id="stats"></p></aside>
+<nav aria-label="Soldier inspection controls">
+<label>People <select id="count"><option value="1">One soldier</option><option value="24">24 soldiers</option><option value="500">500 soldiers</option><option value="25000">25,000 stress test</option></select></label>
+<label>Pose <select id="pose"><option value="rest">Standing</option><option value="walk">Walking patrol</option><option value="cover">Taking cover</option></select></label>
+<label><input id="detail" type="checkbox" checked> Detailed soldiers</label>
+<label><input id="pack" type="checkbox"> Show manpacks</label>
+<label><input id="casualty" type="checkbox"> Casualty example</label>
+<label><input id="rewind" type="checkbox"> Before casualty</label>
+<button id="near">Inspect</button><button id="far">Distant view</button>
+</nav><footer>Visual prototype · Manpacks are cosmetic · Drag to orbit, scroll to zoom</footer>
+</main><script type="module" src="/src/people-preview/main.js"></script></body></html>

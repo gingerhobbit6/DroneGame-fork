@@ -1,0 +1,30 @@
+{
+  "name": "Patria 6x6 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 81096,
+  "meshes": 33,
+  "bytes": 8187016,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_ml": "X",
+    "wheel_mr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 3.5900001525878906,
+    "length": 7.626401424407959,
+    "height": 2.710388660430908
+  },
+  "configuration": "Six-wheeled armoured transport with closed hatches and empty roof mounting area.",
+  "references": [
+    "https://www.patriagroup.com/products-and-services/protected-mobility/wheeled-mobility/patria-6x6"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

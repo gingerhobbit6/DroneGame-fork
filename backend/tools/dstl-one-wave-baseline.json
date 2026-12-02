@@ -1,0 +1,116 @@
+{
+  "harnessCommit": "6a2999d70d761d224914ddd8fa3f663af5005be0",
+  "referenceExportSha256": "4754cfa0f12a22c6030a72a3e1f346eecbfb8972c78f8c028f19b999826d1f30",
+  "gameplayDigest": "f787a943",
+  "export": {
+    "messages": {
+      "Alert": 17,
+      "AlertAck": 17,
+      "DetectionReport": 1348,
+      "Registration": 13,
+      "RegistrationAck": 13,
+      "StatusReport": 1190,
+      "Task": 105,
+      "TaskAck": 93
+    },
+    "registrations": [
+      "112b437b-26f6-4cd0-9c4b-df35742b3775",
+      "174fdd75-b4d7-432d-89a5-1259918bd040",
+      "25115d5a-c9ed-4e5c-81ba-365895d2cfd3",
+      "308c9159-75dd-4050-9ca9-5014faa65e0a",
+      "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+      "5c30fe15-730a-4942-8686-811718c8ba11",
+      "aab58ed3-c496-44e9-ba77-d3a388787d44",
+      "b73536d3-78f1-4e6b-86f9-87d6b33a9bc5",
+      "c3ffd510-e078-4258-aee7-ea6ef32b261d",
+      "d9bdf248-fc32-44f4-b9dd-c45efa765067",
+      "e1050a54-4fee-47db-a863-8d21d147a2bf",
+      "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+      "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+    ],
+    "knownIssues": {
+      "Registration.ModeDefinition[0].SettleTime.Value.NotEmptyValidator": [
+        "112b437b-26f6-4cd0-9c4b-df35742b3775",
+        "174fdd75-b4d7-432d-89a5-1259918bd040",
+        "25115d5a-c9ed-4e5c-81ba-365895d2cfd3",
+        "308c9159-75dd-4050-9ca9-5014faa65e0a",
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "5c30fe15-730a-4942-8686-811718c8ba11",
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "b73536d3-78f1-4e6b-86f9-87d6b33a9bc5",
+        "c3ffd510-e078-4258-aee7-ea6ef32b261d",
+        "d9bdf248-fc32-44f4-b9dd-c45efa765067",
+        "e1050a54-4fee-47db-a863-8d21d147a2bf",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ],
+      "Registration.ModeDefinition[0].Task.Command[0].CompletionTime.Value.NotEmptyValidator": [
+        "174fdd75-b4d7-432d-89a5-1259918bd040",
+        "25115d5a-c9ed-4e5c-81ba-365895d2cfd3",
+        "308c9159-75dd-4050-9ca9-5014faa65e0a",
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "c3ffd510-e078-4258-aee7-ea6ef32b261d",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338"
+      ],
+      "Registration.ModeDefinition[0].Task.Command[1].CompletionTime.Value.NotEmptyValidator": [
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ],
+      "Registration.ModeDefinition[1].SettleTime.Value.NotEmptyValidator": [
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ],
+      "Registration.ModeDefinition[1].Task.Command[0].CompletionTime.Value.NotEmptyValidator": [
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338"
+      ],
+      "Registration.ModeDefinition[1].Task.Command[1].CompletionTime.Value.NotEmptyValidator": [
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ]
+    }
+  },
+  "replay": {
+    "messages": {
+      "Registration": 12
+    },
+    "registrations": [
+      "112b437b-26f6-4cd0-9c4b-df35742b3775",
+      "174fdd75-b4d7-432d-89a5-1259918bd040",
+      "25115d5a-c9ed-4e5c-81ba-365895d2cfd3",
+      "308c9159-75dd-4050-9ca9-5014faa65e0a",
+      "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+      "aab58ed3-c496-44e9-ba77-d3a388787d44",
+      "b73536d3-78f1-4e6b-86f9-87d6b33a9bc5",
+      "c3ffd510-e078-4258-aee7-ea6ef32b261d",
+      "d9bdf248-fc32-44f4-b9dd-c45efa765067",
+      "e1050a54-4fee-47db-a863-8d21d147a2bf",
+      "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+      "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+    ],
+    "knownIssues": {
+      "Registration.ModeDefinition[0].SettleTime.Value.NotEmptyValidator": [
+        "112b437b-26f6-4cd0-9c4b-df35742b3775",
+        "174fdd75-b4d7-432d-89a5-1259918bd040",
+        "25115d5a-c9ed-4e5c-81ba-365895d2cfd3",
+        "308c9159-75dd-4050-9ca9-5014faa65e0a",
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "b73536d3-78f1-4e6b-86f9-87d6b33a9bc5",
+        "c3ffd510-e078-4258-aee7-ea6ef32b261d",
+        "d9bdf248-fc32-44f4-b9dd-c45efa765067",
+        "e1050a54-4fee-47db-a863-8d21d147a2bf",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ],
+      "Registration.ModeDefinition[1].SettleTime.Value.NotEmptyValidator": [
+        "5aa5308c-bfcd-448b-844a-1f408f83bdbf",
+        "aab58ed3-c496-44e9-ba77-d3a388787d44",
+        "eb39e7b0-702d-49c7-add1-8cb567cf1338",
+        "fea7a1c7-457f-4c30-8fd9-9fda709644d7"
+      ]
+    }
+  }
+}

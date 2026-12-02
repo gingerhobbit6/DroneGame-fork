@@ -1,0 +1,24 @@
+{
+  "name": "Orlan-10 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 14268,
+  "meshes": 9,
+  "bytes": 3918980,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "configuration": "Photographed conventional-tail reconnaissance airframe; approximate exterior.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/uav/207/",
+    "https://commons.wikimedia.org/wiki/File:Orlan-10_(1).jpg",
+    "https://commons.wikimedia.org/wiki/File:Orlan-10_on_the_launch_catapult.jpg",
+    "https://commons.wikimedia.org/wiki/File:Orlan-10_UAV_Army-2022_2022-08-20_2287.jpg",
+    "https://commons.wikimedia.org/wiki/File:Orlan-10_UAV_Army-2022_2022-08-20_2288.jpg",
+    "https://www.joint-forces.com/defence-equipment-news/33546-orlan-10-uav-systems-for-kyrgyzstan"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

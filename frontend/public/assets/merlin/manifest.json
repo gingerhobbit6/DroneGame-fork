@@ -1,0 +1,29 @@
+{
+  "name": "Royal Navy Merlin Mk2 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 12832,
+  "meshes": 13,
+  "bytes": 3802572,
+  "rotors": {
+    "main_rotor": "Y",
+    "tail_rotor": "X"
+  },
+  "dimensions": {
+    "span": 17.778114318847656,
+    "length": 22.930727005004883,
+    "height": 6.671116828918457
+  },
+  "configuration": "Maritime Mk2 interpretation, unfolded five-blade main rotor and four-blade tail rotor, gear down; no Crowsnest bag or external stores.",
+  "references": [
+    "https://www.royalnavy.mod.uk/equipment/aircraft/merlin",
+    "https://www.gov.uk/government/news/royal-navys-next-generation-helicopters-ready-for-action",
+    "https://assets.publishing.service.gov.uk/media/5a75b5a1e5274a43682995ef/Merlin_Infographic.pdf",
+    "https://www.airpower.gv.at/westland-aw101-merlin-mk-2/?lang=en"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

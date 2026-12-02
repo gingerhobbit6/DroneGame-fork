@@ -1,0 +1,30 @@
+{
+  "name": "Boson 640 camera in representative housing visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 2876,
+  "meshes": 9,
+  "bytes": 3412740,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.815000057220459,
+    "height": 1.403499960899353
+  },
+  "configuration": "Photographed 36 mm Boson lens exterior in an original illustrative outdoor housing and pan/tilt bracket. FLIR sells a camera core, not this complete enclosure. Bare-core and housing dimensions must not be confused.",
+  "references": [
+    "https://oem.flir.com/en-gb/products/boson/",
+    "https://oem.flir.com/globalassets/imported-assets/image/20640a012---product-image-prc-refl-600px.png/constrain-247x0-1068241904.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Sensofusion Airfence 7 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 4140,
+  "meshes": 9,
+  "bytes": 266264,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.8054612874984741,
+    "length": 0.6950000524520874,
+    "height": 1.9545000791549683
+  },
+  "configuration": "Black 240 x 65 x 410 mm receiver with cooling fins, plus the photographed covert white cuboid antenna. Antenna size and compact bracket arrangement are illustrative, not a surveyed factory installation. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://sensofusion.com/airfence/",
+    "https://sensofusion.com/wp-content/uploads/sf-senso-unit-full-1600x719.jpg",
+    "https://sensofusion.com/wp-content/uploads/af-cube.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

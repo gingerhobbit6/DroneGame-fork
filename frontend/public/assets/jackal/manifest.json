@@ -1,0 +1,30 @@
+{
+  "name": "Jackal 2 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 59088,
+  "meshes": 29,
+  "bytes": 6747900,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.260000228881836,
+    "length": 5.390000343322754,
+    "height": 2.3647890090942383
+  },
+  "configuration": "Unarmed interpretation of photographed tan Supacat Jackal 2 surfaces, open cabin and raised roll cage; approximate fittings.",
+  "references": [
+    "https://www.army.mod.uk/learn-and-explore/equipment/reconnaissance-vehicles/jackal-2/",
+    "https://supacat.com/media/news/2009/06/supacat-and-babcock-join-forces-to-deliver-74-million-mod-contract/",
+    "https://commons.wikimedia.org/wiki/File:Jackal_Vehicle_Returning_from_Afghanistan_MOD_45157200.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

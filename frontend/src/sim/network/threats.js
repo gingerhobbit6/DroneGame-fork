@@ -31,6 +31,7 @@ export function threatLibrary(expected) {
   };
   const kinds = new Map([...new Set(all.map((d) => d.airframe))].map((a) => [a, judge(all.filter((d) => d.airframe === a))]));
   const any = judge(all);
+  const nonHostile = { harm: 0, jammable: false, breakable: false, bands: new Set() };
   // What the fusion node believes about this track: { harm, jammable, breakable, bands, model? }.
-  return (tr) => (tr.model && modelOf(tr.model)) || kinds.get(tr.airframe) || any;
+  return (tr) => tr.neutral ? nonHostile : (tr.model && modelOf(tr.model)) || kinds.get(tr.airframe) || any;
 }

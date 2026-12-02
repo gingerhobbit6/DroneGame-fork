@@ -1,0 +1,25 @@
+{
+  "name": "Terrahawk Paladin DROPS assembly visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 18380,
+  "meshes": 7,
+  "bytes": 4568128,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.4690001010894775,
+    "length": 7.341854095458984,
+    "height": 4.045000076293945
+  },
+  "configuration": "Photographed green deployed MSI DROPS flatrack configuration with fixed exterior equipment, replacing the generic trailer.",
+  "references": [
+    "https://www.msi-dsl.com/products/msi-ds-terrahawk-vshorad/",
+    "https://www.msi-dsl.com/wp-content/uploads/2022/10/Terrahawk-Paladin-Image-5-444x533.jpg",
+    "https://www.msi-dsl.com/wp-content/uploads/2022/10/Terrahawk-Paladin-Image-6.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

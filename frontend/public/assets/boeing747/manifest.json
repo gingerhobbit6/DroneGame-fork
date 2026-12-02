@@ -1,0 +1,24 @@
+{
+  "name": "Boeing 747-8 Intercontinental visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 18364,
+  "meshes": 8,
+  "bytes": 3819492,
+  "rotors": {},
+  "dimensions": {
+    "span": 68.4000015258789,
+    "length": 76.30000305175781,
+    "height": 16.18000030517578
+  },
+  "configuration": "Gear-up passenger 747-8 with extended upper deck, raked wing tips and generic white/blue livery. No airline branding.",
+  "references": [
+    "https://www.boeing.com/commercial/747-8",
+    "https://www.lufthansagroup.com/en/company/fleet/lufthansa-and-regional-partners/boeing-747-8.html"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

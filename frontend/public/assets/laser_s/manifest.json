@@ -1,0 +1,30 @@
+{
+  "name": "LOCUST on Oshkosh JLTV visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 61960,
+  "meshes": 25,
+  "bytes": 7121768,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 3.120000123977661,
+    "length": 5.7769999504089355,
+    "height": 3.327836036682129
+  },
+  "configuration": "Photographed December 2025 two-door JLTV AMP-HEL second increment with LOCUST, sand finish and closed cosmetic front covers.",
+  "references": [
+    "https://www.avinc.com/2025/12/18/av-delivers-jltv-mounted-locust-laser-weapon-systems-to-u-s-army/",
+    "https://www.avinc.com/wp-content/uploads/2026/04/av-amp-hel-jltv__banner.jpeg?quality=100",
+    "https://oshkoshdefense.com/vehicles/light-tactical-vehicles/jltv/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

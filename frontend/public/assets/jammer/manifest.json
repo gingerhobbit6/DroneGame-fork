@@ -1,0 +1,43 @@
+{
+  "name": "Generic portable tripod jammer visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3584,
+  "meshes": 15,
+  "bytes": 3518796,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.4729164838790894,
+    "length": 1.1050000190734863,
+    "height": 2.1399998664855957
+  },
+  "configuration": "Illustrative two-cover portable jammer on an original tripod; weatherproof cover styling follows public DroneCannon imagery, not an identified product.",
+  "references": [
+    "https://announcements.asx.com.au/asxpdf/20170703/pdf/43kc9x2rqfdl7z.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "mast"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.32,
+        0.11
+      ],
+      "kind": "beam"
+    }
+  }
+}

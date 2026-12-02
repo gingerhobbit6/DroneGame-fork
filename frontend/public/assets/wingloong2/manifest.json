@@ -1,0 +1,27 @@
+{
+  "name": "Wing Loong II visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 9600,
+  "meshes": 8,
+  "bytes": 3638616,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 20.496883392333984,
+    "length": 10.847753524780273,
+    "height": 4.12133264541626
+  },
+  "configuration": "Dubai 2017 photographed Wing Loong II, empty pylons, approximate 20.5 m span.",
+  "references": [
+    "https://commons.wikimedia.org/wiki/File:Wing_Loong_II_side_view.jpg",
+    "https://commons.wikimedia.org/wiki/File:Wing_Loong_II_fron_view.jpg",
+    "https://www.xinhuanet.com/english/2017-02/28/c_136089591.htm"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

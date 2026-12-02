@@ -1,11 +1,12 @@
 // The Configure side of the Unit panel: rename a system, change its fields within their limits, and sell it.
 
 import { useState } from 'react';
-import { BUILD, SPECTRUM, STRUCTURES } from '../sim/config/index.js';
+import { BUILD, SPECTRUM, STRUCTURES, slotFor } from '../sim/config/index.js';
 import { money } from '../sim/economy.js';
 import { fieldsFor, settingValue, stepOf } from '../sim/unit-config.js';
 import { useArmed } from './hooks.js';
 import { NumberInput } from './NumberInput.jsx';
+import { CarrierLoadoutEditor } from './CarrierLoadoutEditor.jsx';
 
 // One setting. onChange makes the change and returns the value that resulted, which may differ if it was clamped or refused.
 export function UnitField({ field, id, value, changed, onChange, locked, prefix = 'unit' }) {
@@ -13,6 +14,7 @@ export function UnitField({ field, id, value, changed, onChange, locked, prefix 
   const change = (v) => { if (onChange(v) !== v) setAttempt((a) => a + 1); };
   const price = field.price && changed ? Math.round(field.price(value, STRUCTURES[id])) : 0;
   const limits = field.limits[id];
+  const displayedLimits = field.displayLimits ?? limits;
   const inputId = `${prefix}-${field.key}`;
   if (field.bands) { // a list of bands, ticked
     return (
@@ -44,7 +46,7 @@ export function UnitField({ field, id, value, changed, onChange, locked, prefix 
           : <NumberInput key={attempt} id={inputId} value={value} step={stepOf(field, id)} min={limits[0]} max={limits[1]} disabled={locked} onCommit={change} />}
       <button className="up-reset" aria-label={`Reset ${field.label}`} title="Back to this size's standard value" disabled={locked || !changed} onClick={() => change(null)}>↺</button>
       <span className="muted">
-        {field.help}{field.choices || field.arcs ? '' : ` ${limits[0]} to ${limits[1]} ${field.unit}.`}{field.note ? ` ${field.note(id)}` : ''}
+        {field.help}{field.choices || field.arcs ? '' : ` ${displayedLimits[0]} to ${displayedLimits[1]} ${field.unit}.`}{field.note ? ` ${field.note(id)}` : ''}
         {price !== 0 && <b> {price > 0 ? '+' : '-'}{money(Math.abs(price))}</b>}
       </span>
     </div>
@@ -79,6 +81,15 @@ export function UnitEditor({ s, game }) {
   const locked = sim.designLocked();
   const sell = useArmed();
   const def = s.def, refund = Math.round(def.cost * BUILD.sellRefund);
+  const slot = slotFor(def.vehicle, def.mountSlot);
+  const mountedField = field => {
+    if (!slot || !['mount', 'panels'].includes(field.key)) return field;
+    const limits = field.key === 'mount' ? [slot.position[1] + .1, slot.maxHeight] : [1, slot.maxPanels];
+    return { ...field, step: field.key === 'mount' ? 'any' : field.step, limits: { ...field.limits, [def.id]: limits },
+      // Printed endpoints must themselves be accepted by the exact physical bounds.
+      displayLimits: [Math.ceil(limits[0] * 100) / 100, Math.floor(limits[1] * 100) / 100],
+      help: `${slot.label}: the equipment keeps its physical size.` };
+  };
   return (
     <div id="unit-editor">
       <div className="up-summary">
@@ -86,11 +97,12 @@ export function UnitEditor({ s, game }) {
         {def.cost !== STRUCTURES[def.id].cost && <span className="muted"> (standard {money(STRUCTURES[def.id].cost)})</span>}
       </div>
       {locked && <p className="muted">Locked once the first wave starts, so runs stay comparable.{s.jamBands ? ' Jamming bands can still change.' : ''}</p>}
+      <CarrierLoadoutEditor s={s} game={game} locked={locked} />
       <Names s={s} game={game} locked={locked} />
       {fieldsFor(def.id).map((f) => (
         <UnitField
           key={f.key}
-          field={f} id={def.id} value={settingValue(def, f)} changed={def.settings[f.key] != null} locked={locked}
+          field={mountedField(f)} id={def.id} value={settingValue(def, f)} changed={def.settings[f.key] != null} locked={locked}
           onChange={(v) => {
             const problem = commands.configureUnit(s, f.key, v);
             if (problem) game.toast(problem);
@@ -108,7 +120,10 @@ export function UnitEditor({ s, game }) {
         </fieldset>
       )}
       {!locked && !s.escort && !def.rider && <button id="unit-move" title="Pick it up and click the map where it should go. A vehicle moves with everything on it." onClick={() => game.startMove(s)}>Move</button>}
-      {!locked && !s.escort && <button id="unit-sell" onClick={sell.confirm('sell', () => commands.sell(s.pos.x, s.pos.z))}>{sell.armed ? 'Sure? Click again' : sim.state.packed ? 'Remove from the map' : `Remove, ${money(refund)} back`}</button>}
+      {!locked && (!s.escort || def.carrierId) && <button id="unit-sell" onClick={sell.confirm('sell', () => {
+        const problem = commands.sellUnit(s.nodeId);
+        if (problem) game.toast(problem);
+      })}>{sell.armed ? 'Sure? Click again' : def.carrierId ? 'Remove this equipment' : sim.state.packed ? 'Remove from the map' : `Remove, ${money(refund)} back`}</button>}
     </div>
   );
 }

@@ -1,0 +1,31 @@
+{
+  "name": "Large MWIR director with Ophir-class optics visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 5056,
+  "meshes": 10,
+  "bytes": 3456676,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.9140000343322754,
+    "height": 1.8157999515533447
+  },
+  "configuration": "Representative Jaegar-like dual director with a 268 mm thermal front assembly based on Ophir's 80-1200 mm lens. The outer housing, visible channel, mount and installed lens combination are illustrative, not verified integration.",
+  "references": [
+    "https://view.motorolasolutions.com/silent-sentinel",
+    "https://www.ophiropt.com/en/p/motorized-80-1200mm-f-5.5-mwir-hd-zoom-lens/supir-80-1200-mm-f-5.5-motorized-mwir-zoom-imaging-lens/contact-us/ir-optics",
+    "https://www.ophiropt.com/medias/sys_master/opresources/h6c/h1d/9954124759070/LongRangeBrochue/LongRangeBrochue.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

@@ -28,6 +28,20 @@ beforeEach(() => {
 });
 
 describe('combat effects', () => {
+  it('starts a launch flash at the loaded visual emitter without moving the simulated round', () => {
+    fx.clear(); scene = new THREE.Scene();
+    const m = round('missile', new THREE.Vector3(0, 10, 10)), physical = m.pos.clone();
+    const launcher = { def: m.def, pos: new THREE.Vector3() }, emitter = new THREE.Vector3(0, .12, .03);
+    sim.structures.push(launcher); sim.missiles.push(m);
+    fx = createEffects(scene, sim, new THREE.PerspectiveCamera(), undefined, (s, target) => {
+      expect(s).toBe(launcher); target.copy(emitter); return true;
+    });
+    fx.update(0);
+    const p = scene.getObjectByName('glow').geometry.getAttribute('position');
+    expect([p.getX(0), p.getY(0), p.getZ(0)]).toEqual(emitter.toArray().map(Math.fround));
+    expect(m.pos.equals(physical)).toBe(true);
+  });
+
   it('a missile leaves a smoke trail and is drawn as a cone; an interceptor drone leaves no smoke', () => {
     const m = round('missile', new THREE.Vector3(0, 10, 10));
     sim.missiles.push(m);

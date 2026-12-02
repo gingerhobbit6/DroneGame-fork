@@ -163,6 +163,12 @@ export function ProfileHub({ api, account, inGame, onEnter }) {
         <div className="acct-grid">
           <div className="acct-side">
             <ProfileCard api={api} user={user} onChange={account.setUser} />
+            <nav className="acct-box acct-models" aria-label="Model gallery">
+              <h3>Model gallery</h3>
+              <a href="/people.html" target="_blank" rel="noopener">Figures</a>
+              <a href="/drones.html" target="_blank" rel="noopener">Model catalogue</a>
+              <a href="/apache.html" target="_blank" rel="noopener">Apache study</a>
+            </nav>
             <SecurityCard api={api} onSignOut={account.signOut} onDeleted={() => account.leave('Your account and its deployment packs were deleted.')} signOutError={account.signOutError} onCode={setUnsaved} />
           </div>
           <Packs api={api} account={account} onEnter={onEnter} locked={unsaved} />

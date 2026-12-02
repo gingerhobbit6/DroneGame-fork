@@ -55,7 +55,7 @@ export function createAuthority(core, { raiseAlert, ackAlert }, approveEngagemen
   function expireRequests() {
     for (let i = pending.length - 1; i >= 0; i--) {
       const p = pending[i];
-      const gone = !tracker.tracks.has(p.tr.id) || !nodes.has(p.s.nodeId);
+      const gone = p.tr.neutral || !tracker.tracks.has(p.tr.id) || !nodes.has(p.s.nodeId);
       if (!gone && T() - p.t0 < FUSION.authorityTimeout) continue;
       pending.splice(i, 1);
       ackAlert(p.alertId, 'ALERT_ACK_STATUS_CANCELLED');

@@ -6,13 +6,17 @@ import { STRUCTURES, firstClass } from './sim/config/index.js';
 export function createTools(changed) {
   let tool = null; // structure id | 'sell' | 'zone' | 'people' | 'patrol' | null
   let vehicle = null; // the vehicle the picked system is parked on, from the pack tray; any other pick clears it
+  let mounts = null;
   let catalogue = null; // the open list: a kind of system, 'unit' for the deployment pack tray, or null
   let beforeDrag; // the tool in use when a drag began, put back when it ends
   const last = {}; // kind -> the system last picked, which a hotkey offers next
 
-  function use(t, v = null) {
+  const copy = value => value == null ? null : structuredClone(value);
+  const sameMounts = value => JSON.stringify(mounts) === JSON.stringify(value ?? null);
+  function use(t, v = null, fitted = null) {
     tool = t;
     vehicle = v;
+    mounts = v ? copy(fitted) : null;
     if (STRUCTURES[tool]) last[STRUCTURES[tool].kind] = tool;
     changed();
   }
@@ -27,6 +31,7 @@ export function createTools(changed) {
   return {
     get: () => tool,
     vehicle: () => vehicle,
+    mounts: () => copy(mounts),
     use,
     set,
     choice,
@@ -37,7 +42,7 @@ export function createTools(changed) {
       use(null);
     },
     // The pack tray stays open while one of its systems is picked, unlike the toolbar's lists.
-    pickFromTray: (id, v = null) => (tool === id && vehicle === v ? use(null) : use(id, v)),
+    pickFromTray: (id, v = null, fitted = null) => (tool === id && vehicle === v && sameMounts(fitted) ? use(null) : use(id, v, fitted)),
     // A hotkey: the first press picks the kind, and pressing it again moves to the next system. With only one, it switches off.
     cycle(group) {
       const at = group.classes.indexOf(tool);
@@ -47,14 +52,14 @@ export function createTools(changed) {
     // While a card is dragged, its system's preview follows the cursor over the map.
     dragging: () => beforeDrag !== undefined,
     startDrag(item) {
-      beforeDrag = [tool, vehicle];
-      if (item.system && (tool !== item.system || vehicle !== (item.vehicle ?? null))) use(item.system, item.vehicle);
+      beforeDrag = [tool, vehicle, copy(mounts)];
+      if (item.system && (tool !== item.system || vehicle !== (item.vehicle ?? null) || !sameMounts(item.mounts))) use(item.system, item.vehicle, item.mounts);
     },
     endDrag() {
       if (beforeDrag === undefined) return;
-      const [back, onVehicle] = beforeDrag;
+      const [back, onVehicle, fitted] = beforeDrag;
       beforeDrag = undefined;
-      if (tool !== back || vehicle !== onVehicle) use(back, onVehicle);
+      if (tool !== back || vehicle !== onVehicle || !sameMounts(fitted)) use(back, onVehicle, fitted);
     },
   };
 }

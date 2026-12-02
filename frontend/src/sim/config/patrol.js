@@ -2,10 +2,10 @@
 // can be changed in the Sources tab. See docs/PATROL_MODE.md.
 //
 // walkSpeed: how fast the group walks its route (m/s). escortGap: how far apart a new vehicle keeps from the last, along the route (m).
-// driveSpeed: how fast a mounted patrol drives its route, with the soldiers riding (m/s, about 29 km/h on a track: an ASSUMPTION).
-// groupSize: how many soldiers walk in the patrol. spacing: metres between soldiers in a new patrol's formation (the patrol planner
-// sets its own). endDelay: seconds the patrol
+// groupSize: how many soldiers walk in the patrol. spacing: metres between soldiers in the formation. endDelay: seconds the patrol
 // waits at the end of its route before it walks back.
+import { MOUNT_CLASSES, carriesMount } from './vehicle-mounts.js';
+
 export const PATROL = {
   foot: {
     name: 'Foot patrol', walkSpeed: 1.4, driveSpeed: 8, escortGap: 40, groupSize: 12, spacing: 5, endDelay: 60,
@@ -26,47 +26,47 @@ export const PATROL = {
 // The vehicles a patrol can bring, from their published sizes. carries: the heaviest class of system it takes (MOUNTS). mast: how
 // high its system's antenna or sensor stands, in metres, an ASSUMPTION from photos of vehicle-mounted kit. armour: a strike does
 // 1 / armour of its damage to a system on it, as armour keeps out the blast and fragments that wreck a soft vehicle: an ASSUMPTION.
+// Named positions and collective clearance rules live in vehicle-mounts.js.
+// The class values remain descriptive; compatibility is decided per actual slot.
+const WATCHING = ['radar', 'rf', 'camera', 'jammer', 'interceptor'];
 export const PATROL_VEHICLES = {
-  patria: { name: 'Patria 6x6', carries: 3, mast: 3.5, armour: 2, desc: 'Armoured six-wheeler, 7.5 by 2.9 m, over 100 km/h on roads. Carries anything that rides in a patrol.' },
+  patria: { name: 'Patria 6x6', carries: 3, mast: 3.5, armour: 2, desc: 'Armoured six-wheeler, 7.5 by 2.9 m, over 100 km/h on roads. One main equipment mount and two compact sensor positions; large equipment reserves nearby space.' },
+  boxer: { name: 'Boxer', carries: 3, mast: 3.5, armour: 3, desc: 'Armoured eight-wheeler with a mission module, about 7.93 by 2.99 m. Carries light, medium or heavy systems; protection and mounting height are game assumptions.' },
+  mansv: { name: 'MAN SV 6-tonne', carries: 3, mast: 4, desc: 'HX60 four-wheel-drive cargo truck, about 7.97 by 2.55 m, with a dropside load bed. Carries light, medium or heavy systems.' },
+  lorry: { name: 'DAF LF box lorry', carries: 3, mast: 4.5, kinds: WATCHING, paint: 0xe8e9e5, desc: 'White box lorry, represented by a 9.1 by 2.55 m body. A surveillance conversion for sensors, jammers and interceptor drones; no gun or missile launcher.' },
   hilux: { name: 'Toyota Hilux', carries: 2, mast: 3, desc: 'Double-cab pickup, 5.3 by 1.9 m, its system on the load bed. Carries light and medium systems.' },
-  themis: { name: 'Milrem THeMIS', carries: 1, mast: 2, desc: 'Milrem Robotics’ tracked uncrewed ground vehicle, 2.47 by 2.04 m and 1.17 m high, 1,650 kg, 20 km/h, 750 kg rated payload (1,200 kg at most). Carries light systems.' },
+  landrover: { name: 'Land Rover Wolf', carries: 2, mast: 3, desc: 'Defender 110 utility truck, about 4.55 by 1.79 m, represented with a short canvas cab and open bed. Carries light and medium systems.' },
+  jackal: { name: 'Supacat Jackal 2', carries: 2, mast: 3, desc: 'Open-topped four-wheel weapons carrier, about 5.39 by 2.0 m, with a roll cage. Carries light and medium systems; exposed equipment gets no armour bonus.' },
+  foxhound: { name: 'Foxhound', carries: 2, mast: 3.5, armour: 2, desc: 'Protected patrol vehicle, about 5.32 by 2.1 m and 2.35 m high, with roof-mounted equipment. Carries light and medium systems.' },
+  van: { name: 'Ford Transit van', carries: 2, mast: 3.5, kinds: WATCHING, paint: 0xf0f0ed, desc: 'White long, high-roof panel van, about 5.98 by 2.06 m. A surveillance conversion for light or medium sensors, jammers and interceptor drones; no gun or missile launcher.' },
+  themis: { name: 'Milrem THeMIS', carries: 1, mast: 2, desc: 'A representative tracked carrier in the Milrem THeMIS class, about 2.5 by 2.0 m. One light main equipment mount and one compact sensor position are game assumptions, not payload certification.' },
 };
 
-// The systems that can ride in a patrol, and what it takes to carry each: 1 light (any vehicle), 2 medium (a Hilux or a Patria),
-// 3 heavy (a Patria). An ASSUMPTION from each product's weight and how it is shown mounted.
-export const MOUNTS = {
-  rf: 1, rf_s: 1, camera_s: 1, jammer: 1, jammer_s: 1, gun_hmg: 1, interceptor: 1, interceptor_p1: 1, missile_s: 1,
-  radar_s: 2, radar_a400: 2, radar_a800: 2, camera: 2, jammer_jupiter: 2, jammer_sf: 2, missile_rr: 2,
-  gun_s: 2, gun_50: 2, // a gunner stands in the back, so not on an uncrewed Mule
-  radar_giraffe: 3, missile_paladin: 3, gun_skyranger: 3,
-  rf_chuyka: 1, rf_rfpatrol: 1, camera_podview: 1, camera_spyke: 1, camera_skyspyke: 2, jammer_vepr: 1, gun_shotgun: 2, gun_droneround: 2, radar_xenta: 3, // field-systems.js
-};
-// A soldier on foot can take a place in a patrol's column with a hand-held system, walking with the others. Not a vehicle, so it is
-// not part of a deployment pack's vehicles: a unit always has soldiers. `takes` lists what one can carry.
-export const ON_FOOT = {
-  foot: { name: 'Soldier on foot', takes: ['rf_rfpatrol', 'rf_chuyka', 'gun_shotgun', 'gun_droneround'], mast: 1.5, desc: 'A soldier in the patrol carrying a hand-held system: a wearable RF detector, an FPV video detector, a shotgun or a rifle with Drone Round.' },
-};
-// What can take a place in a patrol's column, and whether it can carry this system.
-export const ESCORT_CARRIERS = { ...PATROL_VEHICLES, ...ON_FOOT };
-export function escortCarries(carrier, id) {
-  const c = ESCORT_CARRIERS[carrier];
-  return !!c && Object.hasOwn(MOUNTS, id) && (c.takes ? c.takes.includes(id) : MOUNTS[id] <= c.carries && !ON_FOOT_ONLY.has(id));
-}
-const ON_FOOT_ONLY = new Set(['gun_shotgun', 'gun_droneround']); // a soldier's own gun is fired on foot, not from a vehicle
-// Vehicle ids that older saves and laydown files use, and what each is now. The database is rewritten (migration 0004).
-export const RENAMED_VEHICLES = { mule: 'themis' };
-export const vehicleId = (id) => RENAMED_VEHICLES[id] ?? id;
-export const MAX_ON_VEHICLE = 3; // systems one vehicle carries at most, in a patrol or parked
-export const MAX_ON_FOOT = 2; // hand-held systems one soldier carries at most
-export const MAX_FOOT_BEARERS = 24; // soldiers in a column carrying systems: MAX_FOOT_BEARERS in backend/app/schemas.py
+// Public compatibility roster retained for catalogue callers. The shared layout
+// is authoritative, including a single compact EchoGuard panel on a small slot.
+export const MOUNTS = MOUNT_CLASSES;
 export const MAX_ESCORTS = 6; // MAX_ESCORTS in backend/app/schemas.py
 export const MAX_ESCORT_GAP = 200; // metres
 export const MAX_ESCORT_SIDE = 100; // metres: MAX_ESCORT_SIDE in backend/app/schemas.py
-// The two kinds of patrol. Dismounted: the soldiers walk, each can carry hand-held systems, and only a THeMIS goes with them.
-// Mounted: the vehicles drive at driveSpeed with the soldiers riding, and carry every system. spacing: metres between members, [min, max].
+
+// Legacy saves use mule; public lists and newly captured layouts use themis.
+export const RENAMED_VEHICLES = { mule: 'themis' };
+export const vehicleId = id => Object.hasOwn(RENAMED_VEHICLES, id ?? '') ? RENAMED_VEHICLES[id] : id;
+Object.defineProperty(PATROL_VEHICLES, 'mule', { value: PATROL_VEHICLES.themis });
+
+// A soldier can carry two hand-held systems without consuming a pack vehicle.
+export const ON_FOOT = {
+  foot: { name: 'Soldier on foot', takes: ['rf_rfpatrol', 'rf_chuyka', 'gun_shotgun', 'gun_droneround'], mast: 1.5, desc: 'A soldier carrying a hand-held detector, shotgun or rifle with Drone Round.' },
+};
+export const ESCORT_CARRIERS = { ...PATROL_VEHICLES, ...ON_FOOT };
+Object.defineProperty(ESCORT_CARRIERS, 'mule', { value: PATROL_VEHICLES.themis });
+export const escortCarries = (carrier, id) => Object.hasOwn(ON_FOOT, carrier ?? '')
+  ? ON_FOOT[carrier].takes.includes(id) : carriesMount(carrier, id);
+export const MAX_ON_VEHICLE = 4; // named mounting positions remain the limit
+export const MAX_ON_FOOT = 2;
+export const MAX_FOOT_BEARERS = 24; // backend/app/schemas.py
 export const PATROL_TYPES = {
   dismounted: { name: 'Dismounted', takes: ['themis', 'foot'], spacing: [2, 30] },
-  mounted: { name: 'Mounted', takes: ['patria', 'hilux', 'themis'], spacing: [10, 80] }, // 80 m keeps six vehicles within 200 m of the middle
-  // a patrol drawn before choosing, or saved before there was a choice: soldiers walk with any vehicles, as patrols always did
-  mixed: { name: 'Mixed', takes: ['patria', 'hilux', 'themis', 'foot'], spacing: [2, 30], older: true },
+  mounted: { name: 'Mounted', takes: Object.keys(PATROL_VEHICLES), spacing: [10, 80] },
+  mixed: { name: 'Mixed', takes: [...Object.keys(PATROL_VEHICLES), 'foot'], spacing: [2, 30], older: true },
 };

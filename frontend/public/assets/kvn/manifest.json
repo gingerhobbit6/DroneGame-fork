@@ -1,0 +1,29 @@
+{
+  "name": "KVN visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 13064,
+  "meshes": 14,
+  "bytes": 3797240,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.7116760015487671,
+    "length": 0.7305924892425537,
+    "height": 0.32950007915496826
+  },
+  "configuration": "Photographed Knyaz Vandal Novgorodsky quad exterior with closed cosmetic canister.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/uav/486",
+    "https://united24media.com/war-in-ukraine/can-fiber-optic-drones-be-stopped-how-ukraine-faces-the-unjammable-threat-12502",
+    "https://novvedomosti.ru/articles/subject/57052/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

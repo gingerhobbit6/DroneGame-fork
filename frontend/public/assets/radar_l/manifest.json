@@ -1,0 +1,34 @@
+{
+  "name": "HENSOLDT SPEXER 2000 3D MkIII visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 2836,
+  "meshes": 8,
+  "bytes": 3416160,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9267048835754395,
+    "length": 0.8000000715255737,
+    "height": 1.7745001316070557
+  },
+  "configuration": "One olive antenna unit with closed front, rear cooling fins, side rails and sealed connectors. Published per-antenna envelope 0.6 x 0.5 x 0.16 m; installation hardware approximate. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://www.hensoldt.net/products/spexer-2000-3d-mkiii-land-ground-based-air-defence",
+    "https://dam.hensoldt.net/m/5852392628b8158c/original/Spexer-2000-3D-MkIII-Radar-GBAD-EN.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast",
+    "panels": {
+      "node": "equipment_panel",
+      "width": 0.6
+    }
+  }
+}

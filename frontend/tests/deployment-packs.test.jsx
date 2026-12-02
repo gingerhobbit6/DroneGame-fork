@@ -311,7 +311,7 @@ describe('the pack tray in the game', { timeout: 30000 }, () => {
     fireEvent.change(carry, { target: { value: 'jammer' } });
     const { data, dataTransfer } = drag();
     fireEvent.dragStart($('[data-tray-vehicle="patria"]'), { dataTransfer });
-    expect(readDrop(data[DRAG_TYPE])).toEqual({ system: 'jammer', vehicle: 'patria' });
+    expect(readDrop(data[DRAG_TYPE])).toEqual({ system: 'jammer', vehicle: 'patria', mounts: [{ slot: 'primary', system: 'jammer' }] });
     expect([game.getTool(), game.toolVehicle()]).toEqual(['jammer', 'patria']);
     act(() => game.dropAt(readDrop(data[DRAG_TYPE]), 30, 0));
     const [s] = game.sim.structures;
@@ -350,11 +350,13 @@ describe('a system parked on a vehicle', () => {
     expect(game.sim.structures).toHaveLength(0);
   });
 
-  it('comes back on its vehicle from a saved laydown, and a vehicle that cannot carry it is dropped', () => {
-    const spec = { structures: [{ id: 'jammer', x: 30, z: 0, uplink: null, cellBand: 'B8', jam: null, vehicle: 'hilux' }, { id: 'radar_giraffe', x: -30, z: 0, uplink: null, cellBand: 'B8', jam: null, vehicle: 'themis' }], fusionUplinks: [], fusionCell: 'B8' };
-    expect(game.commands.loadLaydown(spec, game.sim.state.terrainSeed)).toBeNull();
-    expect(game.sim.structures.map((s) => s.def.vehicle ?? null)).toEqual(['hilux', null]);
-    expect(readDrop(JSON.stringify({ system: 'radar_giraffe', vehicle: 'themis' }))).toBeNull(); // nor can a drag ask for it
+  it('restores a valid legacy vehicle and rejects an incompatible saved vehicle before changing it', () => {
+    const spec = { structures: [{ id: 'jammer', x: 30, z: 0, uplink: null, cellBand: 'B8', jam: null, vehicle: 'hilux' }, { id: 'radar_giraffe', x: -30, z: 0, uplink: null, cellBand: 'B8', jam: null, vehicle: 'mule' }], fusionUplinks: [], fusionCell: 'B8' };
+    expect(game.commands.loadLaydown({ ...spec, structures: [spec.structures[0]] }, game.sim.state.terrainSeed)).toBeNull();
+    expect(game.sim.structures.map((s) => s.def.vehicle)).toEqual(['hilux']);
+    expect(game.commands.loadLaydown(spec, game.sim.state.terrainSeed)).toMatch(/mounting/);
+    expect(game.sim.structures.map((s) => s.def.vehicle)).toEqual(['hilux']);
+    expect(readDrop(JSON.stringify({ system: 'radar_giraffe', vehicle: 'mule' }))).toBeNull(); // nor can a drag ask for it
   });
 });
 

@@ -1,0 +1,29 @@
+{
+  "name": "L111A1 on representative Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 62922,
+  "meshes": 30,
+  "bytes": 6381220,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 2.294341802597046
+  },
+  "configuration": "British Army photographic L111A1 exterior on a representative fixed Hilux bed pedestal; no crew or internal mechanisms.",
+  "references": [
+    "https://www.army.mod.uk/learn-and-explore/equipment/small-arms-and-support-weapons/heavy-machine-gun/",
+    "https://des.mod.uk/des-awards-fn-uk-20m-contract-to-upgrade-uk-armed-forces-heavy-machine-gun/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

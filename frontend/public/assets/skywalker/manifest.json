@@ -1,0 +1,29 @@
+{
+  "name": "Skywalker hybrid VTOL visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 8132,
+  "meshes": 10,
+  "bytes": 3520600,
+  "rotors": {
+    "propeller": "Z",
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 3.0,
+    "length": 2.389789581298828,
+    "height": 1.0699630975723267
+  },
+  "configuration": "Photographed Wuhan commercial hybrid, four lift rotors and nose propeller; approximate 3 m span.",
+  "references": [
+    "https://militarnyi.com/en/news/chinese-drone-maker-introduces-uav-controlled-by-fiber-optics/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

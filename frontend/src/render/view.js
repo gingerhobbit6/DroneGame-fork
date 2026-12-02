@@ -25,6 +25,9 @@ export const view = {
   me: null, // the player's own position, once asked for: { x, z, accuracy } in scene units
   replayT: null, // simulated time being reviewed while rewinding, or null when live
   people: { count: 10, protection: 'open', role: 'civilian' }, // the next group the People tool will place
+  soldierDetail: true, // view-only: bounded close-range Blender bodies, original figures while loading or unavailable
+  soldierManpacks: false, // cosmetic equipment only, not a simulated sensor or effector
+  modelDetail: true, // shared, bounded Blender detail near the camera; inexpensive shapes farther away
   replayCasualties: null, // how many in each group were down at the moment being reviewed, or null when live
   selected: null, // the system the Unit panel is showing
   drone: null, // the real drone the Drone panel is showing, clicked with the truth overlay on

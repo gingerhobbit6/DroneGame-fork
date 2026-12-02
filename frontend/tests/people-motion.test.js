@@ -43,6 +43,17 @@ function poses(name) {
 }
 
 describe('people up close', () => {
+  it('keeps people standing under neutral or friendly transit aircraft', () => {
+    sim.commands.placePeople(20, 20, 6, 'open', 'military');
+    const d = sim.spawnDrone('fw', 0, { jitter: 0, altFrac: .5 });
+    d.pos.set(22, d.pos.y, 20); d.neutral = true;
+    frames(1);
+    for (const p of poses('military torso')) expect(p.up.y).toBeGreaterThan(.95);
+    d.neutral = false; d.traffic = { allegiance: 'friendly' };
+    frames(1);
+    for (const p of poses('military torso')) expect(p.up.y).toBeGreaterThan(.95);
+  });
+
   it('get down while a drone is near, and stand again once it has gone', () => {
     expect(sim.commands.placePeople(20, 20, 6, 'open', 'military')).toBeNull();
     expect(sim.commands.placePeople(25, 20, 6, 'open')).toBeNull();
