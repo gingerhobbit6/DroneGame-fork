@@ -1,0 +1,27 @@
+{
+  "name": "ASN-301 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 18116,
+  "meshes": 9,
+  "bytes": 3904884,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.2019999027252197,
+    "length": 2.504866600036621,
+    "height": 0.5378659963607788
+  },
+  "configuration": "Pale grey Eurosatory 2024 ASN-301 exterior with tan nose; approximate 2.2 m span and 2.5 m length.",
+  "references": [
+    "https://www.securitymagazin.cz/english/iranian-kamikaze-martyr-uav-shahed-136-1404072667.html",
+    "https://app.xinhuanet.com/news/article.html?articleId=6d555058-9f54-4af4-a612-329c520f3919",
+    "https://www.armyrecognition.com/archives/archives-land-defense/2017/defense-industry-of-china-unveils-asn-301-anti-radiation-uas-unmanned-aerial-system-at-idex-12602173"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

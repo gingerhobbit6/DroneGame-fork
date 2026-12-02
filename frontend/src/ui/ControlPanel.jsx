@@ -7,6 +7,7 @@ import { useArmed, useGame, useTick } from './hooks.js';
 import { ResupplyButton } from './ResupplyButton.jsx';
 import { SpeedControl } from './SpeedControl.jsx';
 import { Movable } from './Movable.jsx';
+import { ModelCatalogueLink } from './ModelLink.jsx';
 import { strandedNote } from './wiring.js';
 import { VIEWS } from './dock/Dock.jsx';
 import { ICONS, Icon } from './icons.jsx';
@@ -58,6 +59,8 @@ export function ControlPanel({ onView, shownView, menuOpen }) {
       {toggle('truth', 'truth', 'Truth overlay (T)', "On: every drone is drawn where it really is, its name tag fainter while no sensor has it. Off: you only see what the fusion node believes.")}
       {toggle('labels-toggle', 'labels', 'Labels (L)', 'Name tags on every system and drone')}
       {toggle('symbols-toggle', 'symbols', 'Map symbols', 'NATO symbols on every track, and in place of the drone and system models when zoomed out')}
+      {toggle('model-detail', 'modelDetail', 'Detailed models', 'Show detailed artwork for objects large enough to see on the map.')}
+      <ModelCatalogueLink />
       {toggle('track-hi', 'trackHi', 'Highlight tracks', "Tracks are drawn faint grey so they don't crowd the view. Tick to colour them by classification.")}
       {toggle('trails', 'trails', 'Drone trails', 'A line behind every drone of where it has flown. With the truth overlay, where it really flew; without it, the path of its track.')}
       <label title="Who decides to engage. SAPIENT has no weapon-release message, so this is a C2 policy."> Engagement authority

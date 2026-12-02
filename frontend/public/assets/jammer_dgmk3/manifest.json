@@ -1,0 +1,43 @@
+{
+  "name": "DroneGun MkIII with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11740,
+  "meshes": 6,
+  "bytes": 4075844,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.6073490977287292,
+    "length": 0.776984691619873,
+    "height": 1.7479784488677979
+  },
+  "configuration": "Original 2019 MkIII exterior, fitted approximately to the published 470 x 116 x 216 mm envelope, with smooth front enclosure and separate rear battery. Original static soldier pose.",
+  "references": [
+    "https://announcements.asx.com.au/asxpdf/20190715/pdf/446lzqk0qszn9n.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        -0.067,
+        0.598
+      ],
+      "kind": "beam"
+    }
+  }
+}

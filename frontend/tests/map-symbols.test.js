@@ -29,6 +29,20 @@ beforeEach(() => {
 afterEach(() => { view.zoom = OPENING_ZOOM; view.eye = null; view.symbols = false; });
 
 describe('map symbols', () => {
+  it('rebuilds multi-panel radar geometry when its arc is reconfigured', () => {
+    setUp(game.sim, { seed: '1', laydown: [['radar_s', 600, 0]] });
+    const scene = new THREE.Scene(), views = createStructureViews(scene, game.sim, labels);
+    const radar = game.sim.structures[0];
+    game.commands.configureUnit(radar, 'panels', 2);
+    game.commands.configureUnit(radar, 'arc', 90);
+    views.sync(0);
+    const holder = scene.children[0], first = holder.children.find(o => o.isGroup);
+    game.commands.configureUnit(radar, 'arc', 60); views.sync(0);
+    expect(holder.children.find(o => o.isGroup)).not.toBe(first);
+    expect(first.parent).toBeNull();
+    views.dispose();
+  });
+
   it('a system shows its friend symbol zoomed out and its model zoomed in, never a symbol from a mast', () => {
     setUp(game.sim, { seed: '1', laydown: [['radar', 600, 0], ['missile', -400, 300]] });
     const scene = new THREE.Scene();
@@ -100,6 +114,18 @@ describe('map symbols', () => {
     d.detected = true; views.sync(0);
     expect(model.visible).toBe(true);
     expect(sprite(group).visible).toBe(false);
+  });
+
+  it('requests the visible drone artwork at opening zoom and skips downloads in symbol mode', () => {
+    const d = { type: 'fpv', def: DRONES.fpv, detected: true, hp: 20, uid: 1, heading: 0, pos: new THREE.Vector3(), launch: new THREE.Vector3() };
+    const assets = { request: vi.fn(() => Promise.resolve()), instantiate: () => null };
+    const views = createDroneViews(new THREE.Scene(), { drones: [d] }, labels, camera, assets);
+    camera.position.set(0, 300, 380); camera.lookAt(d.pos); view.zoom = OPENING_ZOOM;
+    views.sync(0);
+    expect(assets.request).not.toHaveBeenCalled();
+    view.symbols = false; views.sync(0);
+    expect(assets.request).toHaveBeenCalledWith('fpv');
+    views.dispose();
   });
 
   it('a track takes the hostile frame once classified, sharing one texture per symbol', () => {

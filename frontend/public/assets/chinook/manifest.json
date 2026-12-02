@@ -1,0 +1,28 @@
+{
+  "name": "RAF Chinook visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 20932,
+  "meshes": 14,
+  "bytes": 4023176,
+  "rotors": {
+    "rotor_front": "Y",
+    "rotor_rear": "Y"
+  },
+  "dimensions": {
+    "span": 16.047605514526367,
+    "length": 30.14000129699707,
+    "height": 5.849999904632568
+  },
+  "configuration": "Green RAF Chinook interpretation with conventional side tanks, closed ramp and no refuelling probe; mixed small fittings are approximate.",
+  "references": [
+    "https://www.raf.mod.uk/aircraft/current-aircraft/chinook1/",
+    "https://www.gov.uk/government/news/chinook-crew-hit-by-bullets-are-commended",
+    "https://www.boeing.com/defense/military-rotorcraft/h-47-chinook"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

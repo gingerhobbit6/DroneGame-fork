@@ -1,5 +1,6 @@
-"""The application: stores saved laydowns, run history and tuning, and serves the built game. It takes no part in live play."""
+"""The application: stores saves and serves the game. Its optional SAPIENT bridge only replays output for testing."""
 
+import asyncio
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -17,6 +18,7 @@ from app.routes.auth import router as auth_router
 from app.routes.auth import signed_in
 from app.routes.lab import router as lab_router
 from app.routes.packs import router as packs_router
+from app.routes.sapient_bridge import router as sapient_bridge_router
 from app.routes.units import router as units_router
 from app.security import ALLOWED_HOSTS, RequestGuard, SecurityHeaders
 from app.services.accounts import Full, Locked, SameAsUsername, SignInFailed, Taken
@@ -27,6 +29,17 @@ from app.services.units import TooMany
 BACKEND = Path(__file__).parent.parent
 DEFAULT_DB = BACKEND / "data" / "siteguard.db"
 DEFAULT_GAME = BACKEND.parent / "frontend" / "dist"
+
+
+def sapient_v2_endpoint() -> tuple[str, int] | None:
+    """The operator chooses the only possible TCP destination; absent means off."""
+    host = os.environ.get("SAPIENT_V2_HOST", "").strip()
+    port = os.environ.get("SAPIENT_V2_PORT", "").strip()
+    if not host and not port:
+        return None
+    if not host or not port.isdecimal() or not (1 <= int(port) <= 65535) or any(c in host for c in "/:@\\ "):
+        raise ValueError("SAPIENT_V2_HOST and SAPIENT_V2_PORT must specify a TCP host and port")
+    return host, int(port)
 
 
 def create_app(db_path: Path | None = None, game: Path = DEFAULT_GAME) -> FastAPI:
@@ -44,6 +57,8 @@ def create_app(db_path: Path | None = None, game: Path = DEFAULT_GAME) -> FastAP
     # Interactive docs are off because they load scripts from a CDN, and this works offline. The schema is at /api/v1/openapi.json.
     app = FastAPI(title="Bombadil", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json")
     app.state.db_path = path
+    app.state.sapient_v2_endpoint = sapient_v2_endpoint()
+    app.state.sapient_v2_slots = asyncio.Semaphore(4)
     app.state.packs = PackLibrary()
     app.state.pack_builder = PackBuilder(app.state.packs)
     # everything but health and signing in needs a session; saves stay shared between accounts, packs are each account's own
@@ -52,6 +67,7 @@ def create_app(db_path: Path | None = None, game: Path = DEFAULT_GAME) -> FastAP
     app.include_router(packs_router, dependencies=[Depends(signed_in)])
     app.include_router(lab_router, dependencies=[Depends(signed_in)])
     app.include_router(units_router)
+    app.include_router(sapient_bridge_router)
 
     @app.exception_handler(NotFound)
     async def not_found(_: Request, __: NotFound) -> JSONResponse:

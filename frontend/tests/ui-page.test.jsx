@@ -151,7 +151,7 @@ describe('the whole page', () => {
     expect($('#right-col #toolbar')).not.toBeNull(); // Place systems is under Controls
     fireEvent.click($('[data-catalogue="vehicles"]')); // Vehicles, in Place systems
     expect($('#tool-picker .mv-title').textContent).toBe('Vehicles');
-    expect([...document.querySelectorAll('#tool-picker [data-tray-vehicle]')].map((c) => c.dataset.trayVehicle)).toEqual(['patria', 'hilux', 'themis']);
+    expect([...document.querySelectorAll('#tool-picker [data-tray-vehicle]')].map((c) => c.dataset.trayVehicle)).toEqual(['patria', 'boxer', 'mansv', 'lorry', 'hilux', 'landrover', 'jackal', 'foxhound', 'van', 'themis']);
     fireEvent.click($('#tool-picker [data-tray-vehicle="hilux"]'));
     expect(game.toolVehicle()).toBe('hilux'); // the next click on the map parks it, with its system on board
     expect(game.getTool()).toBeTruthy();

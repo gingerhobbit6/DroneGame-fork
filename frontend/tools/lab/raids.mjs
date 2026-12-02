@@ -76,7 +76,7 @@ const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y)
 
 // One game's figures. null if the game was invalid.
 export function scoreGame(r) {
-  if (!r || r.invalid) return null;
+  if (!r || r.invalid || r.cutOff) return null; // an unfinished raid cannot count airborne threats as stopped
   const strikes = r.flights.filter((f) => weight(f.type) > 0);
   const total = strikes.reduce((s, f) => s + weight(f.type), 0);
   const through = strikes.filter((f) => f.end === 'leaked' || f.end === 'struck').reduce((s, f) => s + weight(f.type), 0);

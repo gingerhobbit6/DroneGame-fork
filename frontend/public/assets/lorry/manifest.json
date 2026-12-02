@@ -1,0 +1,29 @@
+{
+  "name": "DAF LF box lorry visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 47944,
+  "meshes": 29,
+  "bytes": 5784480,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 3.070000171661377,
+    "length": 9.125499725341797,
+    "height": 3.501999855041504
+  },
+  "configuration": "White 2017 DAF LF 4x2 day cab with a representative 18-tonne box body, wheelbase and rear furniture.",
+  "references": [
+    "https://www.daf.com/en/news%20and%20media/news%20articles/global/2017/q3/29%2008%202017%20the%20new%20daf%20lf%20pure%20excellence/",
+    "https://www.chesterdaftrucks.co.uk/content/files/daf_lf_brochure_my2017_uk.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

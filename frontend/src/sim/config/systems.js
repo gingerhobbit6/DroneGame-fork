@@ -4,11 +4,15 @@ import { EFFECTORS } from './effectors.js';
 import { UK_SYSTEMS } from './uk-systems.js';
 import { EU_SYSTEMS } from './eu-systems.js';
 import { CREW_SYSTEMS } from './crew.js';
+import { addSpeedEvidence } from './projectile-speeds.js';
 import { FIELD_SYSTEMS } from './field-systems.js';
 
 // Everything you can buy. The whole run draws on one fixed budget (ECONOMY).
 export const STRUCTURES = { ...SENSORS, ...EFFECTORS, ...UK_SYSTEMS, ...EU_SYSTEMS, ...CREW_SYSTEMS, ...FIELD_SYSTEMS };
-for (const [id, def] of Object.entries(STRUCTURES)) def.id = id;
+for (const [id, def] of Object.entries(STRUCTURES)) {
+  def.id = id;
+  addSpeedEvidence(id, def);
+}
 
 // The purchase bar: one row per kind of system, listing its real systems smallest first. The standard medium one is offered first.
 export const TOOLBAR = [

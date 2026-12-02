@@ -1,0 +1,44 @@
+{
+  "name": "UK DragonFire demonstrator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 5392,
+  "meshes": 13,
+  "bytes": 3554524,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.25,
+    "length": 1.8700001239776611,
+    "height": 2.2816572189331055
+  },
+  "configuration": "January 2024 MOD white asymmetric twin-aperture demonstrator exterior. Amber main window, smaller green window and upper camera. Closed cabinet/pallet and scale are representative; not the later naval installation.",
+  "references": [
+    "https://www.gov.uk/government/news/advanced-future-military-laser-achieves-uk-first",
+    "https://assets.publishing.service.gov.uk/media/65a52de5867cd800135ae875/s960_dragon_fire.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.18,
+    "mode": "fixed"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        -0.48,
+        0.65,
+        0.489
+      ],
+      "kind": "beam"
+    }
+  }
+}

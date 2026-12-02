@@ -1,0 +1,28 @@
+{
+  "name": "DJI Matrice 30T visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 17068,
+  "meshes": 25,
+  "bytes": 4290596,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.8819618225097656,
+    "length": 0.6169015765190125,
+    "height": 0.21351563930511475
+  },
+  "configuration": "Stock M30T enterprise quad with the thermal camera housing.",
+  "references": [
+    "https://enterprise.dji.com/matrice-30/specs"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

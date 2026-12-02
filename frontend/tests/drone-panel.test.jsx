@@ -55,6 +55,9 @@ describe('the Drone panel', () => {
     show();
     const text = $('#drone-panel').textContent;
     expect(text).toContain(DRONES.fpv.name);
+    const model = $('#drone-panel a');
+    expect(model.getAttribute('href')).toBe('/drones.html?asset=fpv');
+    expect(model.target).toBe('_blank');
     expect(text).toContain('Warhead2 kg');
     expect(text).toContain('No: no sensor has it');
     expect(text).toContain('Control 2.4 GHz, Video 5.8 GHz');

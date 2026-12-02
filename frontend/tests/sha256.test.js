@@ -1,9 +1,23 @@
 // sha256.js: the pack check's fallback where crypto.subtle is missing (a phone on http over Tailscale), against Node's own SHA-256.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { digest256, sha256 } from '../src/api/sha256.js';
 import { decodePack } from '../src/api/pack-store.js';
+import { encodePack } from './support/fixture-pack.js';
+
+const MOJAVE = 'demo-maps/mojave_ivanpah.sgmap'; // built locally and kept out of git, so only checked where it is
+
+// Decodes a pack as a browser with no crypto.subtle does.
+async function decodeWithoutSubtle(data) {
+  vi.stubGlobal('crypto', {});
+  try {
+    expect(globalThis.crypto.subtle).toBeUndefined();
+    return await decodePack(data);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
 
 const hex = (buffer) => Buffer.from(buffer).toString('hex');
 const node = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -21,16 +35,21 @@ describe('sha256', () => {
     expect(hex(sha256(big))).toBe(node(big));
   });
 
-  it('opens a real map pack with no crypto.subtle, as a phone on http does', async () => {
-    const data = readFileSync('demo-maps/mojave_ivanpah.sgmap');
+  it('opens a map pack with no crypto.subtle, as a phone on http does', async () => {
+    const data = await encodePack();
+    const { pack } = await decodeWithoutSubtle(data);
+    expect(pack.hash).toBe((await decodePack(data)).pack.hash);
     vi.stubGlobal('crypto', {});
     try {
-      expect(globalThis.crypto.subtle).toBeUndefined();
-      const { pack } = await decodePack(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
-      expect(pack.hash).toBe('a85d3a4e44af139dab255e374869544d');
       expect(hex(await digest256(new Uint8Array([1, 2, 3])))).toBe(node(new Uint8Array([1, 2, 3])));
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it.skipIf(!existsSync(MOJAVE))('opens the real Mojave demo pack with no crypto.subtle', async () => {
+    const data = readFileSync(MOJAVE);
+    const { pack } = await decodeWithoutSubtle(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    expect(pack.hash).toBe('a85d3a4e44af139dab255e374869544d');
   }, 60000);
 });

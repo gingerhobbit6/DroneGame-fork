@@ -1,0 +1,34 @@
+{
+  "name": "Blighter A400 series / A402 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 3084,
+  "meshes": 9,
+  "bytes": 3367276,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9267048835754395,
+    "length": 0.8000000715255737,
+    "height": 1.7495001554489136
+  },
+  "configuration": "One A402 sector unit with upper and lower W20S antenna windows. Published 666 x 503 x 128 mm body excludes protruding antennas; complete exterior dimensions are approximate. Representative 1.2 m inspection tripod; gameplay mast height is independent.",
+  "references": [
+    "https://blighter.com/products/a400-series-radars/",
+    "https://blighter.com/wp-content/uploads/2025/10/blighter-a400-series-radars-datasheet-bss-1311.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast",
+    "panels": {
+      "node": "equipment_panel",
+      "width": 0.67
+    }
+  }
+}

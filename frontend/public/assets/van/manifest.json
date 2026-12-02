@@ -1,0 +1,29 @@
+{
+  "name": "Ford Transit visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 71592,
+  "meshes": 22,
+  "bytes": 6945624,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.4739999771118164,
+    "length": 6.001999855041504,
+    "height": 2.7669999599456787
+  },
+  "configuration": "White European V363 L3H3 panel van, closed doors and no added surveillance equipment.",
+  "references": [
+    "https://www.ford.co.uk/vans-and-pickups/transit",
+    "https://www.ford.pt/content/dam/guxeu/pt/pt_pt/documents/feature-pdfs/FT-Transit_Van.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

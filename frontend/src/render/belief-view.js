@@ -21,7 +21,8 @@ const CLASS_DIM = { Unknown: 0x9aa4b4, Multirotor: 0xa8938e, 'Fixed wing': 0x9d9
 export const trackColour = (tr) => {
   const hi = view.trackHi;
   if (tr.status === 'tentative') return hi ? 0x8a94a3 : 0x5f6978;
-  const c = new THREE.Color((hi ? CLASS_COLOUR : CLASS_DIM)[tr.airframe] ?? (hi ? 0xffffff : 0x9aa4b4));
+  const c = new THREE.Color(tr.neutral ? (hi ? 0x80dfaa : 0x8ca397)
+    : (hi ? CLASS_COLOUR : CLASS_DIM)[tr.airframe] ?? (hi ? 0xffffff : 0x9aa4b4));
   return tr.status === 'coasting' ? c.multiplyScalar(0.55).getHex() : c.getHex();
 };
 

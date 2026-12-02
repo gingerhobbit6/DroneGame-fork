@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGame } from '../src/game.js';
 import { view } from '../src/render/view.js';
-import { resetAllFigures } from '../src/sim/config/index.js';
+import { mountLoadoutProblem, mountsOf, resetAllFigures } from '../src/sim/config/index.js';
 import { GameContext } from '../src/ui/hooks.js';
 import { ZonePanel } from '../src/ui/ZonePanel.jsx';
 import { AccountContext } from '../src/ui/account/pack.js';
@@ -69,7 +69,7 @@ describe('a dismounted patrol', () => {
     click('#pp-fill');
     const col = patrol().column;
     expect(col.filter((e) => e.vehicle === 'foot').flatMap((e) => [e.system, ...(e.also ?? [])]).sort()).toEqual(['gun_droneround', 'gun_droneround', 'gun_droneround', 'gun_droneround', 'rf_rfpatrol', 'rf_rfpatrol', 'rf_rfpatrol']);
-    expect(col.filter((e) => e.vehicle !== 'foot')).toEqual([expect.objectContaining({ vehicle: 'themis', system: 'gun_hmg' })]);
+    expect(col.filter((e) => e.vehicle !== 'foot')).toEqual([expect.objectContaining({ vehicle: 'themis', mounts: [expect.objectContaining({ slot: 'primary', system: 'gun_hmg' })] })]);
     expect(col.filter((e) => e.vehicle === 'foot').every((e) => !e.also)).toBe(true); // one each before anyone takes a second
     click('#pp-clear');
     expect(patrol().column).toEqual([]);
@@ -86,10 +86,11 @@ describe('a mounted patrol', () => {
     fireEvent.change($('#pp-shape'), { target: { value: 'box' } }); show();
     expect(new Set(patrol().column.map((e) => e.side)).size).toBeGreaterThan(1);
     click('[data-bearer="v1"]'); // the Patria
-    expect(offered().missile_paladin).toBe(true);
+    expect(offered().missile_paladin).toBe(false); // the primary missile launcher already occupies its installation position
+    expect(offered().rf_s).toBe(true);
     expect(offered().gun_droneround).toBe(false); // a soldier's rifle needs a dismounted patrol
-    click('#pp-selected [data-give="missile_paladin"]');
-    expect(patrol().column[1].also).toEqual(['missile_paladin']);
+    click('#pp-selected [data-give="rf_s"]');
+    expect(mountsOf(patrol().column[1]).map(mount => mount.system)).toEqual(['missile_rr', 'rf_s']);
     const riders = patrol().group;
     expect(riders.spots.slice(0, 2)).not.toEqual([riders.spots[2], riders.spots[3]]); // spread over the vehicles
   });
@@ -111,8 +112,9 @@ describe('the planner\'s working', () => {
   it('fills a mounted patrol heaviest first, keeping the pack\'s count', () => {
     const left = packLeft({ systems: [{ id: 'missile_paladin', count: 1 }, { id: 'radar_a800', count: 1 }, { id: 'gun_hmg', count: 2 }], vehicles: [{ id: 'patria', count: 1 }, { id: 'themis', count: 1 }] }, []);
     const { column, spare } = fill({ type: 'mounted', formation: 'file', spacing: 40 }, 8, left);
-    expect(spare).toBe(0);
-    expect(column[0]).toMatchObject({ vehicle: 'patria', system: 'missile_paladin', also: ['radar_a800'] });
-    expect(column[1]).toMatchObject({ vehicle: 'themis', system: 'gun_hmg', also: ['gun_hmg'] }); // spread over the vehicles
+    expect(spare).toBe(2); // the radar needs its own primary position, and the THeMIS has clearance for one gun
+    expect(column[0]).toMatchObject({ vehicle: 'patria', mounts: [{ slot: 'primary', system: 'missile_paladin' }] });
+    expect(column[1]).toMatchObject({ vehicle: 'themis', mounts: [{ slot: 'primary', system: 'gun_hmg' }] });
+    expect(column.every(entry => mountLoadoutProblem(entry.vehicle, entry.mounts) === null)).toBe(true);
   });
 });

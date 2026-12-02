@@ -1,0 +1,24 @@
+{
+  "name": "Skynex Revolver Gun Mk3 pallet visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 14976,
+  "meshes": 5,
+  "bytes": 4364060,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.436000108718872,
+    "length": 5.600085735321045,
+    "height": 2.319999933242798
+  },
+  "configuration": "Photographed olive Revolver Gun Mk3 on compact ISO1D pallet with grounded feet; fixed closed exterior, no trailer.",
+  "references": [
+    "https://www.rheinmetall.com/en/products/air-defence-systems/networked-air-defence-skynex",
+    "https://www.rheinmetall.com/Rheinmetall%20Group/brochure-download/Air-Defence/D712e0524-Oerlikon-Revolver-Gun-Mk3.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

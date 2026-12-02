@@ -1,0 +1,43 @@
+{
+  "name": "K-CEMA NEO with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11592,
+  "meshes": 7,
+  "bytes": 3985080,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.5796966552734375,
+    "length": 0.5249999761581421,
+    "height": 2.1100001335144043
+  },
+  "configuration": "Published-size NEO chassis, twin lower batteries and three different antenna covers on an illustrative open-back harness and original soldier. Harness fit and antenna lengths are approximations.",
+  "references": [
+    "https://www.kirintec.com/wp-content/uploads/2022/12/Kirintec-K-CEMA-NEO-A4-0722-WEB.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.35,
+        -0.24
+      ],
+      "kind": "beam"
+    }
+  }
+}

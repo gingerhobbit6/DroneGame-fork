@@ -1,0 +1,30 @@
+{
+  "name": "Generic EO/IR surveillance director visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 4824,
+  "meshes": 10,
+  "bytes": 3565796,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.815000057220459,
+    "height": 1.646399974822998
+  },
+  "configuration": "Representative dual-pod EO/IR director using the photographed Silent Sentinel Jaegar enclosure language. Not an exact Jaegar model or verified camera combination; compact illustrative inspection tripod.",
+  "references": [
+    "https://view.motorolasolutions.com/silent-sentinel",
+    "https://media.ceros.com/motorolasolutions/images/2025/03/19/ca0e639cf313cf03ae644a56186d7a9f/jaeger.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

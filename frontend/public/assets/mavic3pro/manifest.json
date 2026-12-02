@@ -1,0 +1,28 @@
+{
+  "name": "DJI Mavic 3 Pro visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 20222,
+  "meshes": 20,
+  "bytes": 4342168,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.4698488414287567,
+    "length": 0.45126527547836304,
+    "height": 0.10769999027252197
+  },
+  "configuration": "Stock Mavic 3 Pro with larger triple camera, unfolded with propellers.",
+  "references": [
+    "https://www.dji.com/mavic-3-pro/specs"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

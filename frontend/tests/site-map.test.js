@@ -2,6 +2,7 @@
 // The Leaflet map on the start screen: where a click lands, and what is remembered.
 import L from 'leaflet';
 import { describe, expect, it, vi } from 'vitest';
+import { onGrid } from '../src/sim/grids.js';
 import { createSiteMap } from '../src/ui/site-map.js';
 import { createFakeStorage } from './support/fake-api.js';
 
@@ -24,7 +25,8 @@ describe('the start map', () => {
     const { map, remove } = createSiteMap(box(), { onPick, storage: createFakeStorage() });
     map.fire('click', { latlng: L.latLng(35.7, 139.7 + 360) });
     expect(onPick.mock.calls[0][0].lon).toBeCloseTo(139.7);
-    expect(onPick.mock.calls[0][0].e).toBeGreaterThan(700000);
+    const { e, n } = onPick.mock.calls[0][0];
+    expect(onGrid(e, n)).toBe(false); // Tokyo is on no map's grid
     remove();
   });
   it('highlights what is on this computer, with lidar shown apart and names kept as text', () => {

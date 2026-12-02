@@ -92,45 +92,17 @@ Weapons that fire rounds, lasers and the Sensofusion Airfence have no mast setti
 
 ## Vehicles
 
-Three vehicles can carry a system, in a patrol's column or parked from a deployment pack (`PATROL_VEHICLES`, [`patrol.js:27`](../frontend/src/sim/config/patrol.js#L27)). Their mast heights and armour are assumptions; their sizes and speeds are the published figures in the description.
+Ten configurable carriers now have named mounting positions, shared by parked deployments and patrols. The [mounting guide](VEHICLE_MOUNTING.md) contains the complete capacity table, research and assumptions. Wolf and Mule have two positions; Patria, Hilux, Jackal, Foxhound and Transit have three; Boxer, MAN SV and DAF have four.
 
-| Vehicle | Carries up to | Mast (m) | Armour | Description (config) |
-|---|---|---|---|---|
-| Patria 6x6 | heavy | 3.5 | 2 | Armoured six-wheeler, 7.5 by 2.9 m, over 100 km/h on roads. Carries anything that rides in a patrol. |
-| Toyota Hilux | medium | 3 | 1 | Double-cab pickup, 5.3 by 1.9 m, its system on the load bed. Carries light and medium systems. |
-| Milrem THeMIS (`themis`) | light | 2 | 1 | Milrem Robotics' tracked uncrewed ground vehicle: 2.47 by 2.04 m, 1.17 m high, 1,650 kg, 20 km/h, 750 kg rated payload (1,200 kg at most), from [Milrem](https://milremrobotics.com/product/themis-transport). Carries light systems. |
+Each has one main equipment position and separate compact sensor positions. Jackal also has a restricted GPMG position. Large turrets, launchers and arrays reserve nearby space. A compact radar position accepts one panel. Transit and DAF are representative surveillance conversions, without gun or missile mounts. Complete dedicated systems such as Gepard retain their authored fixed assembly rather than receiving arbitrary spare positions.
 
-Each system that can ride is given a class by weight and how it is shown mounted, an assumption (`MOUNTS`, [`patrol.js:35`](../frontend/src/sim/config/patrol.js#L35)): light rides on any vehicle, medium on a Hilux or a Patria, heavy only on a Patria. The two crewed machine guns are medium because the gunner stands in the back, so they cannot go on the uncrewed Mule. Systems drawn on their own vehicles but missing from `MOUNTS` (the Gepard, the LOCUST and the RapidDestroyer) cannot join a patrol.
+- **Inventory and price.** Each carrier consumes one vehicle from a deployment pack; every fitted device consumes its own system item and cost. Carrier chassis remain outside the equipment budget. Atomic placement and refits validate all selected slots before changing anything.
+- **Armour and damage.** Each device retains the carrier's applicable armour bonus. Damage affects the targeted device; there is no separate shared chassis-health entity. Surviving devices keep the carrier visible.
+- **Sensor height.** Mounted devices use the physical slot's permitted height. A generic ground-camera minimum cannot silently turn a short roof bracket into a 5 m mast. The same value survives drag placement, save/reload and refits.
+- **Selection and removal.** The selected unit lists its co-mounted equipment. Before the first wave, edit its complete loadout or remove the selected module. The map removal tool removes the complete parked carrier and its fitted equipment.
+- **Appearance.** One hull is drawn with the occupied heads and supports, using the same slot layout for detailed and fallback models. Replay uses recorded loadouts and positions. Each weapon's visible origin follows its own mount.
 
-- **Vehicles cost nothing.** The budget is for counter-drone systems, so only the system on a vehicle is charged ([`patrol.js:50`](../frontend/src/sim/patrol.js#L50)).
-- **Armour.** A system on a Patria takes half the damage of a strike, the same as a system with armour of its own; the higher of the two counts ([`targeting.js:95`](../frontend/src/sim/targeting.js#L95)).
-- **Mast on a vehicle.** A system with a mast is set to the vehicle's mast height ([`laydown.js:86`](../frontend/src/sim/laydown.js#L86)). That value then passes through the unit's mast limits and mast price like any other setting ([`unit-config.js:239`](../frontend/src/sim/unit-config.js#L239)). So a radar or camera whose lowest allowed mast is 5 m stands at 5 m on any vehicle, not at the vehicle's 2 to 3.5 m, and it costs less because its mast is lower than standard. The table shows what each system ends up with on each vehicle, worked out by the game's own functions:
-
-| System | Class | Standard mast and price | Patria 6x6 | Toyota Hilux | Milrem THeMIS |
-|---|---|---|---|---|---|
-| [`rf_s`](../frontend/src/sim/config/sensors.js#L137) | light | 1.5 m, £7,500 | 3.5 m, £7,725 | 3 m, £7,669 | 2 m, £7,556 |
-| [`rf`](../frontend/src/sim/config/sensors.js#L110) | light | 9 m, £30,000 | 3.5 m, £27,525 | 3 m, £27,300 | 2 m, £26,850 |
-| [`camera_s`](../frontend/src/sim/config/sensors.js#L230) | light | 15 m, £18,750 | 5 m, £15,938 | 5 m, £15,938 | 5 m, £15,938 |
-| [`jammer_s`](../frontend/src/sim/config/effectors.js#L32) | light | 1.5 m, £30,000 | 3.5 m, £30,900 | 3 m, £30,675 | 2 m, £30,225 |
-| [`jammer`](../frontend/src/sim/config/effectors.js#L6) | light | 1.5 m, £45,000 | 3.5 m, £46,350 | 3 m, £46,013 | 2 m, £45,338 |
-| [`interceptor`](../frontend/src/sim/config/effectors.js#L69) | light | £75,000 | £75,000 | £75,000 | £75,000 |
-| [`interceptor_p1`](../frontend/src/sim/config/effectors.js#L95) | light | £75,000 | £75,000 | £75,000 | £75,000 |
-| [`missile_s`](../frontend/src/sim/config/effectors.js#L217) | light | £75,000 | £75,000 | £75,000 | £75,000 |
-| [`gun_hmg`](../frontend/src/sim/config/effectors.js#L305) | light | £187,500 | £187,500 | £187,500 | £187,500 |
-| [`radar_s`](../frontend/src/sim/config/sensors.js#L38) | medium | 15 m, £33,750 | 5 m, £28,688 | 5 m, £28,688 | cannot carry |
-| [`radar_a400`](../frontend/src/sim/config/uk-systems.js#L5) | medium | 25 m, £300,000 | 5 m, £210,000 | 5 m, £210,000 | cannot carry |
-| [`radar_a800`](../frontend/src/sim/config/sensors.js#L62) | medium | 25 m, £450,000 | 5 m, £315,000 | 5 m, £315,000 | cannot carry |
-| [`camera`](../frontend/src/sim/config/sensors.js#L203) | medium | 15 m, £75,000 | 5 m, £63,750 | 5 m, £63,750 | cannot carry |
-| [`jammer_jupiter`](../frontend/src/sim/config/uk-systems.js#L89) | medium | 3 m, £225,000 | 3.5 m, £226,688 | 3 m, £225,000 | cannot carry |
-| [`jammer_sf`](../frontend/src/sim/config/eu-systems.js#L28) | medium | 3 m, £34,500 | 3.5 m, £34,759 | 3 m, £34,500 | cannot carry |
-| [`missile_rr`](../frontend/src/sim/config/uk-systems.js#L107) | medium | £1,125,000 | £1,125,000 | £1,125,000 | cannot carry |
-| [`gun_s`](../frontend/src/sim/config/crew.js#L28) | medium | £15,000 | £15,000 | £15,000 | cannot carry |
-| [`gun_50`](../frontend/src/sim/config/crew.js#L40) | medium | £30,000 | £30,000 | £30,000 | cannot carry |
-| [`radar_giraffe`](../frontend/src/sim/config/uk-systems.js#L29) | heavy | 3 m, £3,750,000 | 3.5 m, £3,778,125 | cannot carry | cannot carry |
-| [`missile_paladin`](../frontend/src/sim/config/uk-systems.js#L155) | heavy | £2,250,000 | £2,250,000 | cannot carry | cannot carry |
-| [`gun_skyranger`](../frontend/src/sim/config/eu-systems.js#L65) | heavy | £9,000,000 | £9,000,000 | cannot carry | cannot carry |
-
-A deployment pack can hold vehicles. The pack tray offers each one with a system from the pack that it can carry, to drag onto the map ([`UnitTray.jsx:15`](../frontend/src/ui/account/UnitTray.jsx#L15)); placing refuses a system the vehicle cannot carry ([`laydown.js:90`](../frontend/src/sim/laydown.js#L90)). A parked vehicle does not move.
+A deployment pack's vehicle card provides one selector per position. The patrol column uses the same editor. Duplicate devices consume duplicate stock items; empty positions remain empty. A parked carrier remains stationary.
 
 ## Patrols and escorts
 
@@ -149,11 +121,11 @@ In patrol mode the player protects soldiers walking a route, escorted by vehicle
 | Column | 1 to 6 vehicles | `MAX_ESCORTS` ([`patrol.js:41`](../frontend/src/sim/config/patrol.js#L41)) |
 | Vehicle place | up to 200 m ahead or behind, 100 m to either side | `MAX_ESCORT_GAP`, `MAX_ESCORT_SIDE` |
 
-A new patrol's column is a Hilux with a Blighter A800 40 m ahead of the lead soldier and a Patria with a Rapid Ranger 40 m behind ([`patrol.js:12`](../frontend/src/sim/config/patrol.js#L12)). Each vehicle carries one system, which must be one it can take ([`patrol.js:21`](../frontend/src/sim/patrol.js#L21)).
+A new patrol's column is a Hilux with a Blighter A800 40 m ahead of the lead soldier and a Patria with a Rapid Ranger 40 m behind ([`patrol.js:12`](../frontend/src/sim/config/patrol.js#L12)). Each vehicle carries the devices selected for its named positions; the default column still starts with one device on each vehicle.
 
 **How it moves** ([`patrol.js:117`](../frontend/src/sim/patrol.js#L117)). From the first wave the patrol walks to the end of its route, waits, walks back, and holds at the start until the next wave. Every member, vehicles included, follows the route at its own place in the formation, so the column bends round turns ([`formation.js:22`](../frontend/src/sim/formation.js#L22)). Sensors work on the move. While any weapon in the column has an engagement task the whole patrol halts; a jammer does not halt it ([`patrol.js:120`](../frontend/src/sim/patrol.js#L120)).
 
-**What it costs.** The escort's systems are charged at their price as set up on their vehicles, each networked one is wired to Starlink (£262) as the patrol starts, and the fusion node gets a Starlink terminal if it has none ([`patrol.js:57`](../frontend/src/sim/patrol.js#L57)). The affordability check beforehand uses the same prices ([`patrol.js:52`](../frontend/src/sim/patrol.js#L52)), so a patrol that passes it can be paid for, terminals included. Clearing the patrol before the first wave refunds the escort's systems and their terminals; the fusion node keeps its terminal ([`patrol.js:77`](../frontend/src/sim/patrol.js#L77)). An escort cannot be sold on its own ([`laydown.js:164`](../frontend/src/sim/laydown.js#L164)).
+**What it costs.** The escort's systems are charged at their price as set up on their vehicles, each networked one is wired to Starlink (£262) as the patrol starts, and the fusion node gets a Starlink terminal if it has none ([`patrol.js:57`](../frontend/src/sim/patrol.js#L57)). The affordability check beforehand uses the same prices ([`patrol.js:52`](../frontend/src/sim/patrol.js#L52)), so a patrol that passes it can be paid for, terminals included. Clearing the patrol before the first wave refunds the escort's systems and their terminals; the fusion node keeps its terminal ([`patrol.js:77`](../frontend/src/sim/patrol.js#L77)). Individual mounted equipment can be removed or refitted before the first wave; removing the last device releases that carrier.
 
 With a patrol set, static systems from the purchase bar stand anywhere inside its corridor and stay put, and the patrol, not the station, is what the enemy attacks.
 
@@ -305,8 +277,8 @@ Names, callsigns and the network are also set per unit before the first wave:
 ## Limits and simplifications
 
 - **No movement but the patrol's.** Systems are not redeployed during a run, and parked vehicles do not move. A patrol walks its route at a constant speed with its vehicles in formation, whatever the ground; there are no roads, fuel, breakdowns or recovery.
-- **One system per vehicle.** Each vehicle carries exactly one system. The vehicles are free, and their mast heights, armour and carrying classes are assumptions.
-- **Mast limits override the vehicle.** A system's own minimum mast wins over the vehicle's mast height, so some vehicle-mounted radars and cameras stand higher, and cost less, than the vehicle suggests.
+- **Mounting capacity is assumed.** The named slots and clearance reservations are game layouts, not certified installation or payload limits. Chassis remain unpriced, and armour remains an assumption.
+- **Shared carrier origin.** Devices share the carrier centre for simulation position while using their own sensor heights and visible mounting points. This is not a chassis, suspension or recoil simulation.
 - **Crews are thin.** Only the seven crewed systems have a crew, and it is a set of senses and a reaction time, not people: crews do not tire, are not hurt by strikes, and are not counted as casualties. Soldiers placed as people, and the patrol's soldiers, are modelled separately ([PEOPLE.md](PEOPLE.md)).
 - **Escorts are on Starlink.** An escort's terminal is assumed to work on the move.
 - **Settings are priced by rule.** Every setting's price and effect is a rule of thumb from `unit-config.js`, not a vendor option list.

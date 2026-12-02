@@ -23,7 +23,7 @@ export function devLaunch(w, plan) {
 
 export function updateDevLaunches(w, dt) {
   const { state } = w;
-  if (!state.devQueue.length) { state.devTime = 0; return; }
+  if (!state.devQueue?.length) { state.devTime = 0; return; } // a world made without the dev tools has no queue
   state.devTime += dt;
   while (state.devQueue.length && state.devQueue[0].t <= state.devTime) { const q = state.devQueue.shift(); spawnDrone(w, q.type, q.bearing, q); }
 }

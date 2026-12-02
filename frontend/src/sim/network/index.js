@@ -39,7 +39,10 @@ export function createNetwork(ctx) {
   function passiveCue() {
     for (const tr of tracker.tracks.values()) {
       if (tr.status === 'tentative') continue;
-      for (const [id, h] of tr.heard) if (h.t > lastPassive && nodes.get(id)?.def.kind !== 'radar') lastPassive = h.t;
+      for (const [id, h] of tr.heard) {
+        const def = nodes.get(id)?.def;
+        if (h.t > lastPassive && def?.role === 'sensor' && def.kind !== 'radar') lastPassive = h.t;
+      }
     }
   }
 

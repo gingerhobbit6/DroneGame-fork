@@ -1,0 +1,31 @@
+{
+  "name": "Giraffe 1X on representative Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 62930,
+  "meshes": 30,
+  "bytes": 6539300,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 3.1293416023254395
+  },
+  "configuration": "Giraffe 1X photographic radar exterior on representative Hilux carrier; the Saab product-sheet pickup is a different vehicle.",
+  "references": [
+    "https://www.saab.com/globalassets/event/laad/giraffe-1x-product-sheet-250219.pdf",
+    "https://www.saab.com/globalassets/cision/images/20251028-en-5242113-1.jpg",
+    "https://www.saab.com/products/giraffe-1x",
+    "https://media.toyota.co.uk/vehicles/hilux-archive-2016/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

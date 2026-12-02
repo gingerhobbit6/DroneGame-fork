@@ -17,11 +17,13 @@ import { createEffects } from './effects.js';
 import { createZoneView } from './zone-view.js';
 import { createEyeView } from './eye-view.js';
 import { createMapTexture } from './map-texture.js';
+import { createAssetLibrary } from './asset-library.js';
 import { setModelEnv } from './paint.js';
 import { sizeWideLines } from './wide-lines.js';
 import { createCameraKeys, fitDistance, framing } from './camera-moves.js';
 import { FOV, view } from './view.js';
-import { createWatchdog, frameDue, isLite, mapSizeFor, needsDraw, pixelRatio, sameNumbers } from './lite.js';
+import { isLite, mapSizeFor, pixelRatio } from './lite.js';
+import { createFrameGate } from './lite-gate.js';
 
 const FLIGHT_SECONDS = 0.7;
 const FIT_LEAST = u(300); // framing a single system still shows the ground around it
@@ -49,11 +51,11 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   // and nothing drawn while the scene is still. Off, none of it applies. To change it, make a new view.
   const lite = isLite();
   let level = 0; // how far lite has stepped down (lite.js MAX_LEVEL): 1 scenery off, 2 and a smaller map
-  // lite's frame gate (below): when the last frame was drawn, the player's last input, what the last frame showed, and the watchdog
-  let frameOn = true, owed = 0, lastMs = 0, inputMs = 0, lastTime = NaN, moved = true, idleSkip = false;
-  let pose = new Float64Array(8), lastPose = new Float64Array(8);
-  const dog = createWatchdog();
-  const wake = () => { moved = true; }; // something outside the checks changed the picture: draw the next frame
+  const gate = createFrameGate(lite, {
+    busy: () => effects.busy() || !!flight || flash > 0 || view.replayT != null || view.mapLoading || !!view.eye || (view.follow && !!view.drone),
+    pose: (out) => { camera.position.toArray(out, 0); controls.target.toArray(out, 3); out[6] = camera.zoom; out[7] = camera.aspect; },
+    time: () => sim.state.time, onLevel: (next) => setLevel(next),
+  }), wake = gate.wake;
   // logarithmic depth: the camera goes from metres to kilometres away. high-performance: on a laptop with two graphics cards, a hint
   // to use the faster one (a browser may ignore it): London's buildings ran at 18 frames a second on integrated graphics.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
@@ -61,7 +63,8 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   renderer.shadowMap.enabled = !lite;
   // A faint studio reflection on the models only: scene.environment stays unset, so the map keeps its true colours.
   const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(renderer);
-  setModelEnv(pmrem.fromScene(room, 0.04).texture);
+  const reflection = pmrem.fromScene(room, 0.04);
+  setModelEnv(reflection.texture);
   room.dispose(); pmrem.dispose();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
@@ -246,37 +249,21 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   sim.on('siteHit', () => { flash = 0.4; });
 
   const labels = createLabels(labelLayer, camera);
-  const structures = createStructureViews(scene, sim, labels);
-  const people = createPeopleViews(scene, sim, labels);
-  const drones = createDroneViews(scene, sim, labels, camera);
+  const assets = createAssetLibrary({ maxInstances: 48, maxResident: 12, envMap: reflection.texture });
+  const structures = createStructureViews(scene, sim, labels, { camera, assets });
+  const people = createPeopleViews(scene, sim, labels, { camera });
+  const drones = createDroneViews(scene, sim, labels, camera, assets);
   const beliefs = createBeliefViews(scene, sim.net, labels);
-  const effects = createEffects(scene, sim, camera, lite);
+  const effects = createEffects(scene, sim, camera, assets, structures.emitterPosition, lite);
   const eyeView = createEyeView(camera, controls, sim, canvas);
   const zone = createZoneView(scene, sim);
   sim.on('terrain', zone.redraw);
 
-  // ---------- lite: frame cap, idle frames, and the frame-rate watchdog ----------
-  // The gate runs at the start of each frame: it lets a frame through at about 30 a second, and only if something has changed (the
-  // simulation moved, the camera moved, the player is at the mouse or keys, an effect is moving), or the idle beat has come round.
-  // A frame it stops does no update and no draw, and its time is carried to the next, so effects and glides keep true time.
-  if (lite) {
-    const touched = () => { inputMs = performance.now(); };
-    for (const type of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup']) addEventListener(type, touched, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => { dog.rest(); wake(); });
-  }
-  function gate() {
-    const now = performance.now();
-    if (!frameDue(now, lastMs)) return false; // the cap: this frame is early
-    const busy = effects.busy() || !!flight || flash > 0 || view.replayT != null || view.mapLoading || !!view.eye || (view.follow && !!view.drone);
-    const still = !moved && sim.state.time === lastTime;
-    if (!needsDraw({ nowMs: now, lastMs, inputMs, still, busy })) { idleSkip = true; return false; }
-    return true;
-  }
-  // From the watchdog: step down one level. 1 hides the scenery (the switch in view.scenery is the player's, and is left alone); 2 paints a smaller map.
+  // From lite's frame-rate watchdog (lite-gate.js): step down one level. 1 hides the scenery (the switch in view.scenery is the player's, and is left alone); 2 paints a smaller map.
   function setLevel(next) {
     if (!lite || next === level) return;
     level = Math.min(Math.max(next, 0), 2);
-    dispatchEvent(new CustomEvent('lite-level', { detail: { level, fps: dog.fps } })); // for anyone who wants to know; the player is told nothing
+    dispatchEvent(new CustomEvent('lite-level', { detail: { level, fps: gate.fps } })); // for anyone who wants to know; the player is told nothing
     if (level >= 2) {
       map.resize(mapSizeFor(true, level));
       if (terrainState.data.geo) refreshMap().catch(() => {});
@@ -285,14 +272,11 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   }
   // Show the live state of the simulation. Replay runs after this and hides what it replaces.
   function update(real) {
-    if (lite) {
-      frameOn = gate();
-      if (!frameOn) { owed += real; return; }
-      real = Math.min(real + owed, 0.1); owed = 0;
-    }
+    real = gate.begin(real); // lite skips a frame when nothing has changed (lite-gate.js)
+    if (real === null) return;
     if (sim.state.conditions !== lit) light(sim.state.conditions);
-    effects.update(real);
     structures.sync(real);
+    effects.update(real);
     people.sync();
     drones.sync(real);
     beliefs.update();
@@ -322,25 +306,20 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   addEventListener('resize', resize);
   resize();
 
-  // After a drawn frame in lite: has the camera moved, and is the frame rate holding up?
-  function afterDraw() {
-    const now = performance.now();
-    camera.position.toArray(pose, 0); controls.target.toArray(pose, 3); pose[6] = camera.zoom; pose[7] = camera.aspect;
-    moved = !sameNumbers(pose, lastPose);
-    [pose, lastPose] = [lastPose, pose];
-    lastTime = sim.state.time;
-    if (idleSkip) dog.rest(); // the gap before this frame was a still scene, not slowness
-    else { const next = dog.frame((now - lastMs) / 1000); if (next !== null) setLevel(next); }
-    idleSkip = false;
-    lastMs = now;
-  }
-
   return {
     // lite: { on, level, setLevel(n): step down to a level by hand, fps: the watchdog's smoothed frame rate }
-    lite: { on: lite, get level() { return level; }, setLevel, get fps() { return dog.fps; } },
-    scene, camera, controls, labels, structures, update, refreshMap, mapPreviews, viewFromAbove, centreOn, keys, northUp, fitLaydown, zoomInOn,
+    lite: { on: lite, get level() { return level; }, setLevel, get fps() { return gate.fps; } },
+    scene, camera, controls, labels, structures, people, assets, update, refreshMap, mapPreviews, viewFromAbove, centreOn, keys, northUp, fitLaydown, zoomInOn,
+    renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, assets: assets.stats() }),
+    inspectAircraft(d) {
+      view.eye = null; flight = null;
+      const distance = u(Math.max(5, d.def.size * 1.8));
+      controls.target.copy(d.pos); camera.position.copy(d.pos).add(new THREE.Vector3(.8, .35, 1).multiplyScalar(distance));
+      controls.update(); view.zoom = camera.position.distanceTo(controls.target);
+    },
     draw() {
-      if (!frameOn) return;
+      if (!gate.on) return;
       if (eyeView.update()) view.zoom = u(20); // from a mast, what is near is drawn true size
       else { controls.update(); view.zoom = camera.position.distanceTo(controls.target); }
       // the haze starts beyond what the camera is looking at, so zoomed right out the map stays clear and only the horizon fades
@@ -348,11 +327,16 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
       shade();
       labels.declutter();
       renderer.render(scene, camera);
-      if (lite) afterDraw();
+      gate.drawn();
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      drones.dispose(); structures.dispose(); people.dispose(); effects.clear(); assets.dispose();
+      reflection.dispose(); controls.dispose(); renderer.dispose(); removeEventListener('resize', resize);
     },
     start(frame) { renderer.setAnimationLoop(frame); },
     clear() { effects.clear(); beliefs.clear(); },
     // While rewinding, the live objects are hidden and the replay view is shown instead.
-    hideLive() { drones.hide(); beliefs.hide(); effects.hide(); structures.hideBeams(); },
+    hideLive() { drones.hide(); beliefs.hide(); effects.hide(); structures.hide(); },
   };
 }

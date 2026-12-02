@@ -1,0 +1,61 @@
+# SAPIENT v2.0 conformance plan
+
+Status: implementation in progress, 24 November 2026. This is a plan, not a compliance claim. The [implementation report](SAPIENT_V2_IMPLEMENTATION.md) records completed work and measured limits. Stages 0 to 7 improve an outbound interface; the separate track below is required for a full node conformance claim.
+
+## Goal and boundary
+
+The first independent registration milestone passed. Dstl v5.2.4 accepted the separate software recorder registration with its observed 500 ms startup and all four statuses, both before and after replay transformation. CI checks this result alongside the original one-wave capture and its known duration failures. The full harness peer test remains open. [Implementation report](SAPIENT_V2_IMPLEMENTATION.md)
+
+Make messages emitted by an optional SAPIENT interface conform more closely to BSI Flex 335 v2.0, then prove the interface against Dstl's test harness. Keep the existing browser simulation, game rules, saved laydowns, replay inputs, message dock and default offline play working as they do now.
+
+The claim should apply to a named interface and version, not to every part of the game. BSI Flex 335 specifies interfaces between nodes; it does not certify the accuracy of sensor, fusion or weapon models. A standards-shaped JSON log is useful for learning but is not a live SAPIENT interface.
+
+References: [BSI Flex 335 v2.0](https://www.bsigroup.com/siteassets/pdf/en/insights-and-media/insights/brochures/bsi-flex-335.pdf), [Dstl v2.0 protobuf files](https://github.com/dstl/SAPIENT-Proto-Files), [Dstl v2 test harness](https://github.com/dstl/BSI-Flex-335-v2-Test-Harness), and the [current implementation](SAPIENT.md).
+
+## Rules that protect the game
+
+1. Do not change `sim/sapient.js` message bodies, simulation decisions or `bus.entries` to satisfy an external consumer. `simulation.js` hashes their JSON into run digests, so even a field rename changes recorded outcomes.
+2. Build a pure, versioned projection from an internal message to a v2.0 message. The projection has no route back into the simulation. It must not affect task delivery, timing, random streams, score or UI state.
+3. Keep external export and any live bridge off by default. A failure in conversion, transport or the test harness must leave the game playable.
+4. Preserve the current Messages tab and its export. Label any new standards-oriented export separately, with its version, scope and limitations.
+5. Do not silently invent precision, certainty, geographic datum or a node capability. Reject or omit an external message when its meaning cannot be mapped honestly.
+
+## Milestones
+
+| Stage | Work | Completion evidence |
+|---|---|---|
+| 0. Freeze behaviour | Record representative deterministic runs covering every node class, real and generated ground, false alarms, lost links, task rejection and the injected fault. Save baseline digests, message counts and UI expectations. | Existing reference runs and focused frontend tests pass unchanged. No output-adapter code is in the simulation update loop. |
+| 1. Correct the claims | Amend `docs/SAPIENT.md` and the README wording to distinguish simulation, protobuf-compatible structure, normative message content and live interoperability. Narrow the previous “10,039 met every rule” statement to the checks actually performed. | Documentation says which interface, version and tests support each claim; it no longer calls taxonomy values wholly free-form. |
+| 2. Map v2.0 semantics | Make a field-by-field matrix for emitted Registration, StatusReport, DetectionReport, Task, TaskAck, Alert, AlertAck and Error. Include required and conditional fields, allowed enums, cross-message relationships, timing, taxonomy and datum. Pin the official v2.0 `.proto` revision used for validation. | Every emitted field has a source, mapping, test and disposition. Unsupported fields and deliberate game-only conventions are recorded. |
+| 3. Add a pure output adapter | Add a small adapter outside `sim/` that accepts a copied internal envelope and produces a v2.0 output or a typed mapping error. Use `sapient_core:<class>` with the exact Table 96 class names. Declare genuine extensions in Registration before emitting them. Map behaviour to Table 97; keep game-only `Approaching` and `Departing` as clearly named metadata if the standard permits it. Handle ambiguous classes as probabilities or omit classification when unsupported. | Official protobuf JSON parsing and semantic checks accept adapted messages. Snapshot tests prove the input object and game digest do not change. |
+| 4. Handle geographic meaning | For real map packs, verify latitude, longitude, altitude and bearing datum against the pack's coordinate fit. Generated ground uses a fictional origin and station-relative height, so block it from an external WGS84 claim until a truthful representation is defined. | Geospatial tests cover real map fixtures, heights, bearings and generated-world rejection. No fictional position is labelled as measured WGS84. |
+| 5. Validate complete message sequences | Capture an untruncated deterministic test stream through a listener, without changing the bounded in-game log. Check every adapted message against official v2.0 protobuf classes and the normative field rules, including taxonomy and cross-message consistency. Test invalid input and conversion errors. | All supported node classes and message types pass; the sole deliberate fault is classified as a fault. Results include the number checked, exclusions and exact proto revision. |
+| 6. Add an optional live output interface | Only if real interoperability is needed: add an authenticated, same-origin, outbound browser-to-backend channel and a backend adapter that serialises official protobuf bytes over TCP with the four-byte little-endian length prefix. Receive registration acknowledgements and errors, and define status, loss and reconnection behaviour. Keep external tasking out of the game. | Disabled by default, with no change to baseline digests. Local end-to-end tests cover framing, reconnect, backpressure and shutdown. Dstl's v2 harness checks supported outbound messages. This stage does not establish full node compliance. |
+| 7. State the supported claim | Publish a versioned conformance report for the optional output interface, with harness results and exceptions. Keep the learning simulation described separately. | The claim is limited to what was tested on the wire; no “fully compliant” wording remains unless every applicable requirement has evidence. |
+
+## Decisions before stage 6
+
+- **Product purpose:** decide whether a file export that other tools can parse is sufficient. If so, stop after stage 5 and do not add a live bridge.
+- **Live time:** the game clock starts at a fixed simulated date and supports pause and fast-forward. A live interface needs a defined UTC content timestamp and synchronised host time. Do not relabel simulated time as live time; decide whether live output runs only at normal speed or is explicitly marked as replay/test traffic.
+- **Security and privacy:** real map positions may identify a site. Limit the bridge to an explicitly chosen local or closed-network destination; verify WebSocket origin and session authorisation, bound queues and message size, and avoid logging sensitive positions by default.
+- **Dependencies:** use generated classes from the pinned Dstl proto files in the bridge/test tooling. Do not add protobuf or network machinery to the browser simulation unless a measured need appears.
+- **Full node compliance:** a SAPIENT sensor, effector or fusion node also has to receive and act on applicable tasks and other messages. The outbound interface above cannot make that claim. If it becomes a product requirement, design a separate opt-in live mode with bidirectional behaviour and test it against the harness. Keep the default game mode independent of it.
+
+## Full node conformance track
+
+This is additional work after stages 0 to 5, not a stronger description of the outbound bridge. Preserve normal game mode. A live mode must allow external messages to affect its simulated nodes, so it cannot promise identical behaviour *while that mode is enabled*.
+
+| Stage | Work | Completion evidence |
+|---|---|---|
+| F0. Define the claim | Select BSI Flex 335 v2.0 and the exact logical component and role to assess. Start with one sensor edge node, then cover every advertised edge-node type and the fusion node separately. Record each applicable normative clause and any capability intentionally not declared. | A reviewable requirements matrix defines what “fully compliant” means for each role. No application-wide claim is made from one passing component. |
+| F1. Build a separate runtime | Run the optional live mode through a service that owns a protocol session and state machine for each logical node. Use generated official protobuf classes, binary `SapientMessage` framing, UUID/ULID rules, UTC content timestamps and synchronised host time. Keep the browser simulation's clock and message bus unchanged in normal mode. | Independent peer tests decode actual TCP traffic; time and framing tests pass; normal mode still works without the service. |
+| F2. Implement the connection lifecycle | For each node, connect, register, wait for RegistrationAck, send initial status, then report or await tasks. Handle rejection and Error messages, periodic status, `GOODBYE`, connection loss, ten-second reconnect attempts and registration after a prolonged outage. Maintain node identity and capabilities consistently. | State-machine tests exercise success, rejection, timeouts, disconnects, reconnect within and after two minutes, and clean shutdown. |
+| F3. Make edge nodes bidirectional | Receive and validate each Task type the node declares. Apply accepted tasks to the *live-mode* simulated sensor or effector, send TaskAck outcomes and status changes, then restore the prior region task after a completed command where required. Reject unsupported or unsafe tasks with a reason. Do not declare `look_at`, mode changes, `Engage` or region control unless that live node actually implements them. | External tasks visibly change the corresponding live-mode behaviour; task acknowledgements and later reports match that behaviour. Default game commands and digests remain unchanged. |
+| F4. Make the fusion node message-led | If claiming fusion-node conformance, receive and acknowledge edge-node registrations, retain their declared capabilities and status, and fuse incoming DetectionReports. Send tasks and fused reports through the interface. Remove direct reads of game-only state, such as magazine counts and instant jammer slewing, from decisions in this mode or replace them with reported state and acknowledged tasks. | Tests show the fusion node functions with an independent test edge node and has no hidden dependency on game object references. |
+| F5. Validate each claimed role | Run Dstl's v2 test harness against the actual live interface, plus clause-by-clause tests for taxonomy, conditional fields, coordinate meanings, sequencing, task behaviour and failure recovery. Interoperate with a second implementation if available. Repeat after every protocol change. | Record harness version, official proto revision, test configuration, pass/fail results, unresolved exceptions and an independent review. Claim conformance only for roles and capabilities with complete evidence. |
+
+BSI Flex 335 specifies the interface, not the physical accuracy of a radar or weapon. Passing Dstl's harness is important evidence, but it does not by itself prove every applicable clause or amount to a formal certification. A full claim for the whole advertised network requires evidence for all of its node roles, not just valid JSON or an outbound TCP stream.
+
+## Regression gate for every implementation stage
+
+Run the focused SAPIENT tests, the complete frontend suite, the deterministic reference runs and their digests, and the backend suite when backend code is touched. Compare message counts and game outcomes before and after. A standards improvement is not accepted if it changes existing play, save/replay behaviour or the default UI. Record any pre-existing test failure separately from regressions introduced by that stage.

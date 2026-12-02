@@ -43,7 +43,8 @@ html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent
 
   /* the controls: a sheet below the top bar once the menu button is pressed. Until then only Start wave, and the warning it can
      raise, are shown, out on the map between the minimap and the map buttons: nothing else on a phone starts the attack. */
-  #hud-top-right { top: var(--top); left: 8px; right: 8px; width: auto; max-height: calc(100vh - var(--top) - 8px); max-height: calc(100dvh - var(--top) - 8px); z-index: 7; overflow-y: auto; }
+  #right-col #hud-top-right { max-height: calc(100vh - var(--top) - 8px); max-height: calc(100dvh - var(--top) - 8px); }
+  #hud-top-right { top: var(--top); left: 8px; right: 8px; width: auto; z-index: 7; overflow-y: auto; }
   #hud-top-right:not(.menu-open) { top: auto; left: max(124px, calc(var(--left) + 48px)); right: 110px; bottom: calc(var(--strip) + var(--tools) + 30px); width: auto; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; overflow: visible; z-index: 2; }
   #hud-top-right:not(.menu-open) > :not(#btn-wave):not(#wire-warning) { display: none; }
   #hud-top-right label { font-size: 14px; padding: 4px 0; }
@@ -77,7 +78,7 @@ html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent
   #hud-bottom-left { display: none; } /* the legend; the same names are on the labels */
 
   /* every other panel opens as a sheet above the strip */
-  #dock, #dock.max, #sandbox, #tuning, #attack-mix, #unit-panel, #tool-picker, #wizard, #wizard-pill {
+  #dock, #dock.max, #sandbox, #tuning, #attack-mix, #unit-panel, #drone-panel, #tool-picker, #wizard, #wizard-pill, #conditions-panel {
     left: var(--left); right: 8px; top: auto; width: auto; max-width: none; z-index: 6;
     bottom: calc(var(--strip) + var(--tools) + 8px); max-height: calc(100vh - var(--strip) - var(--tools) - 70px); max-height: calc(100dvh - var(--strip) - var(--tools) - 70px);
   }

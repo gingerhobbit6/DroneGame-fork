@@ -4,7 +4,7 @@
 // rebuilds the patrol on the same route (sim/patrol.js), so it is only open before the first wave. The working is in patrol-bearers.js.
 
 import { useEffect, useRef, useState } from 'react';
-import { ESCORT_CARRIERS, MAX_ESCORTS, MAX_ESCORT_GAP, MAX_ESCORT_SIDE, MOUNTS, PATROL_TYPES, STRUCTURES } from '../sim/config/index.js';
+import { ESCORT_CARRIERS, MAX_ESCORTS, MAX_ESCORT_GAP, MAX_ESCORT_SIDE, MOUNTS, PATROL_TYPES, STRUCTURES, mountsOf, slotsFor } from '../sim/config/index.js';
 import { FORMATIONS } from '../sim/formation.js';
 import { planOf } from '../sim/patrol.js';
 import { CORRIDOR } from '../sim/route.js';
@@ -16,6 +16,7 @@ import { Movable } from './Movable.jsx';
 import { ICONS, Icon } from './icons.jsx';
 import { useBeside } from './beside.js';
 import { NumberInput } from './NumberInput.jsx';
+import { VehicleLoadout, firstLoadout } from './VehicleLoadout.jsx';
 import { DEFAULT_SPACING, VEHICLE_SHAPES, bearers, carryProblem, fill, giveTo, overPack, packLeft, relay, takeOff, typeProblem } from './patrol-bearers.js';
 
 // A slider that shows its value while it is dragged and commits when it is let go (the browser's change event, as NumberInput uses):
@@ -68,13 +69,14 @@ function Bearer({ b, plan, left, locked, change }) {
     <div className="pp-bearer-panel" id="pp-selected">
       <div>
         <b>{b.name}</b>
-        <ul className="pp-slots">
+        {b.kind === 'vehicle' ? <VehicleLoadout vehicle={b.vehicle} mounts={b.mounts} disabled={locked} labelPrefix={b.name}
+          onChange={mounts => change('mounts', b, mounts)} /> : <ul className="pp-slots">
           {Array.from({ length: b.slots }, (_, k) => (
             <li key={k} className={b.systems[k] ? 'filled' : ''}>
               {b.systems[k] ? <>{STRUCTURES[b.systems[k]].name}{!locked && (b.kind === 'soldier' || b.systems.length > 1) && <button type="button" data-take-off={k} aria-label={`Take the ${STRUCTURES[b.systems[k]].name} off ${b.name}`} onClick={() => change(takeOff, b, k)}>Take off</button>}</> : 'Room for a system'}
             </li>
           ))}
-        </ul>
+        </ul>}
         {b.kind === 'vehicle' && !locked && (
           <div className="pp-row">
             <label>Ahead <NumberInput id="pp-gap" aria-label="Metres ahead of the middle (behind if negative)" value={b.along} min={-MAX_ESCORT_GAP} max={MAX_ESCORT_GAP} step={5} onCommit={(v) => change('place', b, { gap: Math.round(v) })} /> m</label>
@@ -115,7 +117,18 @@ export function PatrolPlanner({ patrol, locked, onClose }) {
   const change = (what, b, arg) => {
     if (what === 'remove') { setSelected(null); return apply(column.filter((_, at) => at !== b.index), plan, `${b.name} is off the patrol`); }
     if (what === 'place') return apply(column.map((e, at) => (at === b.index ? { ...e, ...arg } : e)));
-    const next = what(column, b, arg);
+    if (what === 'mounts') {
+      if (!arg.length) { game.toast('Keep equipment on the vehicle or take the vehicle off'); return false; }
+      return apply(column.map((entry, at) => {
+        if (at !== b.index) return entry;
+        const { system, also, ...row } = entry;
+        return { ...row, mounts: arg.map(mount => {
+          const old = mountsOf(entry).find(value => value.slot === mount.slot && value.system === mount.system);
+          return old ?? { ...mount, ...(left?.settings?.[mount.system] ? { settings: { ...left.settings[mount.system] } } : {}) };
+        }) };
+      }));
+    }
+    const next = what === giveTo ? giveTo(column, b, arg, left?.settings?.[arg]) : what(column, b, arg);
     return apply(next, plan, what === giveTo ? `${b.name} carries the ${STRUCTURES[arg].name}` : 'Taken off');
   };
   const setPlan = (edit, keepShape = shape) => {
@@ -130,9 +143,10 @@ export function PatrolPlanner({ patrol, locked, onClose }) {
     apply(next, plan, `Filled from your pack${spare ? `: ${spare} system${spare > 1 ? 's' : ''} could not be carried and stay in the pack` : ''}`);
   };
   const addVehicle = (v) => {
-    const first = Object.keys(MOUNTS).find((id) => !typeProblem(plan.type, id) && !carryProblem({ kind: 'vehicle', vehicle: v, systems: [], slots: 3 }, id) && (!left || (left.systems[id] ?? 0) > 0));
+    const first = Object.keys(MOUNTS).find((id) => !typeProblem(plan.type, id) && !carryProblem({ kind: 'vehicle', vehicle: v, systems: [], slots: slotsFor(v).length }, id) && (!left || (left.systems[id] ?? 0) > 0));
     if (!first) { game.toast(`Nothing left in your pack that a ${ESCORT_CARRIERS[v].name} can carry`); return; }
-    if (apply(relay([...column, { vehicle: v, system: first, gap: 0, side: 0 }], plan, soldiers, shape), plan, `${ESCORT_CARRIERS[v].name} added with the ${STRUCTURES[first].name}: change it below`)) setSelected(`v${column.length}`);
+    const mounts = firstLoadout(v, left?.systems, first).map(mount => ({ ...mount, ...(left?.settings?.[mount.system] ? { settings: { ...left.settings[mount.system] } } : {}) }));
+    if (apply(relay([...column, { vehicle: v, mounts, gap: 0, side: 0 }], plan, soldiers, shape), plan, `${ESCORT_CARRIERS[v].name} added with the ${STRUCTURES[first].name}: change it below`)) setSelected(`v${column.length}`);
   };
   const type = PATROL_TYPES[plan.type], vehicles = column.filter((e) => e.vehicle !== 'foot').length;
 
@@ -154,7 +168,7 @@ export function PatrolPlanner({ patrol, locked, onClose }) {
         <label>Spacing <Slider id="pp-spacing" min={type.spacing[0]} max={type.spacing[1]} step={1} value={plan.spacing} unit="m" disabled={locked} onCommit={(v) => setPlan({ spacing: v })} /> between {plan.type === 'mounted' ? 'vehicles' : 'soldiers'}</label>
         <label>Corridor <NumberInput id="pp-width" aria-label="Corridor width in metres" value={plan.width} min={CORRIDOR.min} max={CORRIDOR.max} step={10} disabled={locked} onCommit={(v) => setPlan({ width: Math.round(v) })} /> m</label>
       </div>
-      <p className="muted">{plan.type === 'mounted' ? `${soldiers} soldiers ride in the vehicles, which drive the route. Each vehicle carries up to 3 systems, one heavy at most; a THeMIS takes light ones, a Hilux medium ones too.` : `${soldiers} soldiers walk the route. Each can carry 2 hand-held systems, and a THeMIS walks beside them with light ones. Anything bigger needs a mounted patrol, so it is greyed out.`} Weapons halt the patrol to fire.</p>
+      <p className="muted">{plan.type === 'mounted' ? `${soldiers} soldiers ride in the vehicles, which drive the route. Each vehicle has named equipment positions. Large installations reserve neighbouring positions; compact sensors use smaller mounts.` : `${soldiers} soldiers walk the route. Each can carry 2 hand-held systems, and a THeMIS walks beside them with light equipment in its named positions. Anything bigger needs a mounted patrol, so it is greyed out.`} Weapons halt the patrol to fire.</p>
       <div className="pp-wrap"><Formation list={list} plan={plan} selected={selected} onSelect={setSelected} /></div>
       {!locked && (
         <div className="pp-row">

@@ -12,6 +12,7 @@ import { blastInAir, blastOnGround, blastOnSite } from './people.js';
 import { launchDistance, launchPoint } from './attack-area.js';
 import { logEnd, logLaunch } from './flight-log.js';
 import { patrolThere, spotterGoal } from './hunt.js';
+import { moveTraffic, trafficIncident } from './traffic-flight.js';
 
 const _v = new Vector3();
 const SPOTTER_CLEARANCE = 30; // metres
@@ -76,7 +77,7 @@ export function damageDrone(w, d, amount, by, src) {
   if (d.dead) return;
   d.hp -= amount;
   if (d.hp <= 0) {
-    recordKill(w, d, by, src);
+    if (d.traffic) trafficIncident(w, d, by); else recordKill(w, d, by, src);
     w.emit('explosion', { pos: d.pos, r: u(80), color: 0xffcc66 });
     removeDrone(w, d);
   }
@@ -252,15 +253,16 @@ export function updateDrones(w, dt) {
   for (let i = w.drones.length - 1; i >= 0; i--) {
     const d = w.drones[i];
     d.detected = w.net.isTracked(d);
-    const slow = applyJamming(w, d, dt, jammers);
+    const slow = d.traffic ? 1 : applyJamming(w, d, dt, jammers);
     if (slow === null) continue;
 
     const px = d.pos.x, py = d.pos.y, pz = d.pos.z;
     const spd = u(d.def.speed) * slow * dt;
-    if (!(d.def.role === 'spotter' ? moveSpotter(w, d, spd, dt) : moveStrike(w, d, spd, dt))) continue;
+    if (d.traffic) { if (!moveTraffic(w, d, dt)) { removeDrone(w, d); continue; } }
+    else if (!(d.def.role === 'spotter' ? moveSpotter(w, d, spd, dt) : moveStrike(w, d, spd, dt))) continue;
     const dx = d.pos.x - px, dz = d.pos.z - pz;
     if (dt > 0) d.vel.set(dx, d.pos.y - py, dz).divideScalar(dt);
     if (dx || dz) d.heading = Math.atan2(dx, dz);
-    if (d.def.bank) d.bank += ((d.mode === 'orbit' ? d.def.bank : 0) - d.bank) * Math.min(1, dt * 2); // fixed-wing banks into its orbit
+    if (d.def.bank && !d.traffic) d.bank += ((d.mode === 'orbit' ? d.def.bank : 0) - d.bank) * Math.min(1, dt * 2); // fixed-wing banks into its orbit
   }
 }

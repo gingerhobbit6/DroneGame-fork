@@ -1,0 +1,16 @@
+.controls { position: absolute; left: 50%; bottom: 23px; transform: translateX(-50%); display: flex; gap: 19px; align-items: center; padding: 8px 10px; border: 1px solid #c3c4b8; border-radius: 5px; background: #efede7ed; box-shadow: 0 6px 20px #252d1e0a; }
+.control-group { display: flex; gap: 3px; }
+.control-group + .control-group { border-left: 1px solid #d0d1c7; padding-left: 16px; }
+.controls button { padding: 10px 12px; border: 0; border-radius: 3px; background: transparent; color: #555b4e; font-size: 11px; white-space: nowrap; cursor: pointer; transition: color .16s, background .16s; }
+.controls button:hover { background: #dcdfd4; color: #23351c; }
+.controls button[aria-pressed='true'] { color: #fff; background: #3d5238; }
+.controls button:disabled { opacity: .45; cursor: wait; }
+.toggle-dot { display: inline-block; width: 5px; height: 5px; margin: 0 6px 1px 0; border: 1px solid currentColor; border-radius: 50%; }
+[aria-pressed='true'] .toggle-dot { background: currentColor; }
+@media (max-width: 1150px) { .controls { bottom: 57px; } }
+@media (max-width: 520px) {
+  .controls { bottom: 57px; gap: 6px; padding: 7px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 32px); }
+  .controls button { padding: 10px 9px; font-size: 10px; min-height: 38px; }
+  .control-group + .control-group { padding-left: 0; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .controls button { transition: none; } }

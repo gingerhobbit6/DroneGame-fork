@@ -11,6 +11,9 @@ import { TRUE_UNIT, drawnUnit } from './system-parts.js';
 import { groundU } from './terrain-view.js';
 import { view } from './view.js';
 import { wideLines } from './wide-lines.js';
+import { SYSTEM_UNIT_M } from '../sim/config/index.js';
+import { PROJECTILE_MODEL_IDS } from '../asset-preview/catalogue-projectiles.js';
+import { createModelVisual } from './model-visual.js';
 
 const missileGeo = new THREE.ConeGeometry(0.35, 1.8, 8).rotateX(Math.PI / 2);
 const missileMat = new THREE.MeshBasicMaterial({ color: 0xffffff }), interceptorMat = new THREE.MeshBasicMaterial({ color: 0xffcdd2 });
@@ -43,7 +46,7 @@ const rnd = (s) => (Math.random() * 2 - 1) * s;
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color(), _w = new THREE.Color();
 
 // lite: the weak-machine look: smaller pools, fewer puffs for each effect, sparser trails, no debris and shorter lives. Off, nothing changes.
-export function createEffects(scene, sim, camera, lite = false) {
+export function createEffects(scene, sim, camera, assets, emitterPosition = () => false, lite = false) {
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; // short effects and no debris
   const life = calm ? 0.4 : lite ? 0.7 : 1;
   const share = particleShare(lite), n$ = (n) => spawnCount(n, lite); // how many puffs of n
@@ -93,14 +96,17 @@ export function createEffects(scene, sim, camera, lite = false) {
     const kind = m.def.kind, gun = kind === 'gun', from = new THREE.Vector3();
     let best = null, bd = m.vel.lengthSq(); // its launcher is the nearest of its kind within a second's flight
     for (const s of sim.structures) if (s.def === m.def && s.pos.distanceToSquared(m.pos) < bd) { bd = s.pos.distanceToSquared(m.pos); best = s; }
-    if (best) muzzle(best, from); else from.copy(m.pos);
+    if (best) { if (!emitterPosition(best, from)) muzzle(best, from); } else from.copy(m.pos);
     const st = { gun, smoky: !gun && kind !== 'interceptor', from, last: from.clone(), mesh: null, seen: 0 }, g = grow(from);
     if (gun) glow.spawn(LOOK.muzzle, from.x, from.y, from.z, 0, 0, 0, g);
     else if (st.smoky) {
       glow.spawn(LOOK.launchFlash, from.x, from.y, from.z, 0, 0, 0, g);
       for (let i = 0; i < n$(6); i++) smoke.spawn(LOOK.launch, from.x, from.y, from.z, rnd(u(8)), Math.random() * u(2), rnd(u(8)), g);
     }
-    if (!gun) { st.mesh = new THREE.Mesh(missileGeo, st.smoky ? missileMat : interceptorMat); scene.add(st.mesh); }
+    if (!gun) {
+      st.mesh = new THREE.Mesh(missileGeo, st.smoky ? missileMat : interceptorMat); scene.add(st.mesh);
+      st.detail = createModelVisual(scene, assets);
+    }
     return st;
   }
   // A puff every few metres along the path flown since the last one.
@@ -111,9 +117,9 @@ export function createEffects(scene, sim, camera, lite = false) {
     _v.setLength(step);
     for (let i = 0; i < n; i++) { st.last.add(_v); smoke.spawn(LOOK.trail, st.last.x, st.last.y, st.last.z, rnd(u(1)), rnd(u(1)), rnd(u(1)), g); }
   }
-  const drop = (st, key) => { if (st.mesh) scene.remove(st.mesh); shots.delete(key); };
+  const drop = (st, key) => { st.detail?.dispose(); if (st.mesh) scene.remove(st.mesh); shots.delete(key); };
   const sweep = (st, key) => { if (st.seen !== frame) drop(st, key); };
-  const hideMesh = (st) => { if (st.mesh) st.mesh.visible = false; };
+  const hideMesh = (st) => { st.detail?.release(); if (st.mesh) st.mesh.visible = false; };
 
   sim.on('explosion', ({ pos, r, color }) => {
     const round = shots.get(pos), ground = groundU(pos.x, pos.z), low = pos.y - ground < u(15) || color === STRIKE;
@@ -157,6 +163,13 @@ export function createEffects(scene, sim, camera, lite = false) {
       st.mesh.scale.setScalar((st.smoky ? 1 : 0.6) * unit); // true size up close
       st.mesh.position.copy(m.pos);
       st.mesh.lookAt(_v.copy(m.pos).add(m.vel));
+      const detail = st.detail.sync({ id: PROJECTILE_MODEL_IDS[m.def.id], position: m.pos, camera, scale: unit / SYSTEM_UNIT_M,
+        enabled: view.replayT == null, seconds: real });
+      if (detail) {
+        st.mesh.visible = false;
+        detail.root.scale.setScalar(unit / SYSTEM_UNIT_M);
+        detail.root.position.copy(m.pos); detail.root.quaternion.copy(st.mesh.quaternion);
+      }
       if (st.smoky) trail(st, m, unit / TRUE_UNIT);
     }
     tracer.show(n);

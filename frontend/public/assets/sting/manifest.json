@@ -1,0 +1,28 @@
+{
+  "name": "Wild Hornets STING visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 5364,
+  "meshes": 14,
+  "bytes": 3422112,
+  "rotors": {
+    "rotor_1": "Z",
+    "rotor_2": "Z",
+    "rotor_3": "Z",
+    "rotor_4": "Z"
+  },
+  "dimensions": {
+    "span": 0.6574612855911255,
+    "length": 0.6601912975311279,
+    "height": 0.5890357494354248
+  },
+  "configuration": "Axial quad-rotor interpretation of the manufacturer photograph with short stabilisers and nose sleeve. Approximately 0.6 m body; all physical dimensions are unverified art estimates.",
+  "references": [
+    "https://wildhornets.com/en/sting-interceptor"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

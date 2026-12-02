@@ -3,7 +3,7 @@ import { extname, join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // The browser only ever talks to one origin, so the backend needs no CORS.
-const proxy = { '/api': 'http://127.0.0.1:8200' };
+const proxy = { '/api': { target: 'http://127.0.0.1:8200', ws: true } };
 
 const TYPES = { '.json': 'application/json', '.sgmap': 'application/octet-stream' };
 
@@ -47,6 +47,7 @@ const demoMaps = () => ({
 const watch = { ignored: ['**/tools/**', '**/demo-maps/**', '**/demo-maps-retired/**', '**/dist-demo/**', '**/Bombadil-Demo/**', '**/docs/**', '**/.claude/**'] };
 
 export default defineConfig(({ mode }) => ({
+  build: { rollupOptions: { input: { game: 'index.html', apache: 'apache.html', drones: 'drones.html', people: 'people.html' } } },
   server: { host: '127.0.0.1', port: 5199, strictPort: true, proxy, watch },
   preview: { host: '127.0.0.1', port: 5199, strictPort: true, proxy },
   ...(mode === 'demo' ? { base: './', plugins: [demoMaps()], build: { outDir: 'dist-demo', emptyOutDir: true, rollupOptions: { input: resolve('demo.html') } } } : {}),

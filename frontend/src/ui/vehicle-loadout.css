@@ -1,0 +1,12 @@
+.vehicle-loadout { min-width: 0; width: 100%; box-sizing: border-box; margin: 8px 0; padding: 9px; border: 1px solid #405368; border-radius: 5px; }
+.vehicle-loadout legend { padding: 0 5px; color: #dce6ef; font-size: 11px; }
+.vehicle-loadout .muted { margin: 2px 0 8px; }
+.vehicle-loadout .vehicle-slot { display: grid; gap: 4px; margin: 8px 0; color: #cbd7e4; font-size: 11px; }
+.vehicle-loadout .vehicle-slot select { width: 100%; min-width: 0; font-size: 11px; }
+.vehicle-loadout-error { margin: 7px 0 0; color: #ffbf80; font-size: 11px; }
+.carrier-members { display: grid; gap: 5px; margin: 8px 0; }
+.carrier-members button { text-align: left; }
+.patrol-column .people-list > li { flex-wrap: wrap; }
+.patrol-column .vehicle-loadout { flex-basis: 100%; }
+.pick-card.vehicle-pick { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.vehicle-pick .vehicle-products { display: grid; gap: 3px; color: #b9c7dc; font-size: 11px; overflow-wrap: anywhere; }

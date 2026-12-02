@@ -1,0 +1,31 @@
+{
+  "name": "ZVOOK parabolic listening station visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 7568,
+  "meshes": 12,
+  "bytes": 3490292,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.815000057220459,
+    "height": 2.6050000190734863
+  },
+  "configuration": "Paired dish exteriors and weatherproof enclosure based on ZVOOK's photograph in the Ukrainian government Incredible Tech catalogue, page 43. Approximate dish size and angles; compact inspection stand replaces the photographed building pole.",
+  "references": [
+    "https://www.zvook.tech/en",
+    "https://storage.thedigital.gov.ua/files/5/d5/7db5c44820f426100e612c320e39cd52.pdf",
+    "https://incredibletech.org/defensetech/acoustic-sensors"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "mast"
+  }
+}

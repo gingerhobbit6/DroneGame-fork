@@ -1,0 +1,24 @@
+{
+  "name": "Frankenburg Mark I visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 4476,
+  "meshes": 6,
+  "bytes": 3480892,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.1296105831861496,
+    "length": 0.6549999713897705,
+    "height": 0.1296105831861496
+  },
+  "configuration": "Manufacturer 0.65 m length; diameter, fin span and surface detail estimated from current Mark I product illustration. No engineering internals.",
+  "references": [
+    "https://frankenburg.tech/missile-systems/",
+    "https://frankenburg.tech/media-assets/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

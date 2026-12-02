@@ -1,0 +1,24 @@
+{
+  "name": "Thales Starstreak exterior visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 6108,
+  "meshes": 5,
+  "bytes": 3600004,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.25200000405311584,
+    "length": 1.4019999504089355,
+    "height": 0.25200000405311584
+  },
+  "configuration": "Approximate 1.4 m full-round exterior with three visible closed dart shapes and carrier. Internal exhibit detail omitted; no separation animation or terminal dart model.",
+  "references": [
+    "https://www.gichd.org/fileadmin/uploads/gichd/Publications/GICHD_Explosive_Ordnance_Guide_for_Ukraine_2022_v18.pdf",
+    "https://www.army.mod.uk/learn-and-explore/equipment/artillery-and-air-defence/starstreak-high-velocity-missile/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Squarehead Discovair G2+ visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 7792,
+  "meshes": 11,
+  "bytes": 3775876,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.8359641432762146,
+    "height": 1.3819999694824219
+  },
+  "configuration": "Photographed six-sided acoustic array with microphone ports, centre camera and ribbed rear casting. Shown horizontally for the manufacturer's hemispheric mode. Port pattern and dimensions are approximate.",
+  "references": [
+    "https://www.sqhead.com/defense",
+    "https://www.sqhead.com/drone-detection",
+    "https://images.squarespace-cdn.com/content/v1/63bec14f17eaec47e039c5aa/409b6a39-efeb-48cb-9f8b-6616beab3a15/array-in-arms.jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Gerbera visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 7068,
+  "meshes": 9,
+  "bytes": 3812884,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 2.5,
+    "length": 2.375,
+    "height": 0.5429999828338623
+  },
+  "configuration": "White 2024 foam airframe, taped edges and single centre fin; approximate scale.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/uav/329",
+    "https://gur.gov.ua/content/herbery-z-fanery-ta-inozemnoi-elektroniky-detali-budovy-cherhovoho-rosiiskoho-drona.html",
+    "https://www.pravda.com.ua/eng/news/2024/11/18/7485102/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

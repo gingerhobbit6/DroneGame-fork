@@ -1,0 +1,24 @@
+{
+  "name": "MBDA CAMM visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "projectile",
+  "triangles": 7592,
+  "meshes": 8,
+  "bytes": 3424048,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.32760047912597656,
+    "length": 3.202000141143799,
+    "height": 0.32760047912597656
+  },
+  "configuration": "Standard 3.2 m by 166 mm CAMM, deployed tail fins. Fin span and surface detail estimated from MBDA photographs; not CAMM-ER.",
+  "references": [
+    "https://www.mbda-systems.com/products/force-protection/camm-family/camm",
+    "https://www.mbda-systems.com/sites/mbda/files/2024-06/2023%20CAMM%20datasheet.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

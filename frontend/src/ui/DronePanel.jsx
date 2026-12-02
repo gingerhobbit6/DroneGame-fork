@@ -7,9 +7,10 @@ import { hereU } from '../sim/units.js';
 import { hex, km, useGame, useTick } from './hooks.js';
 import { view } from '../render/view.js';
 import { Movable } from './Movable.jsx';
+import { ModelLink } from './ModelLink.jsx';
 
 const M = WORLD.metresPerUnit;
-const MODES = { approach: 'Flying in', orbit: 'Orbiting on station', egress: 'Leaving after its time on station', home: 'Link lost: turning for home' };
+const MODES = { approach: 'Flying in', orbit: 'Orbiting on station', egress: 'Leaving after its time on station', home: 'Link lost: turning for home', transit: 'Following its transit route' };
 const ENDS = { killed: 'Destroyed', leaked: 'Hit its target', struck: 'Hit a deployed system', left: 'Left the area', missed: 'Struck where the patrol had been' };
 const compass = (deg) => `${String(Math.round(((deg % 360) + 360) % 360) % 360).padStart(3, '0')}°`;
 
@@ -36,25 +37,29 @@ function DroneCard({ d, game, centre }) {
   const speed = Math.hypot(d.vel.x, d.vel.z) * M;
   const off = { x: d.pos.x - centre.x, z: d.pos.z - centre.z };
   const following = view.follow && !d.dead;
+  const subject = d.traffic ? 'aircraft' : 'drone';
   return (
-    <Movable id="drone-panel" title="Selected drone" role="region" aria-label={`Selected drone: ${def.name}`}>
+    <Movable id="drone-panel" title={`Selected ${subject}`} role="region" aria-label={`Selected ${subject}: ${def.name}`}>
       <div className="up-head" style={{ borderLeftColor: hex(def.color) }}>
         <b>{def.name}</b>
-        {!d.dead && <button className="up-eye" aria-pressed={following} title="Keep this drone in the middle of the view" onClick={() => { view.follow = !following; game.bump(); }}>{following ? 'Stop following' : 'Follow'}</button>}
-        <button aria-label="Close the drone panel" title="Close (Esc)" onClick={() => game.selectDrone(null)}>×</button>
+        {!d.dead && <button className="up-eye" aria-pressed={following} title="Keep this aircraft in the middle of the view" onClick={() => { view.follow = !following; game.bump(); }}>{following ? 'Stop following' : 'Follow'}</button>}
+        <button aria-label={d.traffic ? 'Close the aircraft panel' : 'Close the drone panel'} title="Close (Esc)" onClick={() => game.selectDrone(null)}>×</button>
       </div>
+      <ModelLink id={d.type} />
       <Row label="Status">{statusOf(d)}</Row>
       <Row label="Tracked">{d.track ? `Yes, as ${d.track.short}` : d.dead ? '–' : 'No: no sensor has it'}</Row>
-      <Row label="Type">{def.airframe} · {def.role === 'spotter' ? 'reconnaissance' : 'strike'}</Row>
-      <Row label="Speed">{Math.round(speed)} m/s ({Math.round(speed * 3.6)} km/h)<span className="muted">Cruises at {def.speed} m/s</span></Row>
+      <Row label="Type">{def.airframe} · {d.traffic ? d.traffic.category : def.role === 'spotter' ? 'reconnaissance' : 'strike'}</Row>
+      {d.traffic && <Row label="Scenario role">{d.allegiance} · {d.traffic.clearance ? 'authorised transit' : 'uncontrolled movement'}<span className="muted">Truth overlay. Sensor classification may differ.</span></Row>}
+      <Row label="Speed">{Math.round(speed)} m/s ({Math.round(speed * 3.6)} km/h)<span className="muted">Cruises at {Math.round(def.speed * 10) / 10} m/s</span></Row>
       <Row label="Height">{Math.round((d.pos.y - hereU(d.pos.x, d.pos.z)) * M)} m above the ground</Row>
       <Row label="From site">{km(Math.hypot(off.x, off.z) * M)}, bearing {compass((Math.atan2(off.x, -off.z) * 180) / Math.PI)}<span className="muted">Heading {compass(180 - (d.heading * 180) / Math.PI)}</span></Row>
-      <Row label="Warhead">{def.warhead ? `${def.warhead} kg` : 'None: it carries a camera'}</Row>
+      <Row label="Warhead">{def.warhead ? `${def.warhead} kg` : d.traffic ? 'None modelled for this transit' : 'None: it carries a camera'}</Row>
       <Row label="Health">{Math.max(Math.ceil(d.hp), 0)} / {def.hp}</Row>
       <Row label="Radio links">{linksOf(def)}<span className="muted">Resists jamming {Math.round(d.jamResist * 100)}%</span></Row>
       <Row label="Evasion">{d.evade.toFixed(2)}<span className="muted">1.00 is easy to hit</span></Row>
       <Row label="Cost">{money(def.cost)}</Row>
       {def.published && <Row label="Published">{def.published}</Row>}
+      {def.speedRef && <Row label="Speed reference">{def.speedRef.basis}</Row>}
     </Movable>
   );
 }

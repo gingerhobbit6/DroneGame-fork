@@ -13,6 +13,7 @@ import { hexCss, setText } from './labels.js';
 import { view } from './view.js';
 import { civilianParts, soldierParts } from './figures.js';
 import { REST, STEP, idleTurn, partMatrices, placeParts, pose } from './poses.js';
+import { createSoldierDetail } from './soldier-detail.js';
 import { asSymbol, echelonFor, setSymbol, symbolScale, symbolSprite } from './symbols.js';
 import { TRUE_UNIT, drawnUnit } from './system-parts.js';
 
@@ -36,7 +37,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // only the part of an instance buffer in use goes to the GPU
 const flush = (attr, n) => { if (!attr) return; attr.clearUpdateRanges(); attr.addUpdateRange(0, n * attr.itemSize); attr.needsUpdate = true; };
 
-export function createPeopleViews(scene, sim, labels) {
+export function createPeopleViews(scene, sim, labels, { camera, loadSoldier } = {}) {
   const instanced = (geo, mat, n) => {
     const mesh = new THREE.InstancedMesh(geo, mat, n);
     mesh.count = 0; mesh.frustumCulled = false; // it spans the whole site
@@ -74,6 +75,9 @@ export function createPeopleViews(scene, sim, labels) {
   const m4 = new THREE.Matrix4(), root = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
   const UP = new THREE.Vector3(0, 1, 0), FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   const P = new Float32Array(13), mats = partMatrices();
+  const detail = createSoldierDetail(scene, { capacity: CAPACITY, load: loadSoldier });
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  let disposed = false;
 
   // counts: how many were down in each group at the moment being reviewed, or null for now.
   function rebuild(counts) {
@@ -130,7 +134,11 @@ export function createPeopleViews(scene, sim, labels) {
 
   function place(role, slot, pose) {
     placeParts(mats, role, root, pose);
-    for (const { mesh, joint, per } of parts[role]) for (let k = 0; k < per; k++) mesh.setMatrixAt(slot * per + k, joint === 'torso' ? mats.torso : mats[joint][k]);
+    const detailed = role === 'military' && detail.contains(slot);
+    if (detailed) detail.place(slot, mats, looks.military);
+    for (const { mesh, joint, per } of parts[role]) for (let k = 0; k < per; k++) {
+      mesh.setMatrixAt(slot * per + k, detailed ? hidden : joint === 'torso' ? mats.torso : mats[joint][k]);
+    }
   }
 
   // How a group in the open is moving, from where the simulation has put it, and how far into cover it is.
@@ -152,7 +160,7 @@ export function createPeopleViews(scene, sim, labels) {
     m.walk = Math.min(speed / 1.2, 1);
     m.step += (2 * Math.PI * Math.min(speed, PACE) * dt) / STEP;
     // a group on the move keeps walking: the simulation is moving it
-    const threat = speed < WALKING && sim.drones.some((d) => !d.dead && hdist(d.pos, g) < u(COVER_RANGE));
+    const threat = speed < WALKING && sim.drones.some((d) => !d.dead && !d.neutral && !d.traffic && hdist(d.pos, g) < u(COVER_RANGE));
     m.cover = clamp(m.cover + (threat ? dt : -dt) / (EASE + SPREAD), 0, 1);
     return m;
   }
@@ -181,6 +189,7 @@ export function createPeopleViews(scene, sim, labels) {
       }
     }
     if (wrote) for (const mesh of near) { flush(mesh.instanceMatrix, mesh.count); if (all) flush(mesh.instanceColor, mesh.count); }
+    detail.flush();
   }
 
   function label(g, down) {
@@ -193,14 +202,16 @@ export function createPeopleViews(scene, sim, labels) {
   // the patrol walking changes the key every step, but not the layout: who is drawn in which slot, and who is down
   let shown = null, layout = '', farShown = null, nearShown = null, last = performance.now() / 1000, frame = 0;
   function sync() {
+    if (disposed) return;
     const counts = view.replayCasualties;
     const key = `${sim.peopleRev()}|${counts}`;
     if (key !== shown) { shown = key; rebuild(counts); }
     const t = performance.now() / 1000, dt = clamp(t - last, 0, 0.1), close = view.zoom < NEAR;
+    const detailChanged = detail.select(placed.military, drawn.military, camera?.position, close && view.soldierDetail !== false, !!view.soldierManpacks);
     last = t;
     for (const mesh of far) mesh.visible = !close;
     for (const mesh of near) mesh.visible = close;
-    if (close) { writeNear(t, dt, nearShown !== layout); nearShown = layout; }
+    if (close) { writeNear(t, dt, nearShown !== layout || detailChanged); nearShown = layout; }
     else { nearShown = null; if (farShown !== shown) { farShown = shown; writeFar(); } }
     const live = new Set(sim.people);
     for (const [g, tag] of tags) if (!live.has(g)) { tag.remove(); tags.delete(g); }
@@ -218,5 +229,15 @@ export function createPeopleViews(scene, sim, labels) {
     }
   }
 
-  return { sync };
+  return {
+    sync, getDetailStats: detail.getStats,
+    dispose() {
+      if (disposed) return;
+      disposed = true; detail.dispose();
+      for (const mesh of [...far, ...near, bunkers]) { scene.remove(mesh); mesh.dispose(); }
+      new Set([...Object.values(civ), ...Object.values(sol), bunkers.geometry]).forEach(geometry => geometry.dispose());
+      clothed.dispose(); bunkers.material.dispose();
+      tags.forEach(tag => tag.remove()); tags.clear();
+    },
+  };
 }

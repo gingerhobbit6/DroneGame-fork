@@ -13,8 +13,10 @@ import { RunStats } from './RunStats.jsx';
 import { useGame, useTick } from './hooks.js';
 import { WorldPicker } from './WorldPicker.jsx';
 import { ConditionsPicker } from './ConditionsPicker.jsx';
+import { AirTrafficPicker } from './AirTrafficPicker.jsx';
 import { PackPicker } from './account/PackPicker.jsx';
 import { Movable } from './Movable.jsx';
+import { ModelCatalogueLink } from './ModelLink.jsx';
 import { DemoResult } from '../demo/DemoResult.jsx';
 import { DemoStart } from '../demo/DemoStart.jsx';
 
@@ -58,6 +60,7 @@ function StartCard({ openDock }) {
       <WorldPicker wantReal={wantReal} onWantReal={setWantReal} onWorld={setRealWorld} guiding={onSiteStep} onStopGuiding={() => setGuiding(false)} />
       <PackPicker />
       <div className="start-conditions"><ConditionsPicker id="start-conditions" /></div>
+      <div className="start-conditions"><AirTrafficPicker compact id="start-airspace" /></div>
       <details className="seeds">
         <summary>Advanced: scenario and terrain seeds</summary>
         <div className="seed-row">
@@ -72,6 +75,7 @@ function StartCard({ openDock }) {
         <p className="muted seed-note">The same scenario seed and laydown give the same attack every time. The terrain seed changes the ground (hills, woods, power lines) without changing the attack.</p>
       </details>
       <div className="start-actions">
+        <ModelCatalogueLink />
         <button id="btn-guide" className="wz-go" disabled={onSiteStep && notChosen} onClick={guide}>{!onSiteStep ? 'Guide me through it' : notChosen ? 'Needs a ready map first' : 'Defend here and carry on'}</button>
         <button id="btn-deploy" disabled={notChosen} onClick={deploy}>{notChosen ? 'Choose where to defend' : 'I know the game, just deploy'}</button>
         {openDock && <button id="btn-load-saved" className="quiet" disabled={notChosen} onClick={() => { if (deploy()) openDock('saved'); }}>Load a saved laydown</button>}

@@ -3,14 +3,17 @@
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, StringConstraints, field_validator, model_validator
+
+from app.traffic_schemas import SavedTraffic
+from app.vehicle_mounts import MAX_VEHICLE_MOUNTS, carrier_identifier, legacy_mounts, validate_carrier_groups, validate_legacy_fit, validate_loadout, validate_panel_value
 
 # Names the game uses. A test compares these with the frontend's config, so they cannot drift apart.
 SystemId = Literal[
     "radar", "radar_s", "radar_a400", "radar_a800", "radar_giraffe", "radar_l", "rf", "rf_s", "rf_elysion", "rf_airfence", "rf_l", "camera", "camera_s", "camera_l", "acoustic", "acoustic_s", "acoustic_l",
     "jammer", "jammer_s", "jammer_l", "jammer_auds", "jammer_neo", "jammer_jupiter", "jammer_sf", "jammer_mk4", "jammer_skywiper", "jammer_kvertus", "jammer_dgmk3", "jammer_dgtac", "interceptor", "interceptor_s", "interceptor_l", "interceptor_p1",
     "missile", "missile_s", "missile_l", "missile_rr", "missile_hvm", "missile_paladin", "missile_skysabre", "gun_hmg", "gun_s", "gun_50", "gun_l", "gun_skyranger", "gun_gepard",
-    "gun_shotgun", "gun_droneround", "rf_rfpatrol", "rf_chuyka", "camera_podview", "camera_spyke", "camera_skyspyke", "radar_xenta", "jammer_vepr",
+    "gun_shotgun", "gun_droneround", "rf_rfpatrol", "rf_chuyka", "camera_podview", "camera_spyke", "camera_skyspyke", "radar_xenta", "radar_echoshield", "jammer_vepr",
     "laser", "laser_s", "laser_l", "laser_rfdew",
 ]
 Uplink = Literal["starlink", "cellular"]
@@ -21,12 +24,12 @@ DroneTypeId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$"
 MAX_ATTACK_TYPES = 64
 MAX_PER_TYPE = 30  # of one drone type in a wave: MAX_PER_TYPE in frontend/src/sim/attack-mix.js
 Protection = Literal["open", "building", "bunker"]
-VehicleName = Literal["patria", "hilux", "themis"]  # PATROL_VEHICLES in frontend/src/sim/config/patrol.js
-# A laydown file or an offline run written before the THeMIS got its own id still loads (RENAMED_VEHICLES in patrol.js)
+VehicleName = Literal["patria", "hilux", "themis", "boxer", "mansv", "landrover", "jackal", "foxhound", "van", "lorry"]  # PATROL_VEHICLES in frontend/src/sim/config/patrol.js
 _renamed = BeforeValidator(lambda v: {"mule": "themis"}.get(v, v) if isinstance(v, str) else v)
 PatrolVehicle = Annotated[VehicleName, _renamed]
-EscortCarrier = Annotated[Literal["patria", "hilux", "themis", "foot"], _renamed]  # ESCORT_CARRIERS in frontend/src/sim/config/patrol.js: the vehicles, and a soldier on foot
+EscortCarrier = Annotated[Literal["patria", "hilux", "themis", "boxer", "mansv", "landrover", "jackal", "foxhound", "van", "lorry", "foot"], _renamed]
 MAX_ESCORTS = 6
+LEGACY_PATROL_DEVICE_COUNT = 2  # PATROL.foot.column; parity-checked in test_vehicle_mounts.py
 MAX_ESCORT_GAP = 200  # metres along the route, ahead of the people or (negative) behind
 MAX_ESCORT_SIDE = 100  # metres to the right of the people or (negative) to the left
 MAX_FOOT_BEARERS = 24  # soldiers carrying systems in a column (MAX_FOOT_BEARERS in frontend/src/sim/config/patrol.js)
@@ -70,6 +73,9 @@ SettingArcs = Annotated[list[Annotated[list[Bearing], Field(min_length=2, max_le
 SettingBands = Annotated[list[JamBand], Field(min_length=1, max_length=4)]  # the bands a jammer is fitted for
 UnitName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40), AfterValidator(_no_control_characters)]
 Callsign = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9 -]{0,11}$")]
+CarrierId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"), AfterValidator(carrier_identifier)]
+MountSlot = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
+UnitSettings = Annotated[dict[FigureKey, SettingNumber | SettingChoice | SettingArcs | SettingBands], Field(max_length=MAX_UNIT_SETTINGS)]
 
 
 class Strict(BaseModel):
@@ -89,7 +95,26 @@ class PlacedSystem(Strict):
     name: UnitName | None = Field(default=None, exclude_if=lambda v: v is None)
     callsign: Callsign | None = Field(default=None, exclude_if=lambda v: v is None)
     vehicle: PatrolVehicle | None = Field(default=None, exclude_if=lambda v: v is None)  # parked on one from a deployment pack
-    rider: Literal[True] | None = Field(default=None, exclude_if=lambda v: v is None)  # a second or third system on the vehicle beside it
+    carrierId: CarrierId | None = Field(default=None, exclude_if=lambda v: v is None)
+    mountSlot: MountSlot | None = Field(default=None, exclude_if=lambda v: v is None)
+    rider: Literal[True] | None = Field(default=None, exclude_if=lambda v: v is None)  # older multi-device carrier saves
+
+    @model_validator(mode="before")
+    @classmethod
+    def raw_mount_settings(cls, value):
+        if isinstance(value, dict) and (value.get("carrierId") is not None or value.get("mountSlot") is not None):
+            validate_panel_value(value.get("settings"))
+        return value
+
+    @model_validator(mode="after")
+    def mounted_identity(self):
+        if self.carrierId is not None or self.mountSlot is not None:
+            if self.vehicle is None or self.carrierId is None or self.mountSlot is None:
+                raise ValueError("grouped equipment requires vehicle, carrierId and mountSlot")
+            validate_loadout(self.vehicle, [{"slot": self.mountSlot, "system": self.id, "settings": self.settings}])
+        elif self.vehicle is not None:
+            validate_legacy_fit(self.vehicle, self.id)
+        return self
 
 
 class PlacedPeople(Strict):
@@ -101,15 +126,46 @@ class PlacedPeople(Strict):
     role: Literal["military"] | None = Field(default=None, exclude_if=lambda role: role is None)
 
 
+class MountedEquipment(Strict):
+    slot: MountSlot
+    system: SystemId
+    settings: UnitSettings | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @field_validator("settings", mode="before")
+    @classmethod
+    def raw_mount_settings(cls, value):
+        return validate_panel_value(value)
+
+
 class Escort(Strict):
-    """One vehicle in a patrol's column: what it is, the system it carries, and its place in the formation."""
+    """One carrier and its fitted devices, retaining older one-system columns."""
 
     vehicle: EscortCarrier
-    system: SystemId
-    also: list[SystemId] | None = Field(default=None, min_length=1, max_length=2, exclude_if=lambda also: also is None)  # up to 2 more on the same vehicle (MAX_ON_VEHICLE)
+    system: SystemId | None = Field(default=None, exclude_if=lambda v: v is None)
+    mounts: list[MountedEquipment] | None = Field(default=None, min_length=1, max_length=MAX_VEHICLE_MOUNTS, exclude_if=lambda v: v is None)
+    also: list[SystemId] | None = Field(default=None, min_length=1, max_length=MAX_VEHICLE_MOUNTS - 1, exclude_if=lambda v: v is None)
+    settings: list[UnitSettings] | None = Field(default=None, min_length=1, max_length=2, exclude_if=lambda v: v is None)
     gap: Annotated[float, Field(ge=-MAX_ESCORT_GAP, le=MAX_ESCORT_GAP)]
     side: Annotated[float, Field(ge=-MAX_ESCORT_SIDE, le=MAX_ESCORT_SIDE)] | None = Field(default=None, exclude_if=lambda side: side is None)  # older columns have none
     soldier: Annotated[int, Field(ge=0, le=99)] | None = Field(default=None, exclude_if=lambda soldier: soldier is None)  # a soldier on foot: their place in the formation
+
+    @model_validator(mode="after")
+    def fitted_loadout(self):
+        if (self.system is None) == (self.mounts is None) or self.mounts is not None and self.also is not None:
+            raise ValueError("choose either legacy systems or a mounting loadout")
+        if self.settings is not None and (self.vehicle != "foot" or len(self.settings) != 1 + len(self.also or [])):
+            raise ValueError("settings must match the soldier's hand-held systems")
+        if self.vehicle == "foot":
+            takes = {"rf_rfpatrol", "rf_chuyka", "gun_shotgun", "gun_droneround"}
+            if self.mounts is not None or len(self.also or []) > 1 or not {self.system, *(self.also or [])} <= takes:
+                raise ValueError("a soldier carries at most two compatible hand-held systems")
+        elif self.mounts is None:
+            legacy_mounts(self.vehicle, [self.system, *(self.also or [])])
+        else:
+            validate_loadout(self.vehicle, [mount.model_dump() for mount in self.mounts])
+        if self.vehicle != "foot" and self.soldier is not None:
+            raise ValueError("only a soldier on foot has a formation place")
+        return self
 
 
 def _column_sizes(column: list[Escort] | None) -> list[Escort] | None:
@@ -124,7 +180,6 @@ def _column_sizes(column: list[Escort] | None) -> list[Escort] | None:
         if foot > MAX_FOOT_BEARERS:
             raise ValueError(f"{MAX_FOOT_BEARERS} soldiers at most can carry systems")
     return column
-
 
 class PatrolPlan(Strict):
     """How wide a patrol's corridor is, and the formation its soldiers walk in."""
@@ -154,6 +209,7 @@ class LaydownSpec(Strict):
     # how well each drone type is flown, for those not left at trained
     attackSkill: dict[DroneTypeId, Literal["novice", "expert"]] | None = Field(default=None, min_length=1, max_length=MAX_ATTACK_TYPES, exclude_if=lambda skill: skill is None)
     conditions: Literal["day", "dusk", "night", "rain"] | None = Field(default=None, exclude_if=lambda conditions: conditions is None)  # light and weather
+    traffic: SavedTraffic | None = Field(default=None, exclude_if=lambda traffic: traffic is None)  # missing legacy settings mean Off
     people: list[PlacedPeople] | None = Field(default=None, max_length=MAX_PEOPLE_GROUPS, exclude_if=lambda people: people is None)
     zone: list[Annotated[list[Coordinate], Field(min_length=2, max_length=2)]] | None = Field(default=None, min_length=3, max_length=MAX_ZONE_POINTS, exclude_if=lambda zone: zone is None)
     # a patrol's route from its start to its end (see docs/PATROL_MODE.md); the game checks it again on the ground when it is restored
@@ -164,6 +220,19 @@ class LaydownSpec(Strict):
     patrolPlan: PatrolPlan | None = Field(default=None, exclude_if=lambda plan: plan is None)
     # rules of engagement: for a weapon, the drone types it must not fire at ("unknown" is a track no sensor has named). cleanRules in engage-rules.js
     engageRules: dict[SystemId, Annotated[list[DroneTypeId], Field(min_length=1, max_length=MAX_ATTACK_TYPES + 1)]] | None = Field(default=None, max_length=MAX_SYSTEMS, exclude_if=lambda rules: rules is None)
+
+    @model_validator(mode="after")
+    def consistent_mounts(self):
+        validate_carrier_groups([system.model_dump() for system in self.structures])
+        escort_devices = 0
+        if self.patrol is not None:
+            # A route saved before configurable columns activates the default
+            # escort. Column metadata without a route does not deploy anything.
+            escort_devices = LEGACY_PATROL_DEVICE_COUNT if self.patrolColumn is None else sum(
+                len(row.mounts) if row.mounts is not None else 1 + len(row.also or []) for row in self.patrolColumn)
+        if len(self.structures) + escort_devices > MAX_SYSTEMS:
+            raise ValueError("parked and patrol equipment exceeds the system limit")
+        return self
 
 
 FigureGroup = Annotated[dict[FigureKey, Annotated[dict[FigureKey, Figure], Field(max_length=MAX_FIGURES_PER_ITEM)]], Field(max_length=MAX_FIGURES_PER_ITEM)]

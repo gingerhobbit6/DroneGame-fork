@@ -49,7 +49,7 @@ describe('repair', () => {
 
   it('gives an empty or stripped genome two armed vehicles', () => {
     expect(repair({ R: 100, rot: 0, veh: [], rem: [] })).toEqual({ R: 300, rot: 0, veh: [['gun_hmg'], ['gun_hmg']], rem: [] });
-    expect(repair({ R: 450, rot: 0, veh: [['acoustic'], []], rem: [] }).veh).toEqual([['gun_hmg'], ['gun_hmg']]);
+    expect(repair({ R: 450, rot: 0, veh: [['laser'], []], rem: [] }).veh).toEqual([['gun_hmg'], ['gun_hmg']]);
   });
 
   it('leaves a self-propelled system alone on its vehicle, and a heavy one with one other', () => {

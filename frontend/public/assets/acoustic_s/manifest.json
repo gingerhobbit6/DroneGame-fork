@@ -1,0 +1,31 @@
+{
+  "name": "ZVOOK NW0 acoustic sensor visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 2628,
+  "meshes": 7,
+  "bytes": 135460,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.9310253858566284,
+    "length": 0.815000057220459,
+    "height": 1.4470000267028809
+  },
+  "configuration": "Approximate January 2026 photographed grey fabric-covered short cylindrical sensor on a black U bracket. Dimensions, tripod and cable routing are illustrative. Source is the maker's photograph republished with attribution.",
+  "references": [
+    "https://www.zvook.tech/en",
+    "https://www.facebook.com/share/p/1DMxf3J2NF/",
+    "https://dev.ua/en/news/ukrainska-kompaniia-zvook-stvoryla-akustychnyi-sensor-dlia-vyiavlennia-fpv-droniv-za-zvukom-1769187556"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.2,
+    "mode": "mast"
+  }
+}

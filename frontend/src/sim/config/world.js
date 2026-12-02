@@ -6,10 +6,9 @@
 // independent test results. Edit freely, or use the in-game Tuning panel.
 
 // Stored with saved laydowns and runs. Raise it when a change means old saves no longer replay the same.
-export const GAME_VERSION = '0.21.1'; // 0.21.1: haze limits how far a camera sees a big drone. 0.21.0: the tracker's covariance tidy-up
-// The game's own name and version, shown on the login page and the profile hub. GAME_VERSION above is the rules version, which saved
-// laydowns and replays check, so it changes only when the rules do.
-export const PRODUCT = { name: 'Bombadil', version: '1.0.0' };
+export const GAME_VERSION = '0.24.0'; // Bombadil, camera haze, named vehicle mounts and air traffic.
+// Product identity is separate from the rules version checked by saved laydowns and replays.
+export const PRODUCT = { name: 'Bombadil', version: '1.1.0' };
 
 export const WORLD = {
   metresPerUnit: 20,     // 3D scene scale: 1 scene unit = this many metres

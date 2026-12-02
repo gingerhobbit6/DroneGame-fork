@@ -11,8 +11,8 @@ export const CORRIDOR = { min: 20, max: 1000 }; // metres wide: PATROL_WIDTH in 
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 
-function groundProblem(x, z) {
-  const xm = x * WORLD.metresPerUnit, zm = z * WORLD.metresPerUnit, data = terrainState.data;
+function groundProblem(x, z, data) {
+  const xm = x * WORLD.metresPerUnit, zm = z * WORLD.metresPerUnit;
   if (!onMap(x, z)) return 'The route goes off the map';
   if (data.coverAt(xm, zm) === 4) return 'The route crosses water';
   if (data.slope(xm, zm) > 0.4) return 'The route crosses ground too steep to walk';
@@ -28,14 +28,14 @@ export function legEnds(route) {
 }
 
 // Why this route can't be walked, or null. Every leg from start to end is checked on the ground.
-export function routeProblem(points) {
+export function routeProblem(points, data = terrainState.data) {
   if (!Array.isArray(points) || points.length < 2 || points.length > MAX_WAYPOINTS || !points.every(isPoint)) return `A route needs 2 to ${MAX_WAYPOINTS} waypoints`;
   if (!(legEnds(points).at(-1) > 0)) return 'The route has no length';
   for (let i = 1; i < points.length; i++) {
     const [ax, az] = points[i - 1], [bx, bz] = points[i];
     const steps = Math.max(1, Math.ceil((Math.hypot(bx - ax, bz - az) * WORLD.metresPerUnit) / SAMPLE));
     for (let s = 0; s <= steps; s++) {
-      const problem = groundProblem(ax + ((bx - ax) * s) / steps, az + ((bz - az) * s) / steps);
+      const problem = groundProblem(ax + ((bx - ax) * s) / steps, az + ((bz - az) * s) / steps, data);
       if (problem) return problem;
     }
   }

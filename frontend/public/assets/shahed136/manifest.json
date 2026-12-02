@@ -1,0 +1,23 @@
+{
+  "name": "Shahed-136 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "triangles": 17072,
+  "meshes": 8,
+  "bytes": 3896048,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "configuration": "Piston-propeller baseline shown in 2023 Iranian exhibition photographs.",
+  "references": [
+    "https://www.dia.mil/Portals/110/Documents/News/Military_Power_Publications/UAV_Book.pdf",
+    "https://commons.wikimedia.org/wiki/File:2023_IRGC_Aerospace_Force_achievements_Exhibition_in_Qom_(33).jpg",
+    "https://commons.wikimedia.org/wiki/File:2023_IRGC_Aerospace_Force_achievements_Exhibition_in_Kermanshah_(018).jpg",
+    "https://www.gichd.org/fileadmin/user_upload/Explosive_Ordnance_Guide_for_Ukraine__GICHD_-_Third_edition__v06_WEB.pdf",
+    "https://www.arabnews.com/middle-east/drone-havoc-in-ukraine-puts-irans-asymmetric-warfare-advantage-into-sharp-relief-2236621"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

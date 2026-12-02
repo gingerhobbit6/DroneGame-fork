@@ -1,0 +1,31 @@
+{
+  "name": "Fortem DroneHunter F700 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 4416,
+  "meshes": 19,
+  "bytes": 3400548,
+  "rotors": {
+    "rotor_1": "Y",
+    "rotor_2": "Y",
+    "rotor_3": "Y",
+    "rotor_4": "Y",
+    "rotor_5": "Y",
+    "rotor_6": "Y"
+  },
+  "dimensions": {
+    "span": 1.858032464981079,
+    "length": 1.4159834384918213,
+    "height": 0.6881243586540222
+  },
+  "configuration": "Six rotors, cream shell, landing legs and closed net cartridges. Based on the 2023 F700 brief with 1.98 m tip-to-tip width, 1.63 m length and 0.69 m height. No fired net animation.",
+  "references": [
+    "https://fortemtech.com/assets/pdf/solution-brief-man-portable.pdf",
+    "https://fortemtech.com/products/dronehunter-f700/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

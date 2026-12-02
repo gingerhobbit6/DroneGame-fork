@@ -1,0 +1,29 @@
+{
+  "name": "Toyota Hilux visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 59270,
+  "meshes": 27,
+  "bytes": 6178284,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.2300000190734863,
+    "length": 5.329999923706055,
+    "height": 1.8143415451049805
+  },
+  "configuration": "Eighth-generation double-cab stock pickup, olive game finish and empty load bed.",
+  "references": [
+    "https://media.toyota.co.uk/vehicles/hilux-archive-2016/",
+    "https://media.toyota.co.uk/images/hilux-invincible-exterior-static-2016-2019/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

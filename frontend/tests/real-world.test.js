@@ -47,7 +47,10 @@ describe('grid references', () => {
   });
   it('takes the other side of the equator and of Greenwich from the letters', () => {
     expect(parsePosition('52.6576 1.7179 E')).toEqual(wgs84ToBng(52.6576, 1.7179));
-    expect(parsePosition('33.9 S, 18.4 E')).toEqual(wgs84ToBng(-33.9, 18.4));
+    expect(parsePosition('51.39 N, 1.68 W')).toEqual(wgs84ToBng(51.39, -1.68));
+    const cape = parsePosition('33.9 S, 18.4 E'); // read, and off every grid: no map covers Cape Town
+    expect(cape).not.toBeNull();
+    expect(onGrid(cape.e, cape.n)).toBe(false);
   });
   it.each([
     ['422000 166000', 422000, 166000], ['422000, 166000', 422000, 166000], ['E 422000 N 166000', 422000, 166000], ['422000E 166000N', 422000, 166000],

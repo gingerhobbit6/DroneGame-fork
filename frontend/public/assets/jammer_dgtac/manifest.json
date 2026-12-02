@@ -1,0 +1,44 @@
+{
+  "name": "DroneGun Tactical with illustrative operator visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 11600,
+  "meshes": 8,
+  "bytes": 3987428,
+  "rotors": {},
+  "dimensions": {
+    "span": 0.6086397767066956,
+    "length": 1.4029922485351562,
+    "height": 1.7479784488677979
+  },
+  "configuration": "Manufacturer photograph with open rectangular front frame, triangular lower antenna cover, cylindrical upper cover, finned casing, sight and shoulder stock. Approximate dimensions.",
+  "references": [
+    "https://www.droneshield.com/products-dismounted",
+    "https://images.squarespace-cdn.com/content/v1/660a32624c94dd36e509baf3/3e83ff94-2c1f-47db-bc81-78d700cad3e4/DroneGun%2BTactical.png"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.5,
+    "mode": "operator"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0.19,
+        -0.015,
+        1.19
+      ],
+      "kind": "beam"
+    }
+  }
+}

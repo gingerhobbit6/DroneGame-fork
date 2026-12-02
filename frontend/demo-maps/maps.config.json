@@ -1,0 +1,22 @@
+{
+  "area_207_726.sgmap": {
+    "name": "Cruachan, Scottish Highlands",
+    "blurb": "Mountains: a hydro power station built inside Ben Cruachan, by Loch Awe. Steep slopes and deep glens hide drones until they are close."
+  },
+  "area_371_588.sgmap": {
+    "name": "Kielder Forest",
+    "blurb": "Forest: England's largest, round Kielder Water and its dam. Dense conifer plantations hide low drones and block sight lines."
+  },
+  "area_484_151.sgmap": {
+    "name": "Aldershot and Farnborough",
+    "blurb": "Temperate: army town and airfield country in Hampshire, with woods, roads and low hills round a built-up site."
+  },
+  "area_529_179.sgmap": {
+    "name": "Central London",
+    "blurb": "Urban: a dense city of towers and streets. Buildings hide drones and block radio, so it is the hardest to defend."
+  },
+  "mojave_ivanpah.sgmap": {
+    "name": "Ivanpah, Mojave Desert",
+    "blurb": "Desert: a solar power plant in open desert in California. Nothing hides a drone here, and nothing hides the defence either."
+  }
+}

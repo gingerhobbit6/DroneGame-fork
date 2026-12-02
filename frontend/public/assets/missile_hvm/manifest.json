@@ -1,0 +1,23 @@
+{
+  "name": "Stormer HVM visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 63108,
+  "meshes": 8,
+  "bytes": 7583684,
+  "rotors": {},
+  "dimensions": {
+    "span": 2.799999952316284,
+    "length": 5.369999885559082,
+    "height": 3.7531118392944336
+  },
+  "configuration": "Photographed Stormer HVM exterior with eight closed canisters and static tracks.",
+  "references": [
+    "https://www.army.mod.uk/learn-and-explore/equipment/artillery-and-air-defence/starstreak-high-velocity-missile/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

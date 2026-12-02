@@ -1,6 +1,8 @@
 // The patrol's vehicles, in system model units (2.2 m each at true size, SYSTEM_UNIT_M), front along +z, from their published
 // dimensions. Each returns where a mounted system's head sits on it: its height and how far along it.
 
+import { boxer, mansv, landrover, jackal, foxhound, van, lorry } from './vehicle-carriers.js';
+
 const { PI } = Math;
 const wheel = (k, r, w, x, y, z) => k.cyl('dark', r, w, x, y, z, { rz: PI / 2, seg: 12 });
 
@@ -38,4 +40,6 @@ export function themis(k) {
   return { roof: 0.5, z: 0 };
 }
 
-export const VEHICLES = { patria, hilux, themis };
+export const mule = themis;
+export const VEHICLES = { patria, hilux, themis, boxer, mansv, landrover, jackal, foxhound, van, lorry };
+Object.defineProperty(VEHICLES, 'mule', { value: themis });

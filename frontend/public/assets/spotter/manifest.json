@@ -1,0 +1,26 @@
+{
+  "name": "Generic fixed-wing spotter visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 14268,
+  "meshes": 9,
+  "bytes": 3903128,
+  "rotors": {
+    "propeller": "Z"
+  },
+  "dimensions": {
+    "span": 3.0,
+    "length": 1.7689841985702515,
+    "height": 0.6493549346923828
+  },
+  "configuration": "Unmarked Orlan-like reconnaissance class representative with 3.0 m nominal span. Original researched geometry uniformly scaled to the game's generic class, not an additional manufacturer-specific drone.",
+  "references": [
+    "https://war-sanctions.gur.gov.ua/en/uav/207/",
+    "https://commons.wikimedia.org/wiki/File:Orlan-10_(1).jpg"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

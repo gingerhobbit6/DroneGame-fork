@@ -1,0 +1,30 @@
+{
+  "name": "Rapid Ranger on VAMTAC ST5 visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "ground-system",
+  "triangles": 66500,
+  "meshes": 26,
+  "bytes": 7317828,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.819999933242798,
+    "length": 5.371999740600586,
+    "height": 3.557859420776367
+  },
+  "configuration": "UROVESA-photographed VAMTAC ST5 with Rapid Ranger; approximate exterior, olive display covers and fixed equipment.",
+  "references": [
+    "https://urovesa.com/en/vamtac/defence-and-security/ST5",
+    "https://urovesa.com/assets/images/uploads/2021/10/25/vamtac-st5-defensa-seguridad-lanzamisiles-multimision.jpg",
+    "https://www.thalesgroup.com/en/solutions-catalogue/defence/rapidranger"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

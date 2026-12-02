@@ -1,0 +1,30 @@
+{
+  "name": "Foxhound visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "vehicle",
+  "triangles": 42060,
+  "meshes": 29,
+  "bytes": 5632460,
+  "rotors": {
+    "wheel_fl": "X",
+    "wheel_fr": "X",
+    "wheel_rl": "X",
+    "wheel_rr": "X"
+  },
+  "dimensions": {
+    "span": 2.359999895095825,
+    "length": 5.319999694824219,
+    "height": 2.3468990325927734
+  },
+  "configuration": "Desert-tan protected patrol vehicle with closed hatches and no roof weapon.",
+  "references": [
+    "https://www.army.mod.uk/learn-and-explore/equipment/protected-patrol-vehicles/foxhound/",
+    "https://www.gov.uk/government/news/more-foxhound-vehicles-for-british-army",
+    "https://uk.gdls.com/foxhound/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}

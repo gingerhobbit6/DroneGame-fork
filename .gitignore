@@ -14,7 +14,15 @@ backend/data/
 # map packs can hold a real site, and are built locally
 *.sgmap
 
-# results of tools/lab runs
+# Reproducible intermediate images, already packed into the editable Blender source.
+art/*/textures/
+
+# Local browser sessions and generated validation evidence.
+.playwright-cli/
+output/
+
+# Local sensor-design experiments and generated reports.
+frontend/lab/
 frontend/lab-results/
 
 # the demo: its built folder, and the manifest the build script writes (maps, laydowns and maps.config.json in demo-maps are kept)

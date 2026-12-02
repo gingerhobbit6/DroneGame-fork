@@ -257,7 +257,7 @@ Where the truth is used, and where it is not:
 
 ### Method
 
-A Node script, [`tools/measure-fusion.js`](../frontend/tools/measure-fusion.js) (`npm run measure` from `frontend/`), plays each run headless, one 0.05 s step at a time, and observes the state after every step without changing it. It stops if a reference scenario does not end on its digest in `frontend/tests/support/reference-digests.json`, so the observed runs are the reference runs. The figures below were measured on 10 November 2026, at game version 0.20.0.
+A Node script, [`tools/measure-fusion.js`](../frontend/tools/measure-fusion.js) (`npm run measure` from `frontend/`), plays each run headless, one 0.05 s step at a time, and observes the state after every step without changing it. It stops if a reference scenario does not end on its digest in `frontend/tests/support/reference-digests.json`, so the observed runs are the reference runs. The figures below were measured on 16 November 2026, at game version 0.21.0. Raw tables and digest checks are in `output/vehicles/fusion-measure-021.md` and `fusion-measure-021.log`.
 
 **Scenarios.** The five reference scenarios in [`scenarios.js`](../frontend/tests/support/scenarios.js), set up as `runReferences` sets them up (no resupply between waves), plus the `MIXED` laydown on three more seeds:
 
@@ -269,7 +269,7 @@ A Node script, [`tools/measure-fusion.js`](../frontend/tools/measure-fusion.js) 
 | jammers-seed1 | JAMMERS: 3 small radars, 6 medium jammers, no other effectors | 1 | 4 |
 | mixed-seed2, 3, 4 (not references) | MIXED | 2, 3, 4 | 6 |
 
-All runs: generated terrain seed 1, the "Clear day" conditions, the default attack mix (the four generic types: first-person-view, fixed-wing and fibre-optic strike drones and the fixed-wing spotter), automatic engagement authority, no drawn area. Each run took 1 to 3 s of wall time, one at a time. The definitions below say exactly what each number counts.
+All runs: generated terrain seed 1, the "Clear day" conditions, the default attack mix (the four generic types: first-person-view, fixed-wing and fibre-optic strike drones and the fixed-wing spotter), automatic engagement authority, no drawn area. Each measured run took 1 to 5 s of wall time after initial setup, one at a time. The definitions below say exactly what each number counts.
 
 **Definitions.**
 
@@ -287,99 +287,103 @@ All runs: generated terrain seed 1, the "Clear day" conditions, the default atta
 ### Outcomes
 
 | Scenario | Waves played | Launched | Killed | Leaked or struck | Site health at end | Spent on shots |
-|---|---|---|---|---|---|---|
-| mixed-seed1 | 6 | 79 | 68 | 10 | 40 | £1,005,000 |
-| mixed-seed7 | 6 | 79 | 71 | 7 | 100 | £1,155,000 |
-| mixed-gnss-seed42 | 4 | 40 | 40 | 0 | 100 | £288,750 |
-| mixed-seed2 | 6 (site lost) | 79 | 65 | 7 | 0 | £555,000 |
-| mixed-seed3 | 6 | 79 | 67 | 12 | 40 | £1,005,000 |
-| mixed-seed4 | 6 | 79 | 72 | 7 | 40 | £1,155,000 |
+| --- | --- | --- | --- | --- | --- | --- |
+| mixed-seed1 | 6 | 79 | 54 | 24 | 10 | £1,005,000 |
+| mixed-seed7 | 6 | 79 | 69 | 10 | 40 | £1,005,000 |
+| mixed-gnss-seed42 | 4 | 40 | 40 | 0 | 100 | £307,500 |
 | lasers-seed42 | 8 | 131 | 128 | 0 | 100 | £5,723 |
 | jammers-seed1 | 4 (site lost) | 40 | 31 | 6 | 0 | £0 |
-
-"Leaked or struck" counts drones that reached the site and drones that hit one of your systems.
+| mixed-seed2 | 6 (site lost) | 79 | 57 | 14 | 0 | £555,000 |
+| mixed-seed3 | 6 | 79 | 73 | 6 | 100 | £1,455,000 |
+| mixed-seed4 | 6 | 79 | 62 | 17 | 10 | £855,000 |
 
 ### Tracking, by drone type
 
 MIXED (six runs pooled):
 
 | Drone | Launched | Detected | Confirmed track | First seen, median distance from site | First detected bearing-only | Detect to confirm, median / 90th | Same, first seen by radar, median | Error across the ground, median / 90th | Error in 3D, median | Error / claimed | Track ids per drone |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Fibre-optic strike | 32 | 30 of 32 | 91% | 4,589 m | 3% | 8.1 / 143.1 s | 10.1 s | 33 / 149 m | 70 m | 0.80 | 1.86 |
-| First-person-view strike | 332 | 330 of 332 | 97% | 4,955 m | 53% | 23.1 / 112.5 s | 8.9 s | 27 / 120 m | 49 m | 0.81 | 1.76 |
-| Fixed-wing strike | 49 | 100% | 98% | 7,780 m | 18% | 9.1 / 85.1 s | 6.0 s | 43 / 137 m | 91 m | 0.66 | 1.79 |
-| Fixed-wing spotter | 22 | 100% | 100% | 13,124 m | 86% | 128.1 / 226.4 s | 128.1 s | 54 / 166 m | 120 m | 0.67 | 1.59 |
-
-LASERS (lasers-seed42; only radars, so every first detection is by radar):
-
-| Drone | Launched | Detected | Confirmed track | First seen, median distance from site | Detect to confirm, median / 90th | Error across the ground, median / 90th | Error in 3D, median | Error / claimed | Track ids per drone |
-|---|---|---|---|---|---|---|---|---|---|
-| Fibre-optic strike | 12 | 100% | 100% | 4,640 m | 19.1 / 49.1 s | 53 / 130 m | 101 m | 0.65 | 2.67 |
-| First-person-view strike | 96 | 100% | 100% | 4,666 m | 14.1 / 86.1 s | 47 / 133 m | 96 m | 0.71 | 1.69 |
-| Fixed-wing strike | 16 | 100% | 100% | 9,820 m | 8.1 / 87.1 s | 39 / 140 m | 88 m | 0.67 | 2.88 |
-| Fixed-wing spotter | 7 | 100% | 100% | 12,495 m | 153.1 / 168.1 s | 50 / 135 m | 103 m | 0.66 | 3.29 |
-
-JAMMERS (jammers-seed1, three small radars): 24 of 32 first-person-view drones, 2 of 4 fixed-wing strikes, both spotters and 1 of the 2 fibre-optic drones were detected; that fibre-optic drone never got a confirmed track. Detect to confirm was 17.1 s median for the first-person-view drones and their track error across the ground 33 m median (96 m at the 90th percentile), 58 m in 3D.
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | 32 | 88% (28) | 81% (26) | 4,462 m | 7% | 5.1 / 86.4 s | 5.1 s | 21 / 121 m | 36 m | 0.89 | 2.23 |
+| First-person-view | 332 | 99% (330) | 88% (291) | 4,921 m | 61% | 21.8 / 109.1 s | 11.0 s | 25 / 116 m | 48 m | 0.81 | 1.71 |
+| Fixed-wing strike | 49 | 94% (46) | 82% (40) | 7,512 m | 22% | 10.1 / 79.5 s | 10.1 s | 42 / 133 m | 90 m | 0.67 | 1.77 |
+| Fixed-wing spotter | 22 | 100% (22) | 91% (20) | 13,304 m | 82% | 115.2 / 205.1 s | 106.8 s | 54 / 178 m | 116 m | 0.65 | 1.50 |
 
 ### Engagement, by drone type
 
 MIXED (six runs pooled):
 
-| Drone | Detect to first shot, median | Killed | by rounds / beam / jamming | Leaked or struck | Rounds per round kill | Shot cost per kill |
-|---|---|---|---|---|---|---|
-| Fibre-optic strike | 7.1 s | 22 of 32 (69%) | 22 / 0 / 0 | 8 (2 airborne at the end) | 1.09 | £17,386 |
-| First-person-view strike | 36.6 s | 302 of 332 (91%) | 220 / 0 / 82 | 26 (4 airborne at the end) | 2.08 | £6,171 |
-| Fixed-wing strike | 26.0 s | 40 of 49 (82%) | 40 / 0 / 0 | 9 | 2.95 | £51,281 |
-| Fixed-wing spotter | 156.6 s | 19 of 22 (86%) | 19 / 0 / 0 | 0 (2 left, 1 airborne at the end) | 1.89 | £45,592 |
+| Drone | Detect to first shot, median | Killed | by rounds / beam / jamming | Leaked or struck | Left / airborne at the end | Rounds per round kill | Beam seconds per beam kill | Shot cost per kill |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | 11.3 s | 17 of 32 (53%) | 17 / 0 / 0 | 13 | 0 / 2 | 1.76 | none | £15,221 |
+| First-person-view | 27.9 s | 281 of 332 (85%) | 203 / 0 / 78 | 47 | 0 / 4 | 2.34 | none | £7,380 |
+| Fixed-wing strike | 49.2 s | 37 of 49 (76%) | 37 / 0 / 0 | 11 | 0 / 1 | 2.86 | none | £58,176 |
+| Fixed-wing spotter | 162.1 s | 20 of 22 (91%) | 20 / 0 / 0 | 0 | 0 / 2 | 1.50 | none | £34,875 |
 
-LASERS (lasers-seed42): the lasers killed every fibre-optic (12), first-person-view (96) and fixed-wing (16) strike drone and 4 of 7 spotters (the other 3 left), so nothing got through. Beam seconds per beam kill were 3.3, 3.8, 9.3 and 7.8, and shot cost per kill £32, £37, £90 and £76. Median detect to first shot was 60 s for first-person-view drones and 148 s for fixed-wing strikes, which are seen far out.
+### Laser and jammer reference details
 
-JAMMERS (jammers-seed1): 31 of 32 first-person-view drones were brought down by jamming, at no shot cost. All 4 fixed-wing strikes, a fibre-optic drone and a first-person-view drone got through, and the site fell in wave 4.
+LASERS (lasers-seed42), tracking:
+
+| Drone | Launched | Detected | Confirmed track | First seen, median distance from site | First detected bearing-only | Detect to confirm, median / 90th | Same, first seen by radar, median | Error across the ground, median / 90th | Error in 3D, median | Error / claimed | Track ids per drone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | 12 | 100% (12) | 100% (12) | 4,640 m | 0% | 19.1 / 49.1 s | 19.1 s | 53 / 130 m | 101 m | 0.65 | 2.67 |
+| First-person-view | 96 | 100% (96) | 100% (96) | 4,666 m | 0% | 14.1 / 86.1 s | 14.1 s | 47 / 133 m | 96 m | 0.71 | 1.69 |
+| Fixed-wing strike | 16 | 100% (16) | 100% (16) | 9,820 m | 0% | 8.1 / 87.1 s | 8.1 s | 39 / 140 m | 88 m | 0.67 | 2.88 |
+| Fixed-wing spotter | 7 | 100% (7) | 100% (7) | 12,495 m | 0% | 153.1 / 168.1 s | 153.1 s | 50 / 135 m | 103 m | 0.66 | 3.29 |
+
+LASERS (lasers-seed42), engagement:
+
+| Drone | Detect to first shot, median | Killed | by rounds / beam / jamming | Leaked or struck | Left / airborne at the end | Rounds per round kill | Beam seconds per beam kill | Shot cost per kill |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | 106.0 s | 12 of 12 (100%) | 0 / 12 / 0 | 0 | 0 / 0 | none | 3.3 | £32 |
+| First-person-view | 60.0 s | 96 of 96 (100%) | 0 / 96 / 0 | 0 | 0 / 0 | none | 3.8 | £37 |
+| Fixed-wing strike | 148.0 s | 16 of 16 (100%) | 0 / 16 / 0 | 0 | 0 / 0 | none | 9.3 | £90 |
+| Fixed-wing spotter | 337.0 s | 4 of 7 (57%) | 0 / 4 / 0 | 0 | 3 / 0 | none | 7.8 | £76 |
+
+JAMMERS (jammers-seed1), tracking:
+
+| Drone | Launched | Detected | Confirmed track | First seen, median distance from site | First detected bearing-only | Detect to confirm, median / 90th | Same, first seen by radar, median | Error across the ground, median / 90th | Error in 3D, median | Error / claimed | Track ids per drone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | 2 | 50% (1) | 0% (0) | 2,622 m | 0% | none | none | none | none | none | none |
+| First-person-view | 32 | 75% (24) | 59% (19) | 2,246 m | 0% | 17.1 / 28.1 s | 17.1 s | 33 / 96 m | 58 m | 0.77 | 1.32 |
+| Fixed-wing strike | 4 | 50% (2) | 50% (2) | 4,957 m | 0% | 41.1 / 41.1 s | 41.1 s | 21 / 75 m | 39 m | 0.66 | 1.00 |
+| Fixed-wing spotter | 2 | 100% (2) | 100% (2) | 4,566 m | 0% | 44.1 / 44.1 s | 44.1 s | 76 / 172 m | 137 m | 0.84 | 2.50 |
+
+JAMMERS (jammers-seed1), engagement:
+
+| Drone | Detect to first shot, median | Killed | by rounds / beam / jamming | Leaked or struck | Left / airborne at the end | Rounds per round kill | Beam seconds per beam kill | Shot cost per kill |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fibre-optic | none | 0 of 2 (0%) | 0 / 0 / 0 | 1 | 0 / 1 | none | none | none |
+| First-person-view | none | 31 of 32 (97%) | 0 / 0 / 31 | 1 | 0 / 0 | none | none | £0 |
+| Fixed-wing strike | none | 0 of 4 (0%) | 0 / 0 / 0 | 4 | 0 / 0 | none | none | none |
+| Fixed-wing spotter | none | 0 of 2 (0%) | 0 / 0 / 0 | 0 | 0 / 2 | none | none | none |
 
 ### The picture and the tasking, per run
 
 | Scenario | Confirmed tracks | Ghosts | Ghosts with a false alarm among their latest reports | Ghosts with a drone within 300 m across the ground | Confirmed-track time with no drone linked | of which after a drone had been linked | False alarms raised | Engage tasks | at a linked drone | at a dead drone's track (already under kill watch) | at a track that had drifted off its live drone | at a track never linked so far | Rejected: "nothing found" | "Kill NOT confirmed" alerts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| mixed-seed1 | 173 | 32 (18%) | 23 | 9 | 33% | 18% | 1,178 | 304 | 121 | 27 (0) | 61 | 95 | 160 | 8 |
-| mixed-seed7 | 165 | 34 (21%) | 26 | 8 | 34% | 23% | 1,214 | 276 | 117 | 42 (0) | 42 | 75 | 140 | 10 |
-| mixed-gnss-seed42 | 100 | 28 (28%) | 20 | 7 | 33% | 17% | 698 | 183 | 80 | 7 (0) | 36 | 60 | 91 | 4 |
-| mixed-seed2 | 160 | 45 (28%) | 34 | 13 | 42% | 23% | 1,207 | 327 | 113 | 23 (0) | 78 | 113 | 183 | 9 |
-| mixed-seed3 | 154 | 33 (21%) | 23 | 4 | 35% | 18% | 1,261 | 289 | 116 | 22 (0) | 59 | 92 | 145 | 6 |
-| mixed-seed4 | 178 | 52 (29%) | 39 | 13 | 33% | 14% | 1,190 | 304 | 122 | 21 (0) | 44 | 117 | 156 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mixed-seed1 | 131 | 22 (17%) | 18 | 4 | 44% | 22% | 1,175 | 292 | 112 | 27 (0) | 56 | 97 | 151 | 9 |
+| mixed-seed7 | 146 | 30 (21%) | 23 | 7 | 34% | 24% | 1,244 | 255 | 123 | 31 (0) | 39 | 62 | 112 | 12 |
+| mixed-gnss-seed42 | 90 | 20 (22%) | 15 | 5 | 35% | 18% | 749 | 175 | 82 | 10 (0) | 32 | 51 | 77 | 7 |
 | lasers-seed42 | 282 | 26 (9%) | 2 | 18 | 16% | 13% | 2,126 | 616 | 611 | 1 (0) | 2 | 2 | 5 | 1 |
 | jammers-seed1 | 35 | 3 (9%) | 1 | 2 | 22% | 18% | 1,227 | 0 | 0 | 0 (0) | 0 | 0 | 0 | 0 |
+| mixed-seed2 | 132 | 36 (27%) | 26 | 8 | 38% | 17% | 1,184 | 285 | 107 | 22 (0) | 65 | 91 | 156 | 6 |
+| mixed-seed3 | 171 | 33 (19%) | 24 | 4 | 28% | 16% | 1,352 | 249 | 109 | 23 (0) | 45 | 72 | 122 | 10 |
+| mixed-seed4 | 139 | 45 (32%) | 37 | 12 | 36% | 16% | 1,150 | 282 | 125 | 23 (0) | 41 | 93 | 135 | 5 |
 
-"A false alarm among their latest reports" checks the last report the track kept from each sensor, so it is a lower bound. The sensors that fed the 253 ghosts across all runs: radar, RF and camera 89; radar and RF 86; radar alone 38; camera and RF (bearings only) 36; radar and camera 4.
+Sensors that fed the ghosts: camera + radar + rf 79; radar + rf 64; radar 38; camera + rf 30; camera + radar 4
+Engage tasks: 2,154 sent, 291 lost on the network. Answered: accepted 781; rejected: nothing found at the cued position 758; rejected: no line of sight to target 310; rejected: target outside effector range 14
+Accepted tasks ended as: completed: re-tasked 453; completed: target destroyed or removed 213; failed: track lost 60; failed: reloading 39; failed: out of rounds 15; completed: target is leaving 1
 
-Engage tasks across all runs: 2,299 were sent. 301 were lost on the network and drew no answer (the fusion node then backs that effector off the track for 3 s, [`tasking.js:155`](../frontend/src/sim/network/tasking.js#L155)). The other 1,998 were answered: rejected, nothing found at the cued position 880; accepted 794; rejected, no line of sight (lasers) 310; rejected, out of range 14. Accepted tasks later ended as: completed on re-tasking 461, completed with the target destroyed 215, failed as the track was lost 62, failed while reloading 40, failed out of rounds 15, completed as the target was leaving 1.
 
 ### What the numbers say
 
-What works:
+The six MIXED runs kill 355 of 435 launched drones, compared with 383 in the version-0.20 measurement. Outcomes move in both directions: seed 3 improves from 67 to 73 kills and 40 to 100 site health, while seeds 1 and 7 lose more targets. The shared deterministic event and random-number sequence means a small speed change can move many later engagements. This comparison does not isolate an average real-world effect of speed.
 
-- Detection and tracking are reliable in these laydowns. All but 4 of the 566 drones in the MIXED and LASERS runs were detected (two fibre-optic and two first-person-view drones in MIXED never were), and 91% to 100% of each type got a confirmed track.
-- Positions across the ground are good enough to cue a seeker: in the MIXED and LASERS runs, median errors of 27 to 54 m, and 90th percentiles of 120 to 166 m, against the 300 m a seeker searches. These count only tracks within 300 m of their drone; the time tracks spent further off is in the per-run table.
-- The filter's stated error is cautious. In the median the real error across the ground is 0.65 to 0.81 of what the track claims, so for a track that is on its drone the error ring is a fair upper guide, not an understatement. (The same 300 m cap applies, so badly placed tracks are not in this figure.)
-- The cost-aware pairing does what it is meant to. The rules keep the missile for fixed-wing tracks, and the cost per kill shows it: £51,281 per fixed-wing strike kill against £6,171 per first-person-view kill in MIXED, where jammers took 82 of the 302 first-person-view kills for nothing. Lasers kill everything they reach for tens of pounds a kill.
+Restoring the old speeds in memory reproduces all five original reference digests. Only the three MIXED reference digests change under the new defaults because those scenarios use STING, now 280/3.6 m/s instead of 80 m/s. Coyote is unchanged; the other corrected missile/interceptor types are absent. The laser and jammer results remain identical. The [speed audit](PROJECTILE_ASSETS_AND_SPEEDS.md) records the cause and qualifications, with raw evidence in `output/vehicles/speed-digest-audit.json`.
 
-Weaknesses:
+Tracking and tasking remain limited. In MIXED, median ground error ranges from 21 to 54 m and 90th-percentile error from 116 to 178 m for linked tracks; badly placed tracks are excluded by the 300 m linking rule. The 3D median ranges from 36 to 116 m. Between 17% and 32% of each MIXED run's confirmed tracks are ghosts. Only 658 of 1,538 MIXED Engage tasks are at a linked drone, and 753 are refused with nothing found at the cue. None of the tasks sent to a dead drone's track are already under kill watch, so the previous same-pass guard still holds.
 
-- **Height is poor.** The median error in 3D is 1.8 to 2.3 times the median across the ground (49 to 120 m; the 3D figure covers only tracks with a measured height). The likely cause is radar elevation noise, which grows with range. In the LASERS run, 18 of the 26 "ghosts" had a real drone within 300 m across the ground: they were real drones whose height was far enough off that the 3D link test failed. For an effector the effect is the same as a ghost: "nothing found".
-- **Ghosts in mixed networks.** In the MIXED runs 18% to 29% of confirmed tracks never had a drone near them. 175 of those 224 ghosts were fed by the radar together with RF bearings, and 165 (nearly three quarters) had a false alarm among their latest reports. A likely mechanism (an interpretation, not traced report by report): a radar false alarm opens a tentative track, and RF bearings, whose errors are several degrees wide and 4 km long along the line, fall inside its gate and supply the extra hits that confirm it.
-- **Slow confirmation from first detection.** First-person-view drones in MIXED took 23 s median from first detection to a confirmed track (112.5 s at the 90th percentile). 53% were first detected by a bearing-only sensor (an RF detector or a camera); with two RF detectors and two cameras, a bearing-only track needs a third sensor or the radar. When the radar saw them first the median was 9 s. Even radar-first, a far target's detections are intermittent and a tentative track that goes 2.5 s without an update is dropped, so the 3 hits often take longer than 3 s. The spotter is the extreme case: an RF detector hears its 900 MHz link far beyond the radar, so 86% were first detected bearing-only, at a median 13.1 km, and then waited 128 s in the median (226 s at the 90th percentile) for a confirmed track.
-- **Wasted tasking.** In the MIXED runs only 40% of Engage tasks (669 of 1,683) were sent to a track with a real drone at it, and 52% (875) were rejected with "nothing found". The rest went to tracks whose drone was dead, tracks that had drifted more than 300 m off their drone, and ghosts. A rejection costs no round, but it puts the track on a 10 s hold for every effector and gives that effector a 3 s back-off from it. A free effector that is refused may be paired with another track in the same pass; an engaged effector that gave up its target to switch and was then refused waits for the next pass.
-- **The same-pass kill-watch gap is closed.** Until 10 November 2026 a track put on kill watch earlier in a tasking pass could still be offered to an effector in that pass. `eligible()` now refuses any track on kill watch, and the column "at a dead drone's track (already under kill watch)" shows 0 under kill watch in every run (it was 96 of 801 Engage tasks in lasers-seed42). 143 Engage tasks across all runs still went to a track whose last linked drone was dead and which was not on kill watch.
-- **Tracks lose their drones.** 13% to 23% of all confirmed-track time was spent on tracks that had been linked to a drone and no longer were: the drone was dead, or the track had drifted more than 300 m off it. MIXED runs also raised 4 to 10 "Kill NOT confirmed" alerts each, where some sensor report kept a dead drone's track alive.
-- **Fragmented tracks.** A drone was covered by 1.6 to 1.9 confirmed tracks on average in MIXED and up to 3.3 for spotters in LASERS: tracks break and restart, or two tracks follow one drone.
-- **Fibre-optic drones are the hardest.** With no radio link to hear or jam, they were first seen, nearly always by radar, at about 4.6 km. In MIXED 2 of 32 were never detected and 8 of 32 got through, the worst share of any type. In the JAMMERS laydown one of the two was detected and neither got a confirmed track.
-
-Against the two earlier measurements of the same eight runs. Their figures come from earlier versions of this document; the tool cannot print them again at this version.
-
-The first was taken before RF detector reach went by band and radio paths were sampled more finely (see [PHYSICS_AND_PROPAGATION.md](PHYSICS_AND_PROPAGATION.md)). The second was taken at game version 0.19.3, before the tasking changes of 10 November 2026 (kill watch, switching target, refusals and jammers on coasting tracks, all described above). From the first to the second, both measured before those changes, the MIXED runs confirmed fewer tracks (867, was 951) and fewer ghosts (199, was 235). A likely cause, not traced: the radar no longer sees through ground its samples used to step over, so it reports less from far out. Spotters were heard sooner and confirmed later: first detected bearing-only 77% of the time (was 45%), with 116 s to a confirmed track (was 103 s). Engage tasks sent to a track never linked to a drone rose from 444 to 517.
-
-From the second to this one: fewer Engage tasks were sent (2,299, was 2,592), fewer were rejected with "nothing found" (880, was 1,072; in lasers-seed42 5, was 93) and fewer went to a dead drone's track (143, was 410, of which 270 were under kill watch). In the MIXED runs confirmed tracks rose to 930 and ghosts to 224, spotters were first detected bearing-only 86% of the time with 128 s to a confirmed track, and Engage tasks sent to a track never linked to a drone rose to 552. Outcomes moved both ways. The MIXED runs killed 383 drones (was 386) and let 43 through (was 47). Site health at the end rose from 10 to 40 in mixed-seed1 and mixed-seed4, fell from 100 to 40 in mixed-seed3, and mixed-seed2 lost the site in wave 6 where it had ended on 100. lasers-seed42 killed 128 (was 126) and let nothing through (was 1). These compare the same eight runs, so some of each difference is one seed's luck.
-
-How far to trust these numbers: they come from one generated terrain, a clear day, three laydowns, eight runs and 606 drones, with only 32 to 49 fibre-optic and fixed-wing strikes in MIXED and a single run each for LASERS and JAMMERS. They measure this model against its own truth. They say nothing about any real system's tracker, whose association, gating and sensor errors will differ.
+These are eight runs on one generated terrain in clear conditions, measuring the game against its own truth. They neither certify a real tracker nor calibrate the faster CAMM, AMRAAM, Starstreak or LMM entries, which need separate scenario coverage. No hit chance, damage or inventory was retuned to compensate for the speed correction. The preceding version-0.20 measured section is preserved in `output/vehicles/fusion-measured-020.md`.
 
 ## Limits and simplifications
 

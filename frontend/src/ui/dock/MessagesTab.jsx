@@ -1,9 +1,12 @@
 // The message log and inspector: what a middleware (or a packet capture) would see.
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bus } from '../../sim/sapient.js';
+import { terrainState } from '../../sim/terrain.js';
+import { hasRealMapGeodesy, projectSapientV2 } from '../../sapient-v2/project.js';
 import { view } from '../../render/view.js';
 import { annotate } from '../sapient-help.js';
+import { startSapientV2Stream } from '../sapient-v2-stream.js';
 import { download, useGame, useTick } from '../hooks.js';
 
 const TYPES = [
@@ -44,14 +47,23 @@ function detailText(entry, explain) {
 
 export function MessagesTab({ active }) {
   useTick(active);
-  const { sim, commands } = useGame();
+  const { sim, commands, toast } = useGame();
   const { net } = sim;
   const [off, setOff] = useState(() => new Set(QUIET));
   const [nodeFilter, setNodeFilter] = useState('all');
   const [frozen, setFrozen] = useState(null); // the log as it was when Freeze was pressed, so the filters still work on it
   const [selected, setSelected] = useState(null);
   const [explain, setExplain] = useState(false);
+  const [streamStatus, setStreamStatus] = useState('');
+  const [v2Report, setV2Report] = useState(null);
+  const stream = useRef(null);
   const list = useRef(null);
+
+  useEffect(() => {
+    const stop = () => { stream.current?.stop('run-reset'); stream.current = null; };
+    sim.on('reset', stop);
+    return () => { sim.off('reset', stop); stream.current?.stop(); stream.current = null; };
+  }, [sim]);
 
   // while rewinding, the live log shows only what had been sent up to the moment being reviewed
   const matches = (e) => !off.has(e.type) && (frozen || view.replayT == null || e.t <= view.replayT) && (nodeFilter === 'all' || e.from === nodeFilter || e.to === nodeFilter);
@@ -67,6 +79,56 @@ export function MessagesTab({ active }) {
   }, [lastSeq]);
 
   const toggleType = (t) => setOff((prev) => { const next = new Set(prev); if (next.has(t)) next.delete(t); else next.add(t); return next; });
+  const exportV2 = () => {
+    const lines = [], exclusions = {}, warnings = {};
+    const warningDetails = [];
+    const geo = terrainState.data?.geo;
+    if (!hasRealMapGeodesy(geo)) { toast('SAPIENT v2 export needs a real map pack with a verified coordinate fit'); return; }
+    for (const entry of bus.entries) {
+      try {
+        const result = projectSapientV2(entry.msg, { geo });
+        lines.push(JSON.stringify(result.message));
+        for (const warning of result.warnings) {
+          warnings[warning.code] = (warnings[warning.code] || 0) + 1;
+          if (warning.paths?.length) warningDetails.push({ seq: entry.seq, nodeId: result.message.node_id, ...warning });
+        }
+      } catch (error) {
+        const code = error.code || 'PROJECTION_ERROR';
+        exclusions[code] = (exclusions[code] || 0) + 1;
+      }
+    }
+    if (!lines.length) { toast('No retained messages can be exported as SAPIENT v2'); return; }
+    download('sapient-v2-projection.ndjson', lines.join('\n') + '\n', 'application/x-ndjson');
+    setV2Report({
+      standard: 'BSI Flex 335 v2.0', scope: 'Retained game messages, projected to protobuf JSON',
+      retained: bus.entries.length, totalEmitted: bus.seq, exported: lines.length,
+      exclusions, warnings, warningDetails, generatedAt: new Date().toISOString(),
+    });
+    const messageLabel = lines.length === 1 ? 'message' : 'messages';
+    const summary = `Exported ${count(lines.length)} retained v2 ${messageLabel} (${count(bus.entries.length - lines.length)} excluded).`;
+    const affected = warnings.DSTL_ZERO_DURATION;
+    const registrationLabel = affected === 1 ? 'registration' : 'registrations';
+    toast(affected ? `${summary} Dstl flags zero durations in ${count(affected)} ${registrationLabel}. See the V2 report.` : summary);
+  };
+  const toggleStream = () => {
+    if (stream.current) { stream.current.stop(); stream.current = null; return; }
+    const geo = terrainState.data?.geo;
+    if (!hasRealMapGeodesy(geo)) { toast('SAPIENT v2 stream needs a real map pack with a verified coordinate fit'); return; }
+    try {
+      setStreamStatus('Opening the local bridge');
+      stream.current = startSapientV2Stream({
+        geo, entries: bus.entries.slice(), activeIds: new Set(net.nodes.keys()), fusionId: net.fusion.nodeId,
+        listeners: bus.listeners, onEvent: (event) => {
+          if (event.kind === 'open') setStreamStatus('Connecting to the local bridge');
+          if (event.kind === 'ready') setStreamStatus('Bridge ready: sending simulated observations');
+          if (event.kind === 'error') setStreamStatus(`Bridge error: ${event.code || 'unknown'}`);
+          if (event.kind === 'bootstrap-incomplete') setStreamStatus(`${event.missing} nodes lack retained registration and will not be streamed`);
+          if (event.kind === 'peer') setStreamStatus(`Peer sent ${event.type || 'a message'}; no external task is applied to the game`);
+          if (event.kind === 'closed') { setStreamStatus(`Stream closed (${event.reason})`); stream.current = null; }
+        },
+      });
+    } catch (error) { setStreamStatus(error.message); }
+  };
   return (
     <>
       <div className="msg-tools">
@@ -81,10 +143,14 @@ export function MessagesTab({ active }) {
           <button id="log-freeze" className={frozen ? 'active' : ''} title="Stop new messages joining the list, to read it. The filters still work." onClick={() => setFrozen((f) => (f ? null : bus.entries.slice()))}>{frozen ? 'Resume' : 'Freeze'}</button>
           <button id="log-clear" onClick={() => { commands.clearMessages(); setSelected(null); setFrozen((f) => f && []); }}>Clear</button>
           <button id="log-export" title={`Download the messages still kept (the newest ${count(bus.max)} at most) as newline-delimited JSON`} onClick={() => download('sapient-log.ndjson', bus.entries.map((e) => JSON.stringify(e.msg)).join('\n'), 'application/x-ndjson')}>Export</button>
+          <button id="log-export-v2" title="Download a BSI Flex 335 v2.0 protobuf JSON projection of retained messages. The separate V2 report button gives conversion details. Requires a real map pack; this is not a live interface." onClick={exportV2}>Export v2</button>
+          <button id="log-report-v2" disabled={!v2Report} title="Download the conversion report for the most recent v2 export" onClick={() => download('sapient-v2-projection-report.json', JSON.stringify(v2Report, null, 2) + '\n', 'application/json')}>V2 report</button>
+          <button id="log-stream-v2" title="Opt-in outbound stream of simulated v2 observations to the operator-configured bridge. No external tasks affect the game." onClick={toggleStream}>{stream.current ? 'Stop v2 stream' : 'Start v2 stream'}</button>
           <button id="log-fault" title="Send a malformed report to see the middleware's Error reply" onClick={() => commands.injectFault()}>Inject fault</button>
           <label className="muted" title="Show a plain-English note beside each field"><input type="checkbox" id="log-explain" checked={explain} onChange={(e) => setExplain(e.target.checked)} /> Explain</label>
         </div>
         {bus.entries.length < bus.seq && <div id="log-kept" className="muted">Keeping {count(bus.entries.length)} of {count(bus.seq)} messages. Older ones can no longer be listed, rewound to or exported.</div>}
+        {streamStatus && <div id="log-stream-status" className="muted" role="status">{streamStatus}</div>}
       </div>
       <div id="msg-list" ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 30; }}>
         {shown.map((e) => (

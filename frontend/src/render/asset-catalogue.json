@@ -1,0 +1,3864 @@
+{
+  "apache": {
+    "url": "/game-assets/apache.glb",
+    "triangles": 11985,
+    "meshes": 18,
+    "min": [
+      -6.840073108673096,
+      -0.007201076950877905,
+      -9.496394634246826
+    ],
+    "max": [
+      6.840073108673096,
+      4.520000098738819,
+      6.840073108673096
+    ],
+    "motions": [
+      {
+        "name": "main_rotor",
+        "axis": "y",
+        "speed": 24
+      },
+      {
+        "name": "tail_rotor",
+        "axis": "x",
+        "speed": -38
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 919196
+  },
+  "orlan10": {
+    "url": "/game-assets/orlan10.glb",
+    "triangles": 11668,
+    "meshes": 9,
+    "min": [
+      -1.5499999523162842,
+      0.40400001406669617,
+      -0.9119502305984497
+    ],
+    "max": [
+      1.5499999523162842,
+      1.0750000178813934,
+      0.9160000085830688
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": 32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 622172
+  },
+  "shahed136": {
+    "url": "/game-assets/shahed136.glb",
+    "triangles": 11933,
+    "meshes": 8,
+    "min": [
+      -1.2549999952316284,
+      0.3326713442802429,
+      -1.7319999933242798
+    ],
+    "max": [
+      1.2549999952316284,
+      1.1473286151885986,
+      1.7398680448532104
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 595292
+  },
+  "geran2": {
+    "url": "/game-assets/geran2.glb",
+    "triangles": 11870,
+    "meshes": 9,
+    "min": [
+      -1.2551000118255615,
+      0.3326713442802429,
+      -1.7319999933242798
+    ],
+    "max": [
+      1.2551000118255615,
+      1.1473286151885986,
+      1.7398680448532104
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 655856
+  },
+  "geran3": {
+    "url": "/game-assets/geran3.glb",
+    "triangles": 11967,
+    "meshes": 5,
+    "min": [
+      -1.2549999952316284,
+      0.3499999940395355,
+      -1.7380000352859497
+    ],
+    "max": [
+      1.2549999952316284,
+      1.0300924479961395,
+      1.7398680448532104
+    ],
+    "motions": [],
+    "category": "aircraft",
+    "bytes": 566540
+  },
+  "lancet3": {
+    "url": "/game-assets/lancet3.glb",
+    "triangles": 10384,
+    "meshes": 10,
+    "min": [
+      -0.35390692949295044,
+      0.3460930585861206,
+      -0.8219999670982361
+    ],
+    "max": [
+      0.35390692949295044,
+      1.0539069175720215,
+      0.8279911875724792
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 474028
+  },
+  "molniya2": {
+    "url": "/game-assets/molniya2.glb",
+    "triangles": 7144,
+    "meshes": 9,
+    "min": [
+      -0.800000011920929,
+      0.5748605132102966,
+      -0.7499999403953552
+    ],
+    "max": [
+      0.800000011920929,
+      0.9900000095367432,
+      0.7346094250679016
+    ],
+    "motions": [
+      {
+        "name": "propeller_left",
+        "axis": "z",
+        "speed": 32
+      },
+      {
+        "name": "propeller_right",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 404088
+  },
+  "kvn": {
+    "url": "/game-assets/kvn.glb",
+    "triangles": 11384,
+    "meshes": 14,
+    "min": [
+      -0.34566086530685425,
+      0.5184999704360962,
+      -0.3336887061595917
+    ],
+    "max": [
+      0.36601513624191284,
+      0.8480000495910645,
+      0.39690378308296204
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 595384
+  },
+  "gerbera": {
+    "url": "/game-assets/gerbera.glb",
+    "triangles": 3796,
+    "meshes": 9,
+    "min": [
+      -1.25,
+      0.5870000123977661,
+      -1.1649999618530273
+    ],
+    "max": [
+      1.25,
+      1.1299999952316284,
+      1.2100000381469727
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 409236
+  },
+  "ch901": {
+    "url": "/game-assets/ch901.glb",
+    "triangles": 6940,
+    "meshes": 7,
+    "min": [
+      -0.6000000238418579,
+      0.6231669783592224,
+      -0.5859999060630798
+    ],
+    "max": [
+      0.6000000238418579,
+      0.9215382933616638,
+      0.5742147564888
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 359600
+  },
+  "feilong300d": {
+    "url": "/game-assets/feilong300d.glb",
+    "triangles": 11172,
+    "meshes": 7,
+    "min": [
+      -1.2510000467300415,
+      0.36000001430511475,
+      -1.7250001430511475
+    ],
+    "max": [
+      1.2510000467300415,
+      0.9242920875549316,
+      1.749732255935669
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 465128
+  },
+  "sunflower200": {
+    "url": "/game-assets/sunflower200.glb",
+    "triangles": 9992,
+    "meshes": 8,
+    "min": [
+      -1.2510000467300415,
+      0.5435890555381775,
+      -1.59499990940094
+    ],
+    "max": [
+      1.2510000467300415,
+      1.0399999618530273,
+      1.5830000638961792
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 444324
+  },
+  "asn209": {
+    "url": "/game-assets/asn209.glb",
+    "triangles": 5776,
+    "meshes": 8,
+    "min": [
+      -3.75,
+      0.4855252802371979,
+      -2.1500003337860107
+    ],
+    "max": [
+      3.75,
+      2.0092499554157257,
+      2.1187164783477783
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 326792
+  },
+  "skywalker": {
+    "url": "/game-assets/skywalker.glb",
+    "triangles": 6684,
+    "meshes": 10,
+    "min": [
+      -1.5,
+      0.06532879918813705,
+      -1.089789628982544
+    ],
+    "max": [
+      1.5,
+      1.1344536170363426,
+      1.2999999523162842
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": 32
+      },
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 415136
+  },
+  "asn301": {
+    "url": "/game-assets/asn301.glb",
+    "triangles": 11973,
+    "meshes": 9,
+    "min": [
+      -1.1009999513626099,
+      0.5821027159690857,
+      -1.2550002336502075
+    ],
+    "max": [
+      1.1009999513626099,
+      1.1200000047683716,
+      1.2498663663864136
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 564420
+  },
+  "wingloong2": {
+    "url": "/game-assets/wingloong2.glb",
+    "triangles": 8756,
+    "meshes": 8,
+    "min": [
+      -10.248441696166992,
+      0.0,
+      -5.34999942779541
+    ],
+    "max": [
+      10.248441696166992,
+      4.117153644561768,
+      5.497754096984863
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 436128
+  },
+  "mavic3": {
+    "url": "/game-assets/mavic3.glb",
+    "triangles": 11850,
+    "meshes": 24,
+    "min": [
+      -0.23102441430091858,
+      0.6461499929428101,
+      -0.21297860145568848
+    ],
+    "max": [
+      0.23102441430091858,
+      0.753849983215332,
+      0.23828667402267456
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 722092
+  },
+  "matrice30t": {
+    "url": "/game-assets/matrice30t.glb",
+    "triangles": 11756,
+    "meshes": 25,
+    "min": [
+      -0.4409809112548828,
+      0.6024843454360962,
+      -0.3084507882595062
+    ],
+    "max": [
+      0.4409809112548828,
+      0.8159999847412109,
+      0.3084507882595062
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 771632
+  },
+  "matrice300": {
+    "url": "/game-assets/matrice300.glb",
+    "triangles": 11320,
+    "meshes": 23,
+    "min": [
+      -0.5176770091056824,
+      0.4620000123977661,
+      -0.49133214354515076
+    ],
+    "max": [
+      0.5176770091056824,
+      0.8869000673294067,
+      0.49133214354515076
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 799328
+  },
+  "agrast30": {
+    "url": "/game-assets/agrast30.glb",
+    "triangles": 11756,
+    "meshes": 33,
+    "min": [
+      -1.40655517578125,
+      0.6629999876022339,
+      -1.3440954685211182
+    ],
+    "max": [
+      1.40655517578125,
+      1.4720650911331177,
+      1.3440954685211182
+    ],
+    "motions": [
+      {
+        "name": "rotor_1",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_2",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_3",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_4",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_5",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_6",
+        "axis": "y",
+        "speed": -28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 891556
+  },
+  "evomax4t": {
+    "url": "/game-assets/evomax4t.glb",
+    "triangles": 11894,
+    "meshes": 17,
+    "min": [
+      -0.3152073919773102,
+      0.628185510635376,
+      -0.2799672931432724
+    ],
+    "max": [
+      0.316698282957077,
+      0.7820015549659729,
+      0.19116289913654327
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 687740
+  },
+  "fpv7inch": {
+    "url": "/game-assets/fpv7inch.glb",
+    "triangles": 11912,
+    "meshes": 15,
+    "min": [
+      -0.1877683401107788,
+      0.6395000219345093,
+      -0.1960953176021576
+    ],
+    "max": [
+      0.1917027235031128,
+      0.8140000104904175,
+      0.18684333562850952
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 573952
+  },
+  "fpvlastmile": {
+    "url": "/game-assets/fpvlastmile.glb",
+    "triangles": 11906,
+    "meshes": 17,
+    "min": [
+      -0.1877683401107788,
+      0.6395000219345093,
+      -0.1960953176021576
+    ],
+    "max": [
+      0.1917027235031128,
+      0.8140000104904175,
+      0.18684333562850952
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 584708
+  },
+  "mini4pro": {
+    "url": "/game-assets/mini4pro.glb",
+    "triangles": 11926,
+    "meshes": 24,
+    "min": [
+      -0.16926604509353638,
+      0.6470000147819519,
+      -0.11008929461240768
+    ],
+    "max": [
+      0.16926604509353638,
+      0.7479999661445618,
+      0.12272004038095474
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 648772
+  },
+  "mavic3t": {
+    "url": "/game-assets/mavic3t.glb",
+    "triangles": 11846,
+    "meshes": 24,
+    "min": [
+      -0.23102441430091858,
+      0.6461499929428101,
+      -0.21297860145568848
+    ],
+    "max": [
+      0.23102441430091858,
+      0.753849983215332,
+      0.23828667402267456
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 727140
+  },
+  "mavic3pro": {
+    "url": "/game-assets/mavic3pro.glb",
+    "triangles": 11796,
+    "meshes": 24,
+    "min": [
+      -0.23492442071437836,
+      0.6461499929428101,
+      -0.21297860145568848
+    ],
+    "max": [
+      0.23492442071437836,
+      0.753849983215332,
+      0.23828667402267456
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 774692
+  },
+  "evo2t": {
+    "url": "/game-assets/evo2t.glb",
+    "triangles": 11786,
+    "meshes": 18,
+    "min": [
+      -0.2710825800895691,
+      0.6381389498710632,
+      -0.22832033038139343
+    ],
+    "max": [
+      0.2722817063331604,
+      0.7497999668121338,
+      0.15465614199638367
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 804352
+  },
+  "fpv10inch": {
+    "url": "/game-assets/fpv10inch.glb",
+    "triangles": 11172,
+    "meshes": 14,
+    "min": [
+      -0.27409762144088745,
+      0.6468750238418579,
+      -0.24513614177703857
+    ],
+    "max": [
+      0.2787773013114929,
+      0.8550000190734863,
+      0.27206194400787354
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 544620
+  },
+  "fpv13inch": {
+    "url": "/game-assets/fpv13inch.glb",
+    "triangles": 11348,
+    "meshes": 14,
+    "min": [
+      -0.3514269292354584,
+      0.6445000171661377,
+      -0.31517699360847473
+    ],
+    "max": [
+      0.3575104773044586,
+      0.9124000072479248,
+      0.3462804853916168
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 561300
+  },
+  "shahed131": {
+    "url": "/game-assets/shahed131.glb",
+    "triangles": 11940,
+    "meshes": 9,
+    "min": [
+      -1.1009999513626099,
+      0.3766248822212219,
+      -1.3000001907348633
+    ],
+    "max": [
+      1.1009999513626099,
+      1.043375015258789,
+      1.309730052947998
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 478364
+  },
+  "mohajer6": {
+    "url": "/game-assets/mohajer6.glb",
+    "triangles": 5764,
+    "meshes": 8,
+    "min": [
+      -5.0,
+      0.0,
+      -2.8386969566345215
+    ],
+    "max": [
+      5.0,
+      2.339250087738037,
+      2.809999942779541
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 394352
+  },
+  "ababil2": {
+    "url": "/game-assets/ababil2.glb",
+    "triangles": 6620,
+    "meshes": 7,
+    "min": [
+      -1.625,
+      0.7219607830047607,
+      -1.4272499084472656
+    ],
+    "max": [
+      1.625,
+      1.7799999713897705,
+      1.4799957275390625
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 358704
+  },
+  "hilux": {
+    "url": "/game-assets/hilux.glb",
+    "triangles": 18205,
+    "meshes": 27,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      1.8150000274181366,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1406804
+  },
+  "patria": {
+    "url": "/game-assets/patria.glb",
+    "triangles": 17470,
+    "meshes": 33,
+    "min": [
+      -1.7980000972747803,
+      0.00484621524810791,
+      -3.8313136100769043
+    ],
+    "max": [
+      1.7980000972747803,
+      2.7135735750198364,
+      3.7950878143310547
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_ml",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_mr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1314208
+  },
+  "mule": {
+    "url": "/game-assets/mule.glb",
+    "triangles": 23738,
+    "meshes": 7,
+    "min": [
+      -1.065000057220459,
+      -0.0018267929553985596,
+      -1.250504970550537
+    ],
+    "max": [
+      1.065000057220459,
+      1.4999999701976776,
+      1.250504970550537
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 1751448
+  },
+  "boxer": {
+    "url": "/game-assets/boxer.glb",
+    "triangles": 21876,
+    "meshes": 42,
+    "min": [
+      -1.731447458267212,
+      7.43865966796875e-05,
+      -4.033722639083862
+    ],
+    "max": [
+      1.731447458267212,
+      2.584629774093628,
+      3.9830000400543213
+    ],
+    "motions": [
+      {
+        "name": "wheel_1l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_1r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4r",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1427900
+  },
+  "mansv": {
+    "url": "/game-assets/mansv.glb",
+    "triangles": 18346,
+    "meshes": 35,
+    "min": [
+      -1.6197367906570435,
+      0.0012164711952209473,
+      -3.9584851264953613
+    ],
+    "max": [
+      1.6197367906570435,
+      3.10999995470047,
+      4.001038074493408
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1441828
+  },
+  "landrover": {
+    "url": "/game-assets/landrover.glb",
+    "triangles": 16637,
+    "meshes": 35,
+    "min": [
+      -1.0831578969955444,
+      0.00223347544670105,
+      -2.5159997940063477
+    ],
+    "max": [
+      1.0831576585769653,
+      2.2900132834911346,
+      2.255000114440918
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1289340
+  },
+  "jackal": {
+    "url": "/game-assets/jackal.glb",
+    "triangles": 13418,
+    "meshes": 29,
+    "min": [
+      -1.130631685256958,
+      0.0019472837448120117,
+      -2.695000171661377
+    ],
+    "max": [
+      1.130631685256958,
+      2.3634623289108276,
+      2.695000171661377
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1045344
+  },
+  "foxhound": {
+    "url": "/game-assets/foxhound.glb",
+    "triangles": 16822,
+    "meshes": 29,
+    "min": [
+      -1.1799999475479126,
+      0.00015550851821899414,
+      -2.6599996089935303
+    ],
+    "max": [
+      1.1799999475479126,
+      2.346899092197418,
+      2.6600000858306885
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1284332
+  },
+  "van": {
+    "url": "/game-assets/van.glb",
+    "triangles": 15171,
+    "meshes": 22,
+    "min": [
+      -1.2369999885559082,
+      2.9802322387695312e-08,
+      -2.996999979019165
+    ],
+    "max": [
+      1.2369999885559082,
+      2.7348842918872833,
+      3.004999876022339
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1110196
+  },
+  "lorry": {
+    "url": "/game-assets/lorry.glb",
+    "triangles": 21195,
+    "meshes": 29,
+    "min": [
+      -1.5350000858306885,
+      0.0,
+      -4.549999713897705
+    ],
+    "max": [
+      1.5350000858306885,
+      3.501999855041504,
+      4.575500011444092
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1543672
+  },
+  "dauphin": {
+    "url": "/game-assets/dauphin.glb",
+    "triangles": 9504,
+    "meshes": 14,
+    "min": [
+      -5.938942909240723,
+      0.0,
+      -7.521943092346191
+    ],
+    "max": [
+      5.938942909240723,
+      4.059999942779541,
+      6.238943099975586
+    ],
+    "motions": [
+      {
+        "name": "main_rotor",
+        "axis": "y",
+        "speed": 24
+      },
+      {
+        "name": "tail_rotor",
+        "axis": "x",
+        "speed": -40
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 496580
+  },
+  "chinook": {
+    "url": "/game-assets/chinook.glb",
+    "triangles": 11954,
+    "meshes": 14,
+    "min": [
+      -8.023802757263184,
+      -0.0003718733787536621,
+      -15.075000762939453
+    ],
+    "max": [
+      8.023802757263184,
+      5.849999964237213,
+      15.065000534057617
+    ],
+    "motions": [
+      {
+        "name": "rotor_front",
+        "axis": "y",
+        "speed": 19
+      },
+      {
+        "name": "rotor_rear",
+        "axis": "y",
+        "speed": -19
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 567656
+  },
+  "merlin": {
+    "url": "/game-assets/merlin.glb",
+    "triangles": 11904,
+    "meshes": 13,
+    "min": [
+      -8.580981254577637,
+      0.0,
+      -13.421116828918457
+    ],
+    "max": [
+      9.19713306427002,
+      6.671116828918457,
+      9.509610176086426
+    ],
+    "motions": [
+      {
+        "name": "main_rotor",
+        "axis": "y",
+        "speed": 22
+      },
+      {
+        "name": "tail_rotor",
+        "axis": "x",
+        "speed": -33
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 599804
+  },
+  "a400m": {
+    "url": "/game-assets/a400m.glb",
+    "triangles": 11964,
+    "meshes": 20,
+    "min": [
+      -21.17850112915039,
+      2.7699999809265137,
+      -22.545499801635742
+    ],
+    "max": [
+      21.17850112915039,
+      14.700000286102295,
+      22.545503616333008
+    ],
+    "motions": [
+      {
+        "name": "propeller_l1",
+        "axis": "z",
+        "speed": -25
+      },
+      {
+        "name": "propeller_l2",
+        "axis": "z",
+        "speed": 25
+      },
+      {
+        "name": "propeller_r1",
+        "axis": "z",
+        "speed": 25
+      },
+      {
+        "name": "propeller_r2",
+        "axis": "z",
+        "speed": -25
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 559528
+  },
+  "typhoon": {
+    "url": "/game-assets/typhoon.glb",
+    "triangles": 4876,
+    "meshes": 9,
+    "min": [
+      -5.474999904632568,
+      0.5800000429153442,
+      -7.989999294281006
+    ],
+    "max": [
+      5.474999904632568,
+      5.050000309944153,
+      7.980000019073486
+    ],
+    "motions": [],
+    "category": "aircraft",
+    "bytes": 320204
+  },
+  "boeing747": {
+    "url": "/game-assets/boeing747.glb",
+    "triangles": 11962,
+    "meshes": 8,
+    "min": [
+      -34.200008392333984,
+      3.2192745208740234,
+      -38.150081634521484
+    ],
+    "max": [
+      34.200008392333984,
+      19.399999618530273,
+      38.15037155151367
+    ],
+    "motions": [],
+    "category": "aircraft",
+    "bytes": 602880
+  },
+  "camm": {
+    "url": "/game-assets/camm.glb",
+    "triangles": 7336,
+    "meshes": 8,
+    "min": [
+      -0.16362451016902924,
+      -0.16362451016902924,
+      -1.602000117301941
+    ],
+    "max": [
+      0.16362451016902924,
+      0.16362451016902924,
+      1.600000023841858
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 378652
+  },
+  "amraam": {
+    "url": "/game-assets/amraam.glb",
+    "triangles": 6484,
+    "meshes": 7,
+    "min": [
+      -0.15185117721557617,
+      -0.15185117721557617,
+      -1.8320001363754272
+    ],
+    "max": [
+      0.15185117721557617,
+      0.15185117721557617,
+      1.8300000429153442
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 380460
+  },
+  "starstreak": {
+    "url": "/game-assets/starstreak.glb",
+    "triangles": 5084,
+    "meshes": 5,
+    "min": [
+      -0.12600000202655792,
+      -0.12600000202655792,
+      -0.7020000219345093
+    ],
+    "max": [
+      0.12600000202655792,
+      0.12600000202655792,
+      0.6999999284744263
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 365384
+  },
+  "lmm": {
+    "url": "/game-assets/lmm.glb",
+    "triangles": 6628,
+    "meshes": 6,
+    "min": [
+      -0.09291382879018784,
+      -0.09291382879018784,
+      -0.6520000696182251
+    ],
+    "max": [
+      0.09291382879018784,
+      0.09291382879018784,
+      0.6499999761581421
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 390528
+  },
+  "coyote2": {
+    "url": "/game-assets/coyote2.glb",
+    "triangles": 6176,
+    "meshes": 8,
+    "min": [
+      -0.20605091750621796,
+      -0.20605091750621796,
+      -0.6019999980926514
+    ],
+    "max": [
+      0.20605091750621796,
+      0.20605091750621796,
+      0.6000000238418579
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 367508
+  },
+  "frankenburg_mk1": {
+    "url": "/game-assets/frankenburg_mk1.glb",
+    "triangles": 4012,
+    "meshes": 6,
+    "min": [
+      -0.06462955474853516,
+      -0.06462955474853516,
+      -0.3269999921321869
+    ],
+    "max": [
+      0.06462955474853516,
+      0.06462955474853516,
+      0.3279999792575836
+    ],
+    "motions": [],
+    "category": "projectile",
+    "bytes": 292320
+  },
+  "sting": {
+    "url": "/game-assets/sting.glb",
+    "triangles": 5108,
+    "meshes": 14,
+    "min": [
+      -0.32540029287338257,
+      -0.32656070590019226,
+      -0.360191285610199
+    ],
+    "max": [
+      0.3320609927177429,
+      0.26247504353523254,
+      0.30000001192092896
+    ],
+    "motions": [
+      {
+        "name": "rotor_1",
+        "axis": "z",
+        "speed": -35
+      },
+      {
+        "name": "rotor_2",
+        "axis": "z",
+        "speed": 35
+      },
+      {
+        "name": "rotor_3",
+        "axis": "z",
+        "speed": -35
+      },
+      {
+        "name": "rotor_4",
+        "axis": "z",
+        "speed": 35
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 328132
+  },
+  "p1sun": {
+    "url": "/game-assets/p1sun.glb",
+    "triangles": 5568,
+    "meshes": 14,
+    "min": [
+      -0.33523452281951904,
+      -0.3364278972148895,
+      -0.40554869174957275
+    ],
+    "max": [
+      0.342132031917572,
+      0.2707144320011139,
+      0.375
+    ],
+    "motions": [
+      {
+        "name": "rotor_1",
+        "axis": "z",
+        "speed": -35
+      },
+      {
+        "name": "rotor_2",
+        "axis": "z",
+        "speed": 35
+      },
+      {
+        "name": "rotor_3",
+        "axis": "z",
+        "speed": -35
+      },
+      {
+        "name": "rotor_4",
+        "axis": "z",
+        "speed": 35
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 368004
+  },
+  "dronehunter": {
+    "url": "/game-assets/dronehunter.glb",
+    "triangles": 3968,
+    "meshes": 19,
+    "min": [
+      -0.9530709385871887,
+      0.001875641755759716,
+      -0.8101698160171509
+    ],
+    "max": [
+      0.9049615263938904,
+      0.6900000004097819,
+      0.6058136224746704
+    ],
+    "motions": [
+      {
+        "name": "rotor_1",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_2",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_3",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_4",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_5",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_6",
+        "axis": "y",
+        "speed": -28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 311508
+  },
+  "merops": {
+    "url": "/game-assets/merops.glb",
+    "triangles": 3072,
+    "meshes": 8,
+    "min": [
+      -0.6175000071525574,
+      -0.1290416121482849,
+      -0.5100000202655792
+    ],
+    "max": [
+      0.6175000071525574,
+      0.21989428997039795,
+      0.48499998450279236
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 256896
+  },
+  "gun_skyranger": {
+    "url": "/game-assets/gun_skyranger.glb",
+    "triangles": 22104,
+    "meshes": 56,
+    "min": [
+      -1.5120000839233398,
+      7.43865966796875e-05,
+      -4.033722639083862
+    ],
+    "max": [
+      1.5120000839233398,
+      3.9478490352630615,
+      3.9830000400543213
+    ],
+    "motions": [
+      {
+        "name": "wheel_1l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_1r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4r",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1435440,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          0.9530003070831299,
+          3.6559998989105225
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "gun_gepard": {
+    "url": "/game-assets/gun_gepard.glb",
+    "triangles": 11774,
+    "meshes": 14,
+    "min": [
+      -1.8249999284744263,
+      -0.00033336877822875977,
+      -3.6298112869262695
+    ],
+    "max": [
+      1.8249999284744263,
+      4.250477731227875,
+      4.13800048828125
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 1146180,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": "equipment_spin",
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -1.4299999475479126,
+          1.3339998722076416,
+          3.838000535964966
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "missile_hvm": {
+    "url": "/game-assets/missile_hvm.glb",
+    "triangles": 14328,
+    "meshes": 13,
+    "min": [
+      -1.399999976158142,
+      -0.0031117796897888184,
+      -2.6399998664855957
+    ],
+    "max": [
+      1.399999976158142,
+      3.7500000596046448,
+      2.7300000190734863
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 1432860,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.6499999761581421,
+          0.7799999713897705,
+          1.147999882698059
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "missile_skysabre": {
+    "url": "/game-assets/missile_skysabre.glb",
+    "triangles": 22900,
+    "meshes": 50,
+    "min": [
+      -1.7048327922821045,
+      0.0,
+      -4.855500221252441
+    ],
+    "max": [
+      1.7064177989959717,
+      6.450201988220215,
+      5.014682769775391
+    ],
+    "motions": [
+      {
+        "name": "wheel_1l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_1r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_2r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_3r",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4l",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_4r",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1578364,
+    "articulation": {
+      "head": null,
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "fixedReason": "Vertical-launch rack stays fixed to the carrier.",
+      "emitter": {
+        "node": null,
+        "position": [
+          -0.6600000262260437,
+          5.46999979019165,
+          -3.609999895095825
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "missile_rr": {
+    "url": "/game-assets/missile_rr.glb",
+    "triangles": 15504,
+    "meshes": 33,
+    "min": [
+      -1.4131579399108887,
+      0.0034033656120300293,
+      -2.609999656677246
+    ],
+    "max": [
+      1.4131579399108887,
+      3.5599998831748962,
+      2.76200008392334
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1184716,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.75,
+          0.5989999771118164,
+          0.8000000715255737
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "laser_s": {
+    "url": "/game-assets/laser_s.glb",
+    "triangles": 14337,
+    "meshes": 29,
+    "min": [
+      -1.5663158893585205,
+      0.003636300563812256,
+      -2.8499999046325684
+    ],
+    "max": [
+      1.5663158893585205,
+      3.32999986410141,
+      2.927000045776367
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1149084,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.49000000953674316,
+          0.559999942779541,
+          0.49000000953674316
+        ],
+        "kind": "beam"
+      }
+    }
+  },
+  "laser_rfdew": {
+    "url": "/game-assets/laser_rfdew.glb",
+    "triangles": 17404,
+    "meshes": 37,
+    "min": [
+      -1.7097368240356445,
+      0.0012164711952209473,
+      -3.7255003452301025
+    ],
+    "max": [
+      1.7087500095367432,
+      5.125000059604645,
+      3.825573205947876
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1375944,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 3.141592653589793,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          0.7900002002716064,
+          -0.6500003337860107
+        ],
+        "kind": "beam"
+      }
+    }
+  },
+  "interceptor_l": {
+    "url": "/game-assets/interceptor_l.glb",
+    "triangles": 19067,
+    "meshes": 35,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.1105320155620575,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1488708,
+    "articulation": {
+      "head": null,
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "fixedReason": "Photographed fixed launch support and parked aircraft stay fixed to the carrier.",
+      "emitter": {
+        "node": null,
+        "position": [
+          4.474947079557978e-09,
+          1.8764337301254272,
+          -1.7288124561309814
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "radar_giraffe": {
+    "url": "/game-assets/radar_giraffe.glb",
+    "triangles": 19637,
+    "meshes": 34,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      3.1300000846385956,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1515164,
+    "articulation": {
+      "head": null,
+      "spin": "equipment_spin",
+      "raise": null,
+      "yawOffset": 0
+    }
+  },
+  "jammer_jupiter": {
+    "url": "/game-assets/jammer_jupiter.glb",
+    "triangles": 21521,
+    "meshes": 37,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.5500535666942596,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1689144,
+    "articulation": {
+      "head": null,
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "fixedReason": "Omnidirectional aerials and closed enclosure stay fixed to the rack."
+    },
+    "mounting": {
+      "node": "equipment_payload",
+      "min": [
+        -0.5099999904632568,
+        -0.001000046730041504,
+        -0.6233924627304077
+      ],
+      "max": [
+        0.5099999904632568,
+        1.735053539276123,
+        0.6233925223350525
+      ]
+    }
+  },
+  "jammer_sf": {
+    "url": "/game-assets/jammer_sf.glb",
+    "triangles": 22029,
+    "meshes": 34,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.4521314799785614,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1739308,
+    "articulation": {
+      "head": null,
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "fixedReason": "Photographed portable enclosure stays fixed to its representative rack."
+    },
+    "mounting": {
+      "node": "equipment_payload",
+      "min": [
+        -0.5099999904632568,
+        -0.0009999759495258331,
+        -0.6233923435211182
+      ],
+      "max": [
+        0.5099999904632568,
+        1.6371314525604248,
+        0.623392641544342
+      ]
+    }
+  },
+  "gun_s": {
+    "url": "/game-assets/gun_s.glb",
+    "triangles": 18885,
+    "meshes": 32,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.140505760908127,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1459236,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          0.1499999761581421,
+          0.7699999809265137
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "gun_50": {
+    "url": "/game-assets/gun_50.glb",
+    "triangles": 19145,
+    "meshes": 32,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.295000284910202,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1468856,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          0.1550002098083496,
+          1.0809998512268066
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "gun_hmg": {
+    "url": "/game-assets/gun_hmg.glb",
+    "triangles": 19633,
+    "meshes": 35,
+    "min": [
+      -1.1015384197235107,
+      0.0006584823131561279,
+      -2.6650002002716064
+    ],
+    "max": [
+      1.1015384197235107,
+      2.3989820182323456,
+      2.6687347888946533
+    ],
+    "motions": [
+      {
+        "name": "wheel_fl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_fr",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rl",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_rr",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1506284,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          0.7950001955032349,
+          1.0409998893737793
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "interceptor_s": {
+    "url": "/game-assets/interceptor_s.glb",
+    "triangles": 12094,
+    "meshes": 27,
+    "min": [
+      -0.9815657138824463,
+      0.0,
+      -1.313999891281128
+    ],
+    "max": [
+      0.9816479682922363,
+      1.1470000743865967,
+      2.280802011489868
+    ],
+    "motions": [
+      {
+        "name": "wheel_left",
+        "axis": "x",
+        "speed": 4
+      },
+      {
+        "name": "wheel_right",
+        "axis": "x",
+        "speed": 4
+      }
+    ],
+    "category": "vehicle",
+    "bytes": 1025096,
+    "articulation": {
+      "head": null,
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "fixedReason": "Parked F700 and trailer stay fixed; only the in-flight drone spins its rotors.",
+      "emitter": {
+        "node": null,
+        "position": [
+          0.0,
+          1.0520000457763672,
+          -0.15000000596046448
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "missile": {
+    "url": "/game-assets/missile.glb",
+    "triangles": 8308,
+    "meshes": 10,
+    "min": [
+      -1.3499999046325684,
+      0.0,
+      -2.200000047683716
+    ],
+    "max": [
+      1.3499999046325684,
+      6.320000171661377,
+      2.200000047683716
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 720376,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.25,
+          1.2362221479415894,
+          1.2468963861465454
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "missile_l": {
+    "url": "/game-assets/missile_l.glb",
+    "triangles": 8992,
+    "meshes": 10,
+    "min": [
+      -1.494999885559082,
+      0.0,
+      -2.25
+    ],
+    "max": [
+      1.494999885559082,
+      4.315000057220459,
+      2.25
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 705876,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.6100000143051147,
+          2.1152193546295166,
+          2.047299385070801
+        ],
+        "kind": "launch"
+      }
+    }
+  },
+  "missile_paladin": {
+    "url": "/game-assets/missile_paladin.glb",
+    "triangles": 10276,
+    "meshes": 12,
+    "min": [
+      -1.2345000505447388,
+      0.0,
+      -3.0299997329711914
+    ],
+    "max": [
+      1.2345000505447388,
+      4.045000076293945,
+      4.311854362487793
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 809992,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          1.5108604431152344,
+          2.495572328567505
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "gun_l": {
+    "url": "/game-assets/gun_l.glb",
+    "triangles": 7848,
+    "meshes": 8,
+    "min": [
+      -1.218000054359436,
+      0.0,
+      -1.508500099182129
+    ],
+    "max": [
+      1.217999815940857,
+      2.319999933242798,
+      4.091585636138916
+    ],
+    "motions": [],
+    "category": "vehicle",
+    "bytes": 666168,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "raise": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.0,
+          1.3464312553405762,
+          4.083945274353027
+        ],
+        "kind": "gun"
+      }
+    }
+  },
+  "interceptor": {
+    "url": "/game-assets/interceptor.glb",
+    "triangles": 5945,
+    "meshes": 19,
+    "min": [
+      -0.539899468421936,
+      0.0,
+      -0.4925000071525574
+    ],
+    "max": [
+      1.0548994541168213,
+      0.9850001335144043,
+      0.38749998807907104
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 409196,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.66,
+          0
+        ],
+        "kind": "launch"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 0.32,
+      "mode": "fixed"
+    }
+  },
+  "interceptor_p1": {
+    "url": "/game-assets/interceptor_p1.glb",
+    "triangles": 5907,
+    "meshes": 20,
+    "min": [
+      -0.539899468421936,
+      0.0,
+      -0.4925000071525574
+    ],
+    "max": [
+      1.0548994541168213,
+      1.115002155303955,
+      0.38749998807907104
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 424992,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.79,
+          0
+        ],
+        "kind": "launch"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 0.32,
+      "mode": "fixed"
+    }
+  },
+  "missile_s": {
+    "url": "/game-assets/missile_s.glb",
+    "triangles": 3744,
+    "meshes": 9,
+    "min": [
+      -0.6662178039550781,
+      0.0,
+      -0.7599999606609344
+    ],
+    "max": [
+      0.8448994159698486,
+      1.8812150955200195,
+      0.4099999964237213
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 325108,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.105,
+          0.622,
+          0.266
+        ],
+        "kind": "launch"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.18,
+      "mode": "fixed"
+    }
+  },
+  "laser": {
+    "url": "/game-assets/laser.glb",
+    "triangles": 3856,
+    "meshes": 13,
+    "min": [
+      -1.125,
+      0.0,
+      -0.9350001215934753
+    ],
+    "max": [
+      1.125,
+      2.2816572189331055,
+      0.9350000023841858
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 343020,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          -0.48,
+          0.65,
+          0.489
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.18,
+      "mode": "fixed"
+    }
+  },
+  "laser_l": {
+    "url": "/game-assets/laser_l.glb",
+    "triangles": 3756,
+    "meshes": 11,
+    "min": [
+      -1.25,
+      0.0,
+      -1.1349999904632568
+    ],
+    "max": [
+      1.25,
+      2.799999952316284,
+      1.1349999904632568
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 340668,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.1,
+          0.69,
+          0.519
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.3,
+      "mode": "fixed"
+    }
+  },
+  "spotter": {
+    "url": "/game-assets/spotter.glb",
+    "triangles": 11668,
+    "meshes": 9,
+    "min": [
+      -1.5,
+      -0.3246774971485138,
+      -0.8844921588897705
+    ],
+    "max": [
+      1.5,
+      0.324677437543869,
+      0.884492039680481
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 617936
+  },
+  "fo": {
+    "url": "/game-assets/fo.glb",
+    "triangles": 11384,
+    "meshes": 14,
+    "min": [
+      -0.17499999701976776,
+      -0.08102352172136307,
+      -0.17965152859687805
+    ],
+    "max": [
+      0.17500002682209015,
+      0.08102356642484665,
+      0.17965152859687805
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 603436
+  },
+  "fpv": {
+    "url": "/game-assets/fpv.glb",
+    "triangles": 11912,
+    "meshes": 15,
+    "min": [
+      -0.17499998211860657,
+      -0.08047390729188919,
+      -0.17659911513328552
+    ],
+    "max": [
+      0.17499998211860657,
+      0.08047381788492203,
+      0.17659911513328552
+    ],
+    "motions": [
+      {
+        "name": "rotor_fl",
+        "axis": "y",
+        "speed": 28
+      },
+      {
+        "name": "rotor_fr",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rl",
+        "axis": "y",
+        "speed": -28
+      },
+      {
+        "name": "rotor_rr",
+        "axis": "y",
+        "speed": 28
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 573944
+  },
+  "fw": {
+    "url": "/game-assets/fw.glb",
+    "triangles": 11933,
+    "meshes": 8,
+    "min": [
+      -1.2499998807907104,
+      -0.4057057797908783,
+      -1.729017972946167
+    ],
+    "max": [
+      1.2499998807907104,
+      0.40570589900016785,
+      1.729017972946167
+    ],
+    "motions": [
+      {
+        "name": "propeller",
+        "axis": "z",
+        "speed": -32
+      }
+    ],
+    "category": "aircraft",
+    "bytes": 601756
+  },
+  "camera": {
+    "url": "/game-assets/camera.glb",
+    "triangles": 3288,
+    "meshes": 10,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000584125519
+    ],
+    "max": [
+      0.4655126929283142,
+      1.646399974822998,
+      0.2824999988079071
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 322276,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "camera_s": {
+    "url": "/game-assets/camera_s.glb",
+    "triangles": 2108,
+    "meshes": 9,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000584125519
+    ],
+    "max": [
+      0.4655126929283142,
+      1.403499960899353,
+      0.2824999988079071
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 252524,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "camera_l": {
+    "url": "/game-assets/camera_l.glb",
+    "triangles": 3456,
+    "meshes": 10,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000286102295
+    ],
+    "max": [
+      0.4655126929283142,
+      1.8157999515533447,
+      0.3815000057220459
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 321732,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "acoustic_s": {
+    "url": "/game-assets/acoustic_s.glb",
+    "triangles": 2244,
+    "meshes": 7,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000584125519
+    ],
+    "max": [
+      0.4655126929283142,
+      1.4470000267028809,
+      0.2824999988079071
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 109968,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "acoustic": {
+    "url": "/game-assets/acoustic.glb",
+    "triangles": 5955,
+    "meshes": 11,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000286102295
+    ],
+    "max": [
+      0.4655126929283142,
+      1.3819999694824219,
+      0.3034641146659851
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 477128,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "acoustic_l": {
+    "url": "/game-assets/acoustic_l.glb",
+    "triangles": 5966,
+    "meshes": 12,
+    "min": [
+      -0.4655126929283142,
+      0.0,
+      -0.5325000584125519
+    ],
+    "max": [
+      0.4655126929283142,
+      2.6050000190734863,
+      0.2824999988079071
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 331856,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "mast"
+    }
+  },
+  "radar": {
+    "url": "/game-assets/radar.glb",
+    "triangles": 3524,
+    "meshes": 7,
+    "min": [
+      -0.40273064374923706,
+      0.005499999970197678,
+      -0.27500003576278687
+    ],
+    "max": [
+      0.40273064374923706,
+      1.8300000838935375,
+      0.45250004529953003
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 286032,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "radar_s": {
+    "url": "/game-assets/radar_s.glb",
+    "triangles": 2336,
+    "meshes": 9,
+    "min": [
+      -0.40273064374923706,
+      0.005499999970197678,
+      -0.24250000715255737
+    ],
+    "max": [
+      0.40273064374923706,
+      1.3880001716315746,
+      0.45250004529953003
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 295216,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast",
+      "panels": {
+        "node": "equipment_panel",
+        "width": 0.203
+      }
+    }
+  },
+  "radar_a800": {
+    "url": "/game-assets/radar_a800.glb",
+    "triangles": 2472,
+    "meshes": 10,
+    "min": [
+      -0.46335241198539734,
+      0.005499999970197678,
+      -0.2775000333786011
+    ],
+    "max": [
+      0.4633524715900421,
+      1.7800001315772533,
+      0.5225000381469727
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 278876,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast",
+      "panels": {
+        "node": "equipment_panel",
+        "width": 0.608
+      }
+    }
+  },
+  "radar_l": {
+    "url": "/game-assets/radar_l.glb",
+    "triangles": 2004,
+    "meshes": 8,
+    "min": [
+      -0.46335241198539734,
+      0.005499999970197678,
+      -0.2775000333786011
+    ],
+    "max": [
+      0.4633524715900421,
+      1.7800001315772533,
+      0.5225000381469727
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 258188,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast",
+      "panels": {
+        "node": "equipment_panel",
+        "width": 0.6
+      }
+    }
+  },
+  "radar_a400": {
+    "url": "/game-assets/radar_a400.glb",
+    "triangles": 2252,
+    "meshes": 9,
+    "min": [
+      -0.46335241198539734,
+      0.005499999970197678,
+      -0.2775000333786011
+    ],
+    "max": [
+      0.4633524715900421,
+      1.7550001554191113,
+      0.5225000381469727
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 259912,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast",
+      "panels": {
+        "node": "equipment_panel",
+        "width": 0.67
+      }
+    }
+  },
+  "rf": {
+    "url": "/game-assets/rf.glb",
+    "triangles": 2980,
+    "meshes": 7,
+    "min": [
+      -0.40273064374923706,
+      0.005499999970197678,
+      -0.24250000715255737
+    ],
+    "max": [
+      0.40273064374923706,
+      1.6300001554191113,
+      0.45250004529953003
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 255500,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "rf_s": {
+    "url": "/game-assets/rf_s.glb",
+    "triangles": 1980,
+    "meshes": 7,
+    "min": [
+      -0.2988075911998749,
+      0.005499999970197678,
+      -0.1824999749660492
+    ],
+    "max": [
+      0.29880765080451965,
+      1.4700000695884228,
+      0.33250001072883606
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 263780,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "rf_elysion": {
+    "url": "/game-assets/rf_elysion.glb",
+    "triangles": 4744,
+    "meshes": 7,
+    "min": [
+      -0.550000011920929,
+      0.005499999970197678,
+      -0.550000011920929
+    ],
+    "max": [
+      0.550000011920929,
+      2.4499999694526196,
+      0.550000011920929
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 320588,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "rf_l": {
+    "url": "/game-assets/rf_l.glb",
+    "triangles": 5965,
+    "meshes": 6,
+    "min": [
+      -0.47999998927116394,
+      0.005499999970197678,
+      -0.48000001907348633
+    ],
+    "max": [
+      0.47999998927116394,
+      1.6050000600516796,
+      0.5225000381469727
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 373116,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "rf_airfence": {
+    "url": "/game-assets/rf_airfence.glb",
+    "triangles": 2348,
+    "meshes": 9,
+    "min": [
+      -0.40273064374923706,
+      0.005499999970197678,
+      -0.24250000715255737
+    ],
+    "max": [
+      0.40273064374923706,
+      1.960000079125166,
+      0.45250004529953003
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 147828,
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.2,
+      "mode": "mast"
+    }
+  },
+  "jammer": {
+    "url": "/game-assets/jammer.glb",
+    "triangles": 2048,
+    "meshes": 15,
+    "min": [
+      -0.6229164600372314,
+      0.0,
+      -0.39000004529953003
+    ],
+    "max": [
+      0.8500000238418579,
+      2.1399998664855957,
+      0.7149999737739563
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 274892,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.32,
+          0.11
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "mast"
+    }
+  },
+  "jammer_s": {
+    "url": "/game-assets/jammer_s.glb",
+    "triangles": 1648,
+    "meshes": 10,
+    "min": [
+      -0.4930126965045929,
+      0.0,
+      -0.3149999976158142
+    ],
+    "max": [
+      0.7000000178813934,
+      1.7000000476837158,
+      0.5649999976158142
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 247916,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.2,
+          0.11
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.3,
+      "mode": "mast"
+    }
+  },
+  "jammer_l": {
+    "url": "/game-assets/jammer_l.glb",
+    "triangles": 3368,
+    "meshes": 34,
+    "min": [
+      -0.7961214780807495,
+      0.0,
+      -0.4899999499320984
+    ],
+    "max": [
+      0.8500000238418579,
+      2.619999885559082,
+      0.9150000214576721
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 350928,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.4,
+          0.46
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.7,
+      "mode": "mast"
+    }
+  },
+  "jammer_auds": {
+    "url": "/game-assets/jammer_auds.glb",
+    "triangles": 2640,
+    "meshes": 9,
+    "min": [
+      -0.7528202533721924,
+      0.0,
+      -0.4649999141693115
+    ],
+    "max": [
+      0.8500000238418579,
+      2.7611002922058105,
+      0.8650000095367432
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 286784,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.29,
+          0.63,
+          0.708
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.6,
+      "mode": "mast"
+    }
+  },
+  "jammer_neo": {
+    "url": "/game-assets/jammer_neo.glb",
+    "triangles": 5875,
+    "meshes": 7,
+    "min": [
+      -0.28890788555145264,
+      0.0,
+      -0.30100002884864807
+    ],
+    "max": [
+      0.2892341613769531,
+      2.1100008487701416,
+      0.22374030947685242
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 644396,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          0.35,
+          -0.24
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  },
+  "jammer_mk4": {
+    "url": "/game-assets/jammer_mk4.glb",
+    "triangles": 5913,
+    "meshes": 6,
+    "min": [
+      -0.2882242202758789,
+      0.0,
+      -0.17409586906433105
+    ],
+    "max": [
+      0.31834912300109863,
+      1.7479792833328247,
+      0.7379999160766602
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 662848,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          -0.049,
+          0.732
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  },
+  "jammer_skywiper": {
+    "url": "/game-assets/jammer_skywiper.glb",
+    "triangles": 5918,
+    "meshes": 8,
+    "min": [
+      -0.2882242202758789,
+      0.0,
+      -0.17409586906433105
+    ],
+    "max": [
+      0.3194766640663147,
+      1.7479792833328247,
+      1.1129999160766602
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 670520,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.19,
+          -0.17,
+          1.112
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  },
+  "jammer_kvertus": {
+    "url": "/game-assets/jammer_kvertus.glb",
+    "triangles": 5926,
+    "meshes": 7,
+    "min": [
+      -0.2882242202758789,
+      0.0,
+      -0.17409586906433105
+    ],
+    "max": [
+      0.31834912300109863,
+      1.7479792833328247,
+      1.0264719724655151
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 662588,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.1,
+          -0.03,
+          1.03
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  },
+  "jammer_dgmk3": {
+    "url": "/game-assets/jammer_dgmk3.glb",
+    "triangles": 5949,
+    "meshes": 6,
+    "min": [
+      -0.2882242202758789,
+      0.0,
+      -0.17409580945968628
+    ],
+    "max": [
+      0.31834912300109863,
+      1.7479792833328247,
+      0.6028888821601868
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 680328,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0,
+          -0.067,
+          0.598
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  },
+  "jammer_dgtac": {
+    "url": "/game-assets/jammer_dgtac.glb",
+    "triangles": 5945,
+    "meshes": 8,
+    "min": [
+      -0.2882242202758789,
+      0.0,
+      -0.17409586906433105
+    ],
+    "max": [
+      0.31963980197906494,
+      1.7479792833328247,
+      1.2288963794708252
+    ],
+    "motions": [],
+    "category": "equipment",
+    "bytes": 674484,
+    "articulation": {
+      "head": "equipment_head",
+      "spin": null,
+      "yawOffset": 0,
+      "emitter": {
+        "node": "equipment_head",
+        "position": [
+          0.19,
+          -0.015,
+          1.19
+        ],
+        "kind": "beam"
+      }
+    },
+    "equipment": {
+      "head": "equipment_head",
+      "support": "equipment_mount",
+      "mountHeight": 1.5,
+      "mode": "operator"
+    }
+  }
+}

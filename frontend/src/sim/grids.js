@@ -24,17 +24,20 @@ export const onGrid = (e, n) => (isUtm(e) ? onUtm(e, n) : isEstonian(n) ? onLest
 export const toLatLon = (e, n) => (isUtm(e) ? utmToWgs84(e, n) : isEstonian(n) ? lest97ToWgs84(e, n) : bngToWgs84(e, n));
 // The same place as an MGRS reference, which works anywhere.
 export const mgrsAt = (e, n, figures = 6) => { const { lat, lon } = toLatLon(e, n); return mgrsRef(lat, lon, figures); };
-// A UTM position is given as MGRS, the reference that goes with it.
-export const gridRef = (e, n, figures = 6) => (isUtm(e) ? mgrsAt(e, n, figures) : isEstonian(n) ? lest97Ref(e, n, figures) : bngRef(e, n, figures));
+// A UTM position is given as MGRS, the reference that goes with it. One off every grid reads "off the grid" (bngRef says so).
+export const gridRef = (e, n, figures = 6) => (isUtm(e) && onUtm(e, n) ? mgrsAt(e, n, figures) : isEstonian(n) ? lest97Ref(e, n, figures) : bngRef(e, n, figures));
 
 // The grid a world is on, for positions that may fall just past the part of it a site can use, as tile corners at a border do.
 // A UTM world keeps its own zone, so a position a little past the zone's edge stays on the same grid.
 export const gridFor = (n, e = 0) => (isUtm(e) ? toUtmGrid(utmZoneOf(e)) : isEstonian(n) ? wgs84ToLest97 : wgs84ToBng);
 
-// A GPS position on whichever grid covers it. Elsewhere it comes back off every grid, so onGrid refuses it.
+// A GPS position on whichever grid covers it. Elsewhere it comes back off every grid, so onGrid refuses it. Far from Britain the British
+// grid's numbers pass a million metres east and would be read as UTM (Helsinki, Moscow), so such a spot comes back as no position at all.
 export function fromLatLon(lat, lon) {
   const estonian = wgs84ToLest97(lat, lon);
-  return onLest97(estonian.e, estonian.n) ? estonian : wgs84ToBng(lat, lon);
+  if (onLest97(estonian.e, estonian.n)) return estonian;
+  const british = wgs84ToBng(lat, lon);
+  return onBng(british.e, british.n) ? british : { e: NaN, n: NaN };
 }
 
 // A grid reference, eastings then northings in metres, or latitude then longitude in decimal degrees.

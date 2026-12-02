@@ -46,8 +46,8 @@ export function updateWaves(w, dt, beginRun) {
       const q = state.queue.shift();
       spawnDrone(w, q.type, q.bearing, q);
     }
-    if (!state.queue.length && !state.devQueue.length && !drones.some((d) => d.def.role !== 'spotter')) {
-      for (const d of drones) d.mode = 'egress'; // spotters withdraw once the strike is over
+    if (!state.queue.length && !state.devQueue?.length && !drones.some((d) => !d.traffic && d.def.role !== 'spotter')) {
+      for (const d of drones) if (!d.traffic) d.mode = 'egress'; // spotters withdraw once the strike is over
       state.waveActive = false;
       w.emit('toast', `Wave ${state.wave} cleared. Budget left ${money(state.budget)}`);
       if (state.autoStart) state.autoTimer = 6;

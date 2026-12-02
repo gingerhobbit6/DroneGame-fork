@@ -1,0 +1,43 @@
+{
+  "name": "Generic compact tripod jammer visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "equipment",
+  "triangles": 2800,
+  "meshes": 10,
+  "bytes": 3489424,
+  "rotors": {},
+  "dimensions": {
+    "span": 1.1930127143859863,
+    "length": 0.8799999952316284,
+    "height": 1.7000000476837158
+  },
+  "configuration": "Illustrative single-cover compact jammer on an original tripod; a visual analogue of public fixed-site antenna enclosures, not a named product.",
+  "references": [
+    "https://announcements.asx.com.au/asxpdf/20170703/pdf/43kc9x2rqfdl7z.pdf"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes.",
+  "equipment": {
+    "head": "equipment_head",
+    "support": "equipment_mount",
+    "mountHeight": 1.3,
+    "mode": "mast"
+  },
+  "articulation": {
+    "head": "equipment_head",
+    "spin": null,
+    "yawOffset": 0,
+    "emitter": {
+      "node": "equipment_head",
+      "position": [
+        0,
+        0.2,
+        0.11
+      ],
+      "kind": "beam"
+    }
+  }
+}

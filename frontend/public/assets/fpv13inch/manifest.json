@@ -1,0 +1,28 @@
+{
+  "name": "13-inch FPV category visual study",
+  "generator": "Blender 5.2.4 LTS",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "category": "aircraft",
+  "triangles": 12804,
+  "meshes": 14,
+  "bytes": 3832600,
+  "rotors": {
+    "rotor_fl": "Y",
+    "rotor_fr": "Y",
+    "rotor_rl": "Y",
+    "rotor_rr": "Y"
+  },
+  "dimensions": {
+    "span": 0.708937406539917,
+    "length": 0.6614574790000916,
+    "height": 0.2678999900817871
+  },
+  "configuration": "Original representative braced frame, 330.2 mm propeller sweep; no payload.",
+  "references": [
+    "https://www.blue-bird.tech/en/products/fpv-drone-horror-13-by-bluebird/"
+  ],
+  "provenance": "Original geometry and procedural textures; reference photographs are not distributed.",
+  "limitations": "Approximate external visual study. No surveyed CAD, internal systems, LODs or simulation changes."
+}
