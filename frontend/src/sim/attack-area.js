@@ -6,9 +6,13 @@ import { onMap, u } from './units.js';
 // A drawn area or a patrol is the site, so the old station's build ring no longer limits anything.
 export const siteIsFree = (w) => !!(w.state.zone || w.patrol);
 
-// Why a spot is out of reach for anything placed, or null: off the map once the site is free, otherwise outside the station's build ring.
+// REACH_RULES.anywhere: the demo lets systems and people go anywhere on the map, with the red ring still the site.
+export const REACH_RULES = { anywhere: false };
+
+// Why a spot is out of reach for anything placed, or null: off the map once the site is free (or anywhere is allowed), otherwise
+// outside the station's build ring.
 export function reachProblem(w, x, z) {
-  if (siteIsFree(w)) return onMap(x, z) ? null : 'That is off the map';
+  if (siteIsFree(w) || REACH_RULES.anywhere) return onMap(x, z) ? null : 'That is off the map';
   return Math.hypot(x, z) > u(BUILD.maxDist) ? `Outside the build zone (maximum ${BUILD.maxDist} m). Draw an area to defend anywhere on the map` : null;
 }
 

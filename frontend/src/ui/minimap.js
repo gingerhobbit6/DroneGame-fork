@@ -5,6 +5,7 @@ import { DRONES, WORLD, BUILD, SITE } from '../sim/config/index.js';
 import { BEARINGS, predictRange, usesPath } from '../sim/site-range.js';
 import { terrainState } from '../sim/terrain.js';
 import { hereU, clamp } from '../sim/units.js';
+import { REACH_RULES } from '../sim/attack-area.js';
 import { hexCss } from '../render/labels.js';
 import { trackColour } from '../render/belief-view.js';
 import { view } from '../render/view.js';
@@ -41,7 +42,7 @@ export function createMinimap(sim, canvas, camera, controls) {
       g.beginPath(); g.arc(ox, oy, px(r), 0, Math.PI * 2); g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 1; g.stroke(); g.setLineDash([]);
     };
     if (!sim.siteIsFree()) { // a drawn area or a patrol is the site, and you can build anywhere
-      ring(BUILD.maxDist, 'rgba(92,123,176,0.9)', [3, 3]);
+      if (!REACH_RULES.anywhere) ring(BUILD.maxDist, 'rgba(92,123,176,0.9)', [3, 3]);
       ring(WORLD.spawnDist, 'rgba(255,255,255,0.18)', [2, 4]);
       ring(SITE.radius, 'rgba(255,82,82,0.95)');
     }

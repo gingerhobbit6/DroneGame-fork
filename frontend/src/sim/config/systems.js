@@ -16,7 +16,7 @@ for (const [id, def] of Object.entries(STRUCTURES)) {
 
 // The purchase bar: one row per kind of system, listing its real systems smallest first. The standard medium one is offered first.
 export const TOOLBAR = [
-  { kind: 'radar', name: 'Radar', key: '1', classes: ['radar_s', 'radar_a400', 'radar_a800', 'radar', 'radar_giraffe', 'radar_l', 'radar_xenta'] },
+  { kind: 'radar', name: 'Radar', key: '1', classes: ['radar_s', 'radar_a400', 'radar_a800', 'radar_echoshield', 'radar', 'radar_giraffe', 'radar_l', 'radar_xenta'] },
   { kind: 'rf', name: 'RF detector', key: '2', classes: ['rf_chuyka', 'rf_rfpatrol', 'rf_s', 'rf', 'rf_elysion', 'rf_airfence', 'rf_l'] },
   { kind: 'camera', name: 'EO/IR camera', key: '3', classes: ['camera_s', 'camera', 'camera_l', 'camera_podview', 'camera_spyke', 'camera_skyspyke'] },
   { kind: 'acoustic', name: 'Acoustic sensor', key: '8', classes: ['acoustic_s', 'acoustic', 'acoustic_l'] },

@@ -13,6 +13,7 @@ from pyproj import Transformer
 
 from .estonia_files import AGENT, CRS, _retrying
 from .grid import Window
+from .source_limits import read_capped
 
 URL = "https://download.geonames.org/export/dump/RU.zip"
 FOLDER = "geonames"
@@ -39,9 +40,7 @@ def _fetch(target: str, say) -> None:
     def attempt() -> bytes:
         request = urllib.request.Request(URL, headers=AGENT)
         with urllib.request.urlopen(request, timeout=120) as reply:
-            data = reply.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise SystemExit("The GeoNames file for Russia is far larger than expected")
+            data = read_capped(reply, MAX_BYTES, "The GeoNames file for Russia")
         with zipfile.ZipFile(io.BytesIO(data)) as whole:
             _checked_archive(whole)
             if whole.testzip() is not None:

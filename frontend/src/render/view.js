@@ -37,6 +37,9 @@ export const view = {
   route: null, // a patrol route while it is being drawn, in the same shape. Once closed it goes to the simulation, which draws it from there
   spot: null, // a spot the wizard is suggesting: { x, z }
   wizard: 'closed', // 'open', 'collapsed' or 'closed'
+  advanced: true, // false in the demo build until the player asks for everything: the full panels, toolbar, dock and hotkeys
+  lite: false, // the demo build's lighter drawing for weak graphics: read by render/ when the view is made
+  demo: false, // this is the demo build: the start card, coach and results card are the simple ones
   coverageOn: false, // the plan map shows sensor coverage
   coverageThreat: null, // for this drone type, or the first one
   threat: null, // the drone type the wizard plans against, or null for every type

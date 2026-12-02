@@ -1,7 +1,7 @@
 // The pack editor's catalogue filters: a system's type, which patrol can carry a system, its size and its price in pounds.
 
 import { describe, expect, it } from 'vitest';
-import { MOUNTS, ON_FOOT, PATROL_TYPES, STRUCTURES, TOOLBAR, escortCarries } from '../src/sim/config/index.js';
+import { MOUNTS, ON_FOOT, PATROL_TYPES, STRUCTURES, TOOLBAR, carriesMount, escortCarries } from '../src/sim/config/index.js';
 import { GBP_PER_USD } from '../src/sim/economy.js';
 import { CARRIERS, NO_FILTER, PRICE_BANDS, TYPES, carriedBy, chosen, filterSystems, isFiltered, matches, toggle } from '../src/ui/account/pack-filter.js';
 
@@ -22,7 +22,7 @@ describe('pack filters', () => {
   it('gives a dismounted patrol the soldiers’ hand-held kit and what a THeMIS takes', () => {
     const got = only({ carrier: 'dismounted' });
     for (const id of ON_FOOT.foot.takes) expect(got).toContain(id);
-    for (const id of got) expect(ON_FOOT.foot.takes.includes(id) || Object.hasOwn(MOUNTS, id)).toBe(true); // a soldier's kit or a system that fits a THeMIS slot
+    for (const id of got) expect(ON_FOOT.foot.takes.includes(id) || carriesMount('themis', id)).toBe(true); // a position on the THeMIS (shared/vehicle-mounts.json)
     expect(got).toEqual(ALL.filter((id) => PATROL_TYPES.dismounted.takes.some((c) => escortCarries(c, id))));
     expect(got).toContain('rf_s'); // light, on a THeMIS
     expect(carriedBy('radar_a800', 'dismounted')).toBe(false);
@@ -38,7 +38,7 @@ describe('pack filters', () => {
 
   it('counts as fixed only what nothing can carry', () => {
     const fixed = only({ carrier: 'fixed' });
-    expect(fixed).toContain('missile_hvm'); // too big for any vehicle's slots
+    expect(fixed).toContain('laser'); // radars now have vehicle positions; a laser has none
     expect(fixed).not.toContain('rf_chuyka');
     for (const id of fixed) expect(CARRIERS.filter((c) => c.id !== 'fixed').some((c) => carriedBy(id, c.id))).toBe(false);
     // every system rides with a patrol or is fixed

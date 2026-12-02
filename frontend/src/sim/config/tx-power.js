@@ -12,6 +12,7 @@ export const TX_POWER = {
   radar: published(12, 'Power output 12 W (one report gives 2 x 12 W from two faces)', 'https://www.robinradar.com/hubfs/IRIS%20product%20sheet%20042026.pdf'),
   radar_a800: published(4, 'Mk 2: transmitter power (nominal) 4 W', 'https://blighter.com/wp-content/uploads/2025/10/blighter-a800-mk-2-4d-multi-mode-radar-datasheet-bss-4003-MR.pdf'),
   radar_xenta: secondary(240, 'solid-state GaN at 240 W, twice the 120 W of the XENTA-M3', 'https://www.weibelradars.com/wp-content/uploads/2026/01/XENTA-M-Brochure.pdf'),
+  radar_echoshield: assumed(4, 'No output power published; taken as the Blighter A800’s 4 W, a radar of similar reach'),
   radar_giraffe: assumed(150, 'Only a 2.3 kW peak draw is published; average RF taken as 5 to 10% of it'),
   radar_l: assumed(100, 'Only draw is published (1,700 W antenna); average RF per 120° antenna, against 8 W for the older 2D Spexer'),
   jammer_neo: published(45, '45 W output power, 20 MHz to 6 GHz', 'https://www.kirintec.com/wp-content/uploads/2022/12/Kirintec-K-CEMA-NEO-A4-0722-WEB.pdf'),

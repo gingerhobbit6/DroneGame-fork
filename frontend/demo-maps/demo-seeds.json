@@ -1,0 +1,1001 @@
+{
+ "area_484_151": {
+  "seed": "4",
+  "world": "pack:b89b70800cfbb960a3190b66573e6fe3:484000:0151000:real",
+  "wavesSurvived": 3,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "jammer",
+   "id": "jammer_dgtac",
+   "x": 22.500000000000007,
+   "z": -38.97114317029973,
+   "wavesSurvived": 5,
+   "fell": true
+  },
+  "extras": [
+   {
+    "kind": "jammer",
+    "id": "jammer_dgtac",
+    "x": 22.500000000000007,
+    "z": -38.97114317029973,
+    "wavesSurvived": 5,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     100,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     0,
+     3,
+     1
+    ],
+    "standing": 5.1,
+    "meanGainOverSeeds": 0.5109999999999999
+   },
+   {
+    "kind": "interceptor",
+    "id": "interceptor_p1",
+    "x": -57.95554957734411,
+    "z": -8.029142706151223,
+    "wavesSurvived": 5,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     100,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     0,
+     3,
+     1
+    ],
+    "standing": 5.1,
+    "meanGainOverSeeds": 0.25537499999999996
+   },
+   {
+    "kind": "radar",
+    "id": "radar",
+    "x": -84.85281374238572,
+    "z": -77.35281374238569,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     70,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     1,
+     3
+    ],
+    "standing": 4.0925,
+    "meanGainOverSeeds": 0.126625
+   },
+   {
+    "kind": "camera",
+    "id": "camera_spyke",
+    "x": 9.184850993605148e-16,
+    "z": 15,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     40,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     2,
+     2
+    ],
+    "standing": 3.06,
+    "meanGainOverSeeds": -0.3800416666666666
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 5,
+   "ids": [
+    "radar",
+    "camera_spyke",
+    "jammer_dgtac",
+    "interceptor_p1",
+    "interceptor_p1"
+   ],
+   "spentUsd": 1229296,
+   "budgetUsd": 15000000,
+   "survived": 3,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 4,
+     "leaks": 0,
+     "over": false,
+     "budget": 13741704
+    },
+    {
+     "wave": 2,
+     "health": 100,
+     "kills": 7,
+     "leaks": 0,
+     "over": false,
+     "budget": 13706704
+    },
+    {
+     "wave": 3,
+     "health": 40,
+     "kills": 4,
+     "leaks": 2,
+     "over": false,
+     "budget": 13671704
+    },
+    {
+     "wave": 4,
+     "health": 0,
+     "kills": 11,
+     "leaks": 2,
+     "over": true,
+     "budget": 13659704
+    }
+   ]
+  }
+ },
+ "area_488_122": {
+  "seed": "2",
+  "world": "pack:967f06ad2a1729c6f701048c2cd1401f:488000:0122000:real",
+  "wavesSurvived": 3,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "interceptor",
+   "id": "interceptor_p1",
+   "x": -12.990381056766582,
+   "z": -15.000000000000002,
+   "wavesSurvived": 6,
+   "fell": false
+  },
+  "extras": [
+   {
+    "kind": "interceptor",
+    "id": "interceptor_p1",
+    "x": -12.990381056766582,
+    "z": -15.000000000000002,
+    "wavesSurvived": 6,
+    "fell": false,
+    "health": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "standing": 7.1,
+    "meanGainOverSeeds": 0.8859374999999997
+   },
+   {
+    "kind": "jammer",
+    "id": "jammer_dgtac",
+    "x": 67.5,
+    "z": 9.184850993605148e-16,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     40,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     2,
+     4
+    ],
+    "standing": 4.085,
+    "meanGainOverSeeds": -0.13406250000000014
+   },
+   {
+    "kind": "radar",
+    "id": "radar",
+    "x": 23.293714059226865,
+    "z": 86.93332436601614,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     40,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "standing": 4.055,
+    "meanGainOverSeeds": 0.5015624999999999
+   },
+   {
+    "kind": "camera",
+    "id": "camera_spyke",
+    "x": -2.7554552980815448e-15,
+    "z": -15,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.24843750000000003
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 5,
+   "ids": [
+    "radar",
+    "camera_spyke",
+    "jammer_dgtac",
+    "interceptor_p1",
+    "interceptor_p1"
+   ],
+   "spentUsd": 1230049,
+   "budgetUsd": 15000000,
+   "survived": 3,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 4,
+     "leaks": 0,
+     "over": false,
+     "budget": 13745951
+    },
+    {
+     "wave": 2,
+     "health": 100,
+     "kills": 7,
+     "leaks": 0,
+     "over": false,
+     "budget": 13673951
+    },
+    {
+     "wave": 3,
+     "health": 70,
+     "kills": 7,
+     "leaks": 1,
+     "over": false,
+     "budget": 13601951
+    },
+    {
+     "wave": 4,
+     "health": 0,
+     "kills": 1,
+     "leaks": 5,
+     "over": true,
+     "budget": 13541951
+    }
+   ]
+  }
+ },
+ "area_529_179": {
+  "seed": "3",
+  "world": "pack:d87556d0da0a0c33d5d6e9bea565fe3e:529000:0179000:real",
+  "wavesSurvived": 4,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "interceptor",
+   "id": "interceptor_p1",
+   "x": 7.500000000000001,
+   "z": 15,
+   "wavesSurvived": 6,
+   "fell": false
+  },
+  "extras": [
+   {
+    "kind": "interceptor",
+    "id": "interceptor_p1",
+    "x": 7.500000000000001,
+    "z": 15,
+    "wavesSurvived": 6,
+    "fell": false,
+    "health": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "standing": 7.1,
+    "meanGainOverSeeds": 1.638125
+   },
+   {
+    "kind": "camera",
+    "id": "camera_spyke",
+    "x": 9.184850993605148e-16,
+    "z": 15,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     28,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     3,
+     2
+    ],
+    "standing": 4.082,
+    "meanGainOverSeeds": -0.5019374999999999
+   },
+   {
+    "kind": "radar",
+    "id": "radar",
+    "x": -15.793714059226858,
+    "z": -86.93332436601614,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 4.07,
+    "meanGainOverSeeds": -0.3794375
+   },
+   {
+    "kind": "jammer",
+    "id": "jammer_dgtac",
+    "x": -21.21320343559643,
+    "z": -21.213203435596423,
+    "wavesSurvived": 2,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     4
+    ],
+    "standing": 2.0566666666666666,
+    "meanGainOverSeeds": -0.5019791666666666
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 4,
+   "ids": [
+    "radar",
+    "camera_spyke",
+    "jammer_dgtac",
+    "interceptor_p1"
+   ],
+   "spentUsd": 1129198,
+   "budgetUsd": 15000000,
+   "survived": 4,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 5,
+     "leaks": 0,
+     "over": false,
+     "budget": 13846802
+    },
+    {
+     "wave": 2,
+     "health": 100,
+     "kills": 8,
+     "leaks": 0,
+     "over": false,
+     "budget": 13818802
+    },
+    {
+     "wave": 3,
+     "health": 40,
+     "kills": 9,
+     "leaks": 2,
+     "over": false,
+     "budget": 13782802
+    },
+    {
+     "wave": 4,
+     "health": 10,
+     "kills": 10,
+     "leaks": 1,
+     "over": false,
+     "budget": 13746802
+    },
+    {
+     "wave": 5,
+     "health": 0,
+     "kills": 12,
+     "leaks": 1,
+     "over": true,
+     "budget": 13710802
+    }
+   ]
+  }
+ },
+ "area_207_726": {
+  "seed": "5",
+  "world": "pack:d1054593169f67964c940030c7ec8db8:207000:0726000:real",
+  "wavesSurvived": 3,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "radar",
+   "id": "radar_echoshield",
+   "x": -21.213203435596423,
+   "z": 21.213203435596427,
+   "wavesSurvived": 4,
+   "fell": true
+  },
+  "extras": [
+   {
+    "kind": "radar",
+    "id": "radar_echoshield",
+    "x": -21.213203435596423,
+    "z": 21.213203435596427,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     0,
+     2,
+     1
+    ],
+    "standing": 4.0625,
+    "meanGainOverSeeds": 0.3817708333333334
+   },
+   {
+    "kind": "camera",
+    "id": "camera_podview",
+    "x": 22.500000000000007,
+    "z": 38.97114317029973,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.24708333333333332
+   },
+   {
+    "kind": "jammer",
+    "id": "jammer_kvertus",
+    "x": -86.93332436601614,
+    "z": 23.293714059226893,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.12354166666666666
+   },
+   {
+    "kind": "interceptor",
+    "id": "interceptor",
+    "x": -7.76457135307562,
+    "z": -36.47777478867205,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.12354166666666666
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 5,
+   "ids": [
+    "radar_echoshield",
+    "camera_podview",
+    "jammer_kvertus",
+    "interceptor",
+    "interceptor"
+   ],
+   "spentUsd": 407596,
+   "budgetUsd": 15000000,
+   "survived": 3,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 2,
+     "leaks": 0,
+     "over": false,
+     "budget": 14462404
+    },
+    {
+     "wave": 2,
+     "health": 70,
+     "kills": 3,
+     "leaks": 1,
+     "over": false,
+     "budget": 14332404
+    },
+    {
+     "wave": 3,
+     "health": 10,
+     "kills": 5,
+     "leaks": 2,
+     "over": false,
+     "budget": 14332404
+    },
+    {
+     "wave": 4,
+     "health": 0,
+     "kills": 8,
+     "leaks": 1,
+     "over": true,
+     "budget": 14332404
+    }
+   ]
+  }
+ },
+ "mojave_ivanpah": {
+  "seed": "7",
+  "world": "pack:a85d3a4e44af139dab255e374869544d:11638000:3935000:real",
+  "wavesSurvived": 3,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "radar",
+   "id": "radar_echoshield",
+   "x": -2.7554552980815448e-15,
+   "z": -15,
+   "wavesSurvived": 4,
+   "fell": true
+  },
+  "extras": [
+   {
+    "kind": "radar",
+    "id": "radar_echoshield",
+    "x": -2.7554552980815448e-15,
+    "z": -15,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     100,
+     70,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     0,
+     1,
+     3
+    ],
+    "standing": 4.0925,
+    "meanGainOverSeeds": 1.262
+   },
+   {
+    "kind": "camera",
+    "id": "camera_podview",
+    "x": -2.7554552980815448e-15,
+    "z": -15,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.4949166666666666
+   },
+   {
+    "kind": "jammer",
+    "id": "jammer_kvertus",
+    "x": 47.72970773009196,
+    "z": 47.72970773009195,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.37037499999999995
+   },
+   {
+    "kind": "interceptor",
+    "id": "interceptor",
+    "x": 50.455549577344094,
+    "z": 15.529142706151246,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.2478333333333333
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 4,
+   "ids": [
+    "radar_echoshield",
+    "camera_podview",
+    "jammer_kvertus",
+    "interceptor"
+   ],
+   "spentUsd": 312898,
+   "budgetUsd": 15000000,
+   "survived": 3,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 4,
+     "leaks": 0,
+     "over": false,
+     "budget": 14672102
+    },
+    {
+     "wave": 2,
+     "health": 70,
+     "kills": 2,
+     "leaks": 1,
+     "over": false,
+     "budget": 14627102
+    },
+    {
+     "wave": 3,
+     "health": 10,
+     "kills": 7,
+     "leaks": 2,
+     "over": false,
+     "budget": 14582102
+    },
+    {
+     "wave": 4,
+     "health": 0,
+     "kills": 0,
+     "leaks": 1,
+     "over": true,
+     "budget": 14562102
+    }
+   ]
+  }
+ },
+ "area_371_588": {
+  "seed": "15",
+  "world": "pack:25a1d43d8e895d61fb3db8612b4653ab:371000:0588000:real",
+  "wavesSurvived": 3,
+  "fellInTrial": true,
+  "trialWaves": 6,
+  "mix": [
+   "fpv",
+   "fw"
+  ],
+  "bestExtra": {
+   "kind": "radar",
+   "id": "radar_echoshield",
+   "x": 15,
+   "z": 0,
+   "wavesSurvived": 4,
+   "fell": true
+  },
+  "extras": [
+   {
+    "kind": "radar",
+    "id": "radar_echoshield",
+    "x": 15,
+    "z": 0,
+    "wavesSurvived": 4,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     0,
+     2,
+     1
+    ],
+    "standing": 4.0625,
+    "meanGainOverSeeds": 0.7112638888888889
+   },
+   {
+    "kind": "interceptor",
+    "id": "interceptor",
+    "x": 15.529142706151244,
+    "z": 57.955549577344094,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     100,
+     40,
+     0
+    ],
+    "leaks": [
+     0,
+     0,
+     2,
+     2
+    ],
+    "standing": 3.06,
+    "meanGainOverSeeds": 0.3332777777777778
+   },
+   {
+    "kind": "jammer",
+    "id": "jammer_kvertus",
+    "x": -32.19669914110088,
+    "z": 70.255206142732,
+    "wavesSurvived": 3,
+    "fell": true,
+    "health": [
+     100,
+     70,
+     10,
+     0
+    ],
+    "leaks": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "standing": 3.045,
+    "meanGainOverSeeds": 0.123875
+   },
+   {
+    "kind": "camera",
+    "id": "camera_podview",
+    "x": 22.500000000000007,
+    "z": 38.97114317029973,
+    "wavesSurvived": 2,
+    "fell": true,
+    "health": [
+     100,
+     58,
+     0
+    ],
+    "leaks": [
+     0,
+     2,
+     3
+    ],
+    "standing": 2.0526666666666666,
+    "meanGainOverSeeds": -0.12470833333333332
+   }
+  ],
+  "baseline": {
+   "withoutResupply": {
+    "survived": 3,
+    "fell": true
+   },
+   "systems": 4,
+   "ids": [
+    "radar_echoshield",
+    "camera_podview",
+    "jammer_kvertus",
+    "interceptor"
+   ],
+   "spentUsd": 306996,
+   "budgetUsd": 15000000,
+   "survived": 3,
+   "fell": true,
+   "per": [
+    {
+     "wave": 1,
+     "health": 100,
+     "kills": 3,
+     "leaks": 0,
+     "over": false,
+     "budget": 14518004
+    },
+    {
+     "wave": 2,
+     "health": 70,
+     "kills": 1,
+     "leaks": 1,
+     "over": false,
+     "budget": 14338004
+    },
+    {
+     "wave": 3,
+     "health": 10,
+     "kills": 8,
+     "leaks": 2,
+     "over": false,
+     "budget": 14338004
+    },
+    {
+     "wave": 4,
+     "health": 0,
+     "kills": 12,
+     "leaks": 1,
+     "over": true,
+     "budget": 14338004
+    }
+   ]
+  }
+ }
+}

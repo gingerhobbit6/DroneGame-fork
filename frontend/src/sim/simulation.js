@@ -30,6 +30,7 @@ import { trafficDefaults, trafficEnabled } from './config/traffic.js';
 import { previewTraffic, resetTraffic, setTraffic, updateTraffic } from './traffic.js';
 import { savedMountProblem } from './vehicle-loadouts.js';
 import { configureVehicle, placeVehicle, sellUnit, vehiclePlacementProblem } from './vehicle-placement.js';
+import { devLaunch } from './dev-launch.js';
 
 export const SIM_STEP = 0.05; // fixed simulation step in game seconds, so a run does not depend on frame rate
 
@@ -37,6 +38,8 @@ export const SIM_STEP = 0.05; // fixed simulation step in game seconds, so a run
 // What a run starts with, and a reset goes back to. The seeds, the start, the conditions and the pack stay across a reset.
 const freshRun = () => ({
   health: SITE.maxHealth, budget: ECONOMY.budget, wave: 0, kills: 0, leaks: 0, hits: 0, casualties: 0, killed: 0, injured: 0, time: 0, warnedWire: false, over: false,
+  siteKg: 0, // enemy warhead (kg) gone off inside the protected site
+  devQueue: [], devTime: 0, // drones the dev tools launched, waiting for their time (dev-launch.js)
   waveActive: false, queue: [], waveTime: 0, autoTimer: -1, zone: null, zoneCentre: SITE_POS, attack: DEFAULT_MIX, attackCounts: null, attackSkill: {},
   sandbox: false, sbLevel: 1, sbQueue: [], sbTime: 0, sbSpent: 0, // sandbox: attacks without consequences, before the first wave
   ended: false, // the operator ended the deployment
@@ -242,7 +245,7 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     placePeople: (x, z, count, protection, role) => people.placePeople(w, x, z, count, protection, role),
     removePeople: (id) => people.removePeople(w, id),
     resupply: () => resupply(w),
-    startWave: () => startWave(w, beginRun),
+    startWave: (opts) => startWave(w, beginRun, opts),
     reset: (mode) => resetRun(mode),
     setAutoStart: (on) => { state.autoStart = on; if (!on) state.autoTimer = -1; }, // unticked during the countdown: the next wave waits
     setPacked: (kit, vehicles) => laydown.setPacked(w, kit, vehicles),
@@ -269,6 +272,8 @@ export function createSimulation({ seed = '1', terrainSeed = '1' } = {}) {
     launchSandboxWave: () => launchSandboxWave(w),
     launchSandboxAttack: (attack) => launchSandboxAttack(w, attack),
     clearSandboxDrones: () => clearSandboxDrones(w),
+    devLaunch: (plan) => devLaunch(w, plan),
+    setDesignUnlocked: (on) => { w.designUnlocked = !!on; },
     loadLaydown,
     loadLaydownHere,
     // figures change results, so changing them is logged like any other input

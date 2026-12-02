@@ -1,6 +1,6 @@
 // NATO map symbols after APP-6(D) / MIL-STD-2525D, as counter-drone displays show at map range, where a true-size model is
 // under a pixel and one drawn many times life size reads as a toy. Each symbol is drawn once to a canvas and its texture shared.
-// A key is 'affiliation:icon'. friend is our land equipment (a circle); hostile, unknown and pending are air (open at the
+// A key is 'affiliation:icon', or 'friend:infantry:echelon' for a group of soldiers. friend is our land equipment (a circle); hostile, unknown and pending are air (open at the
 // bottom); unseen is the hostile frame in grey, for a drone no sensor has.
 
 import * as THREE from 'three';
@@ -29,7 +29,29 @@ const MISSILE = [[0, -44], [8, -30], [8, 18], [20, 34], [-20, 34], [-8, 18], [-8
 const AIRCRAFT = [[-5, -36], [5, -36], [8, -7], [37, 12], [37, 20], [7, 9], [6, 29], [17, 36], [-17, 36], [-6, 29], [-7, 9], [-37, 20], [-37, 12], [-8, -7]];
 const shape = (g, y, pts) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(100 + a, y + b); g.fill(); };
 
-function draw(g, aff, icon) {
+// A friendly land unit: the rectangle frame, and the echelon above it (APP-6 amplifier B): a team is a slashed circle, a section
+// two dots, a platoon three.
+export const ECHELON_MARK = { fireteam: 'team', section: 2, platoon: 3 };
+function drawUnit(g, aff, echelon) {
+  const k = 0.34;
+  g.setTransform(k, 0, 0, k, S / 2 - 100 * k, S / 2 - 92 * k);
+  g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.fillStyle = FILL[aff];
+  g.fillRect(25, 62, 150, 100); g.strokeRect(25, 62, 150, 100);
+  g.beginPath(); g.moveTo(25, 62); g.lineTo(175, 162); g.moveTo(175, 62); g.lineTo(25, 162); g.stroke(); // infantry: crossed rifles
+  const mark = ECHELON_MARK[echelon];
+  g.fillStyle = '#000';
+  if (mark === 'team') {
+    g.lineWidth = 7; g.beginPath(); g.arc(100, 34, 15, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(80, 54); g.lineTo(120, 14); g.stroke();
+  } else if (mark) {
+    for (let i = 0; i < mark; i++) { g.beginPath(); g.arc(100 + (i - (mark - 1) / 2) * 32, 36, 11, 0, Math.PI * 2); g.fill(); }
+  }
+}
+// The echelon a group of this many soldiers is drawn as: a fire team of about four, a section of about eight, a platoon above that.
+export const echelonFor = (count) => (count <= 5 ? 'fireteam' : count <= 12 ? 'section' : 'platoon');
+
+function draw(g, aff, icon, echelon) {
+  if (icon === 'infantry') { drawUnit(g, aff, echelon); return; }
   const land = aff === 'friend', y = land ? 86 : 95; // where the icon sits: the circle's middle, or low in an air frame's
   g.setTransform(K, 0, 0, K, S / 2 - 100 * K, S / 2 - 86 * K);
   g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.fillStyle = FILL[aff];
@@ -50,6 +72,11 @@ function draw(g, aff, icon) {
 }
 
 const textures = new Map(); // key -> texture, shared by every sprite showing it
+// The symbol as a picture for the page, such as a card: a data URL, or null where nothing can be drawn (tests).
+export function symbolPicture(key) {
+  const t = texture(key);
+  try { return t.userData.drawn ? t.image.toDataURL() : null; } catch { return null; }
+}
 function texture(key) {
   let t = textures.get(key);
   if (!t) {
@@ -57,6 +84,7 @@ function texture(key) {
     const g = c && (c.width = c.height = S, c.getContext('2d'));
     if (g) draw(g, ...key.split(':'));
     t = c ? new THREE.CanvasTexture(c) : new THREE.Texture();
+    t.userData.drawn = !!g;
     t.colorSpace = THREE.SRGBColorSpace;
     textures.set(key, t);
   }

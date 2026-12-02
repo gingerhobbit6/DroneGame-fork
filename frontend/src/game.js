@@ -28,7 +28,8 @@ export const cleanSeed = (text) => (text || '').replace(/[\x00-\x1f\x7f]/g, '').
 const ZONE_LOCKED = 'The area to defend is locked once the first wave starts';
 const PATROL_FIRST = 'Clear the patrol first: with a patrol, the patrol is what the enemy attacks';
 
-export function createGame({ seed, terrainSeed, api = createApi(), storage = globalThis.localStorage }) {
+// fetchFile: where a listed map pack's bytes come from. The demo build points it at the files beside the page.
+export function createGame({ seed, terrainSeed, api = createApi(), storage = globalThis.localStorage, fetchFile }) {
   const sim = createSimulation({ seed, terrainSeed });
   const { state, net } = sim;
 
@@ -61,7 +62,7 @@ export function createGame({ seed, terrainSeed, api = createApi(), storage = glo
   sim.on('sandbox', bump);
 
   // ---------- real map packs ----------
-  const packs = createPackStore({ api, pinned: () => parseWorldId(state.terrainSeed)?.hash });
+  const packs = createPackStore({ api, fetchFile, pinned: () => parseWorldId(state.terrainSeed)?.hash });
   const usePack = ({ pack }) => sim.registerPack({ hash: pack.hash, header: pack.header, grids: pack.grids, features: pack.features, outlines: pack.outlines });
   let latestPackLoad = 0;
   async function loadPack(entry, required = false) {

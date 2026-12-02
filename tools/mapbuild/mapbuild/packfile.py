@@ -96,10 +96,13 @@ def _remove_leftovers(folder: str, prefix: str) -> None:
                 pass
 
 
-def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict], say=None, shapes=None) -> dict:
+def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: list[dict], say=None, shapes=None, outline_data: bytes | None = None,
+               shape_origin: tuple[int, int] | None = None) -> dict:
     """pictures: { layer, west, top, width, height (metres), type, data }. Returns the header written. `say` is told of any thinning.
 
-    shapes: the outline of each building in the features, in their order, nearest the middle first (features.feature_lists)."""
+    shapes: the outline of each building in the features, in their order, nearest the middle first (features.feature_lists).
+    outline_data: instead of shapes, an outlines section already encoded for exactly these buildings (slim.py cuts one down).
+    shape_origin: the middle the shapes are measured from, when the header's easting is not on their grid (a UTM pack's carries its zone)."""
     folder, prefix = os.path.dirname(os.path.abspath(path)), f".{os.path.basename(path)}."
     _remove_leftovers(folder, prefix)
     check(grids)
@@ -127,8 +130,10 @@ def write_pack(path: str, header: dict, grids: Grids, features: dict, pictures: 
     add("features", gzip.compress(text, 6, mtime=0), len(text))
     if shapes is not None:
         rows = features.get("buildings", [])
-        shaped = outlines.encode(rows, shapes[:len(rows)], header["east"], header["north"])  # thinning keeps the nearest, which come first
+        shaped = outlines.encode(rows, shapes[:len(rows)], *(shape_origin or (header["east"], header["north"])))  # thinning keeps the nearest, which come first
         add("outlines", gzip.compress(shaped, 6, mtime=0), len(shaped))
+    elif outline_data is not None:
+        add("outlines", gzip.compress(outline_data, 6, mtime=0), len(outline_data))
     for index, picture in enumerate(pictures):
         meta = {k: v for k, v in picture.items() if k != "data"}
         add(f"picture{index}", picture["data"], len(picture["data"]), **meta)

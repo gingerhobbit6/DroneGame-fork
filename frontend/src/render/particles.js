@@ -98,5 +98,5 @@ export function createParticles(scene, name, count, blending, lifeScale = 1) {
     aTint.needsUpdate = aSize.needsUpdate = true;
   }
 
-  return { points, spawn, update, clear };
+  return { points, spawn, update, clear, busy: () => live > 0 };
 }

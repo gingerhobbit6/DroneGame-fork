@@ -121,7 +121,8 @@ describe('the profile hub', { timeout: 30000 }, () => {
     expect(lines()).toContain(STRUCTURES.gun_shotgun.product);
     expect(lines()).not.toContain('Blighter A800');
     press('Under £10k', within(screen.getByRole('group', { name: 'Price' })));
-    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product, STRUCTURES.acoustic_s.product, STRUCTURES.gun_shotgun.product, STRUCTURES.gun_droneround.product]); // the THeMIS now takes a compact acoustic array
+    // the ZVOOK acoustic sensor fits a THeMIS's compact sensor position (shared/vehicle-mounts.json)
+    expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product, STRUCTURES.acoustic_s.product, STRUCTURES.gun_shotgun.product, STRUCTURES.gun_droneround.product]);
     expect(screen.getByText(`5 of ${all} systems match`)).not.toBeNull();
     press('RF detector', within(screen.getByRole('group', { name: 'Type' })));
     expect(lines()).toEqual([STRUCTURES.rf_chuyka.product, STRUCTURES.rf_s.product]);

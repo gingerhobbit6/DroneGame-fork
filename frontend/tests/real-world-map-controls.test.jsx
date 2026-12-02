@@ -39,7 +39,8 @@ describe('choosing a world', () => {
   beforeEach(async () => {
     HTMLCanvasElement.prototype.getContext = () => null;
     localStorage.clear(); // a previous test's map style must not become this test's default
-    buffer = await encodePack();
+    // the national map picture a British pack carries, so OS, Light and Dark can be chosen (a pack without one greys them out)
+    buffer = await encodePack({ pictures: [{ layer: 'osmap', west: 394000, top: 194000, width: 4, height: 4, type: 'image/png', data: pngHeader(4, 4) }] });
     const { pack } = await decodePack(buffer);
     entry = { file: 'a.sgmap', hash: pack.header.gridsSha256, name: 'Fixture', east: CENTRE.east, north: CENTRE.north, half: 28000, tier: 'lidar', lidarHalf: 7000 };
     const api = createFakeApi();

@@ -1,0 +1,56 @@
+{
+ "name": "Demo defence, area_371_588",
+ "world": "pack:25a1d43d8e895d61fb3db8612b4653ab:371000:0588000:real",
+ "game_version": "0.21.1",
+ "spec": {
+  "structures": [
+   {
+    "id": "camera_podview",
+    "x": -12.99038105676658,
+    "z": 14.999999999999998,
+    "uplink": "starlink",
+    "cellBand": "B8",
+    "jam": null
+   },
+   {
+    "id": "interceptor",
+    "x": 5.303300858899099,
+    "z": -39.69669914110089,
+    "uplink": "starlink",
+    "cellBand": "B8",
+    "jam": null
+   },
+   {
+    "id": "jammer_kvertus",
+    "x": 21.477774788672047,
+    "z": 7.764571353075623,
+    "uplink": null,
+    "cellBand": "B8",
+    "jam": [
+     "control900",
+     "control24",
+     "video58",
+     "gnss"
+    ]
+   },
+   {
+    "id": "radar_echoshield",
+    "x": -12.99038105676658,
+    "z": 7.499999999999998,
+    "uplink": "starlink",
+    "cellBand": "B8",
+    "jam": null
+   }
+  ],
+  "fusionUplinks": [
+   "starlink",
+   "cellular"
+  ],
+  "fusionCell": "B8",
+  "attack": [
+   "fpv",
+   "fw"
+  ]
+ },
+ "seed": "15"
+}

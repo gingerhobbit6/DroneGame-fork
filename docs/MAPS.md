@@ -208,6 +208,21 @@ The national files come to 7.28 GB (6.8 GiB). The agency publishes no checksums,
 
 Processing follows the British rules with Estonian inputs ([`estonia.py`](../tools/mapbuild/mapbuild/estonia.py)): ground is the mean of the 10 m pixels in each cell, tall cover and building heights are the 90th percentile of the 5 m lidar, woods are ETAK's forest type only, power lines are 35 kV and over, and roads map to the game's classes. Place names are the settlement units, each named once with its type word ("linn", "küla") left off. A build where more than 90% of the posts have no Estonian height is refused. Past the border, Copernicus heights fill the gaps, the pack carries an outline of where the basic map is blank so the game can shade it, and GeoNames supplies names in Latin letters, drawn large for an administrative centre or a place of 2,000 people or more.
 
+### World packs: anywhere else in the northern hemisphere
+
+Give `--centre` as latitude and longitude in decimal degrees, such as `"35.557,-115.468"` ([`world.py`](../tools/mapbuild/mapbuild/world.py)). The pack is on the UTM zone of its middle, and its easting carries the zone, zone x 1,000,000 plus the UTM easting, so the game can tell it from a British or Estonian position ([`grids.js`](../frontend/src/sim/grids.js)). Positions read out as MGRS.
+
+| Data | What it gives | Kept? |
+|---|---|---|
+| Copernicus DEM GLO-30, per 1 degree tile | Heights at 30 m, a surface model, so woods and buildings are in them; its water mask | Yes, `world/copernicus` |
+| ESA WorldCover 2021, 3 degree tiles read in place | Woods (tree cover and mangroves) and water at 10 m, where the OpenStreetMap shapes leave the ground open | No |
+| OpenStreetMap, one Overpass query for the pack's box | Buildings (8 m tall), roads in the game's classes, power lines, woods, water and place names | No |
+| Sentinel-2 | The satellite picture, as for Great Britain | No |
+
+There is no national map picture, so OS, Light and Dark are not offered: the game opens on satellite. There is no lidar, so `--lidar-km` is taken as 0. The Overpass query and the satellite search name the pack's own area; the height and land cover tiles cover whole degrees.
+
+If Python's downloads stop part way on a machine (one Windows machine with Python 3.14 cut every reply at 32 KB while curl fetched it whole), set `MAPBUILD_CURL=1` to fetch through `curl.exe` instead ([`curl_fetch.py`](../tools/mapbuild/mapbuild/curl_fetch.py)).
+
 ### Size and time
 
 Measured on 9 November 2026 by reading the headers of the three packs on the development machine, all 70 km:
@@ -270,6 +285,24 @@ London rebuilt this way on 16 Nov 2026 (Geofabrik's Greater London extract of th
 - **What does not change.** The grids and so the ground's fingerprint: saved worlds and laydowns still load, and line of sight still reads the 20 m building grid. Buildings with no height tag take the 20 m grid's height, not the 1 m lidar's, even in a fresh build.
 - **Limits.** In the middle 4 km of London OpenStreetMap has about six times as many buildings as OS OpenMap Local (17,583 against 3,000), and the game draws at most 500,000, nearest the pack's middle first, so fewer of the outer suburbs are drawn. The outlines section stops at the game's 16 MiB: past that the buildings furthest from the middle are drawn as boxes. A part that loses its outline that way is a box from the ground.
 - **Checks on the file.** Only a `.osm.pbf` with an OpenStreetMap header block, or a `.osm` file, reaches GDAL; at most 2.5 GB and 3 million buildings and parts. Tag values are read as plain numbers and capped at 1,000 m, names cut to 80 characters, and the game checks every row again.
+
+### Slimming a pack for a weak computer
+
+A pack made for a smaller download, or for a computer with little memory and a weak graphics chip (the demo build), can be rewritten smaller without building it again and without asking any service for anything ([`slim.py`](../tools/mapbuild/mapbuild/slim.py)). It works on any pack, British or Estonian, with or without outlines:
+
+```
+uv --directory tools/mapbuild run python -m mapbuild.slim --pack ~/site-guard-maps/packs/area_529_179.sgmap --out frontend/demo-maps/area_529_179.sgmap
+```
+
+The grids are copied as they are, so the ground's fingerprint is the same and every world and laydown made on the original still loads on the slim pack. What changes is only what is drawn:
+
+- **Pictures.** The satellite picture goes, and with it the hybrid view (the satellite with the map's lines over it), so the pack offers the plain map only. Each map picture is shrunk to a half of its width and height (`--shrink`, default 2) and saved as a JPEG (`--quality`, default 80). The OS map is 2.5 m a pixel, finer than the game can show over a 54 km square, so this loses little.
+- **Buildings.** At most the nearest 60,000 to the middle are drawn (`--buildings`, default 60,000), with their outlines. A pack made before the game sorted its buildings (version 1, no outlines) is sorted nearest-first before the cut. Line of sight reads the 20 m building grid, which has every building, so it is unchanged.
+- **Kept.** Roads, place names and power lines, and every credit but the satellite's. `--name` gives the pack a new name for the start screen, which does not touch the fingerprint.
+
+It prints the sizes before and after. It never writes to the pack it reads, refuses an `--out` that is the same file, refuses a pack whose grids do not match their own fingerprint, and deletes what it wrote if the ground did not come through the same. Check a result with `node frontend/tools/check-pack.mjs <file>`. Slim packs are build output, large, and kept out of git (`frontend/demo-maps/` is ignored).
+
+On 19 Nov 2026 three 54 km lidar packs came to 32.8 MB (Midhurst, 84.6 before), 40.5 MB (Farnham and Aldershot, 108.7) and 47.4 MB (central London, 144.6). The grids are about 11 to 14 MB of each, as they cannot be cut; the rest is the map pictures and the buildings. About 20 seconds each.
 
 ## Installing, importing and exporting packs
 
@@ -444,7 +477,7 @@ Disk use, checked against the code on 9 November 2026:
 - [`tools/mapbuild/mapbuild/download.py`](../tools/mapbuild/mapbuild/download.py), [`estonia_files.py`](../tools/mapbuild/mapbuild/estonia_files.py), [`copernicus.py`](../tools/mapbuild/mapbuild/copernicus.py), [`geonames.py`](../tools/mapbuild/mapbuild/geonames.py): fetching and checking source files.
 - [`terrain.py`](../tools/mapbuild/mapbuild/terrain.py), [`features.py`](../tools/mapbuild/mapbuild/features.py), [`estonia.py`](../tools/mapbuild/mapbuild/estonia.py), [`beyond.py`](../tools/mapbuild/mapbuild/beyond.py): grids, cover and features for each country.
 - [`pictures.py`](../tools/mapbuild/mapbuild/pictures.py): the OS map and the satellite composite. [`fit.py`](../tools/mapbuild/mapbuild/fit.py): the position fit. [`packfile.py`](../tools/mapbuild/mapbuild/packfile.py): writing a pack.
-- [`roofs.py`](../tools/mapbuild/mapbuild/roofs.py): each building's own height from the lidar. [`outlines.py`](../tools/mapbuild/mapbuild/outlines.py): the outlines section. [`reshape.py`](../tools/mapbuild/mapbuild/reshape.py): giving an older pack its outlines. [`osm.py`](../tools/mapbuild/mapbuild/osm.py): OpenStreetMap buildings, parts and landmarks.
+- [`roofs.py`](../tools/mapbuild/mapbuild/roofs.py): each building's own height from the lidar. [`outlines.py`](../tools/mapbuild/mapbuild/outlines.py): the outlines section. [`reshape.py`](../tools/mapbuild/mapbuild/reshape.py): giving an older pack its outlines. [`slim.py`](../tools/mapbuild/mapbuild/slim.py): a smaller copy of a pack for a weak computer. [`osm.py`](../tools/mapbuild/mapbuild/osm.py): OpenStreetMap buildings, parts and landmarks.
 - [`frontend/src/sim/outlines.js`](../frontend/src/sim/outlines.js): reading and checking the outlines section, and whether a point is on an outline. [`frontend/src/render/outline-view.js`](../frontend/src/render/outline-view.js): drawing outlined buildings and parts. [`landmark-view.js`](../frontend/src/render/landmark-view.js): landmark names.
 - [`backend/app/services/packs.py`](../backend/app/services/packs.py), [`routes/packs.py`](../backend/app/routes/packs.py): listing, serving and building packs. The endpoints are in [API.md](API.md).
 - [`frontend/src/api/pack-store.js`](../frontend/src/api/pack-store.js): decoding, checking, listing and importing packs.

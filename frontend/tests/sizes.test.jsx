@@ -157,6 +157,8 @@ describe('the hotkeys', () => {
     press('1');
     expect(game.getTool()).toBe('radar_a800');
     press('1');
+    expect(game.getTool()).toBe('radar_echoshield');
+    press('1');
     expect(game.getTool()).toBe('radar');
   });
 

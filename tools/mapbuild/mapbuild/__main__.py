@@ -10,10 +10,10 @@ from datetime import date
 
 import numpy as np
 
-from . import beyond, download, estonia, features, fit, osm, packfile, pictures, terrain
+from . import beyond, download, estonia, features, fit, osm, packfile, pictures, terrain, world
 from .estonia import Inputs
 from .grid import Window, parse_grid_ref
-from .source_limits import HttpsRedirects
+from .source_limits import opener_handlers
 
 WORLD_KM = 54  # a world is this wide (WORLD.radius in frontend/src/sim/config/world.js), so a pack must be wider
 
@@ -48,9 +48,10 @@ def size_problem(size: int, lidar_km: int) -> str | None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    urllib.request.install_opener(urllib.request.build_opener(HttpsRedirects))  # every urlopen in the builder then refuses a redirect to plain http
+    urllib.request.install_opener(urllib.request.build_opener(*opener_handlers()))  # every urlopen in the builder then refuses a redirect to plain http
     parser = argparse.ArgumentParser(prog="mapbuild", description="Build a Bombadil map pack from open data.")
-    parser.add_argument("--centre", required=True, help='the middle of the pack, as a grid reference such as "SU 22 66", or as easting,northing on the British or Estonian grid')
+    parser.add_argument("--centre", required=True, help='the middle of the pack, as a grid reference such as "SU 22 66", as easting,northing on the British or Estonian grid, '
+                        'or anywhere else in the northern hemisphere as latitude,longitude in decimal degrees such as "35.557,-115.468" (world.py)')
     parser.add_argument("--name", required=True, help="the name shown in the game")
     parser.add_argument("--data", required=True, help="the folder of downloads: terrain50, openmap_su, vmd_su and so on, or the national files for Estonia")
     parser.add_argument("--out", required=True, help="the .sgmap file to write")
@@ -67,21 +68,38 @@ def main(argv: list[str] | None = None) -> int:
 
     began = time.time()
     say = lambda text: print(f"[{time.time() - began:5.0f}s] {text}", flush=True)
-    east, north = map(int, args.centre.split(",")) if re.fullmatch(r"\d{1,6},\d{1,7}", args.centre) else parse_grid_ref(args.centre)
-    window = Window(east // 1000 * 1000, north // 1000 * 1000, args.size * 500)
-    estonian = north >= estonia.FIRST_NORTH
-    if estonian and args.osm:
-        parser.error("--osm is for British packs: Estonia's buildings come from ETAK")
-    crs = estonia.CRS if estonian else pictures.BRITISH_CRS
+    anywhere = re.fullmatch(r"\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*", args.centre) and "." in args.centre  # latitude,longitude: world.py
+    zone = None
+    if anywhere:
+        if args.osm:
+            parser.error("--osm is for British packs: a world pack's buildings come from OpenStreetMap already")
+        if args.lidar_km:
+            say("a world pack has no lidar, so --lidar-km is taken as 0")
+            args.lidar_km = 0
+        window, zone = world.window_at(*world.parse_centre(args.centre), args.size * 500)
+        crs, estonian = world.utm_crs(zone), False
+        say(f"UTM zone {zone}N, middle at {window.east} E, {window.north} N")
+    else:
+        east, north = map(int, args.centre.split(",")) if re.fullmatch(r"\d{1,6},\d{1,7}", args.centre) else parse_grid_ref(args.centre)
+        window = Window(east // 1000 * 1000, north // 1000 * 1000, args.size * 500)
+        estonian = north >= estonia.FIRST_NORTH
+        if estonian and args.osm:
+            parser.error("--osm is for British packs: Estonia's buildings come from ETAK")
+        crs = estonia.CRS if estonian else pictures.BRITISH_CRS
     position = fit.geo_fit(window, crs)  # first, so a refusal does not waste an hour of downloads
-    if args.fetch:
+    if args.fetch and not anywhere:
         if estonian:
             estonia.ensure(args.data, bool(args.lidar_km), say)
         else:
             download.ensure(args.data, window.squares(), say)
 
-    source = estonia.gather(args.data, window, args.lidar_km, say, args.fetch) if estonian else british(args.data, window, args.lidar_km, say, not args.saved_lidar_only)
+    if anywhere:
+        source, classes = world.gather(args.data, window, zone, say, args.fetch)
+    else:
+        source = estonia.gather(args.data, window, args.lidar_km, say, args.fetch) if estonian else british(args.data, window, args.lidar_km, say, not args.saved_lidar_only)
     cover = features.cover_grid(window, source.wood, source.houses, source.power, source.water, source.no_data)
+    if anywhere:
+        cover = world.lay_cover(cover, classes)
     ground, canopy, bldg, cover = terrain.combine(window, source.base, source.lidar, cover, cover == 1, cover == 2)
     grids = packfile.Grids(ground, canopy, bldg, cover)
     packfile.check(grids)
@@ -98,14 +116,17 @@ def main(argv: list[str] | None = None) -> int:
     shapes = feature_lists.pop("shapes")
     if len(feature_lists["buildings"]) < len(houses):
         say(f"buildings: the {len(feature_lists['buildings'])} nearest the middle are drawn, of {len(houses)}; line of sight has every building")
-    map_pictures = estonia.base_map(window, say) if estonian else pictures.os_map(args.data, window, say)
+    map_pictures = [] if anywhere else estonia.base_map(window, say) if estonian else pictures.os_map(args.data, window, say)  # no national map elsewhere
     if estonian and source.past.any():  # the basic map is blank past the border, so the game shades that ground from its heights
         feature_lists["beyond"] = beyond.rings(window, beyond.reaching(window, beyond.blank_posts(window, map_pictures), source.past))
         say(f"past the border: {len(feature_lists['beyond'])} outlines to shade from heights")
     this_year = date.today().year
     sat_pictures, sat_year = ([], None) if args.no_satellite else pictures.satellite(window, [this_year - 1, this_year - 2], say, crs)
 
-    if estonian:
+    if anywhere:
+        credits = world.credits(sat_year)
+        sat_pictures = world.shifted(sat_pictures, zone)
+    elif estonian:
         credits = estonia.credits(args.lidar_km, this_year, source.copernicus, source.geonames)
     else:
         credits = {"osmap": f"{SOURCES['osmap']} {this_year}"}
@@ -116,11 +137,13 @@ def main(argv: list[str] | None = None) -> int:
     if sat_year:
         credits["satellite"] = f"Contains modified Copernicus Sentinel data {sat_year}"
     header = {
-        "name": args.name[:80], "east": window.east, "north": window.north, "half": window.half, "cell": 20, "N": window.side,
-        "tier": "lidar" if args.lidar_km else "terrain50", "lidarHalf": args.lidar_km * 500, "built": date.today().isoformat(), "credits": credits,
-        **position,
+        "name": args.name[:80], "east": window.east + (zone or 0) * world.UTM_ZONE_M, "north": window.north, "half": window.half, "cell": 20, "N": window.side,
+        "tier": "copernicus" if anywhere else "lidar" if args.lidar_km else "terrain50", "lidarHalf": args.lidar_km * 500, "built": date.today().isoformat(),
+        "credits": credits, **position,
     }
-    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say, shapes)
+    if anywhere:
+        header["utmZone"] = zone
+    written = packfile.write_pack(args.out, header, grids, feature_lists, map_pictures + sat_pictures, say, shapes, shape_origin=(window.east, window.north))
     say(f"wrote {args.out}: {os.path.getsize(args.out) / 1e6:.1f} MB, hash {written['gridsSha256'][:16]}, fit error {written['fitErrorM']} m")
     return 0
 

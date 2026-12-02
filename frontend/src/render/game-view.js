@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SITE, BUILD } from '../sim/config/index.js';
 import { terrainState } from '../sim/terrain.js';
 import { u } from '../sim/units.js';
+import { REACH_RULES } from '../sim/attack-area.js';
 import { buildWorldView, drapedRing, groundU, makeHillshade } from './terrain-view.js';
 import { createLabels } from './labels.js';
 import { createStructureViews } from './structure-view.js';
@@ -21,6 +22,8 @@ import { setModelEnv } from './paint.js';
 import { sizeWideLines } from './wide-lines.js';
 import { createCameraKeys, fitDistance, framing } from './camera-moves.js';
 import { FOV, view } from './view.js';
+import { isLite, mapSizeFor, pixelRatio } from './lite.js';
+import { createFrameGate } from './lite-gate.js';
 
 const FLIGHT_SECONDS = 0.7;
 const FIT_LEAST = u(300); // framing a single system still shows the ground around it
@@ -43,11 +46,21 @@ export const shadowReach = (zoom, eye) => (eye ? u(150) : zoom < SHADOW_ZOOM ? M
 const WHEEL_ZOOM = 2, PINCH_ZOOM = 8; // OrbitControls zoom speeds, against its default of 1
 
 export function createGameView(canvas, labelLayer, sim, getMapSource = () => null, onProblem = () => {}) {
+  // view.lite, read once here as a renderer's options are fixed when it is made, is the profile for a weak laptop (lite.js): no
+  // antialiasing or shadows, one pixel a pixel, a smaller map, a coarser ground, thinner scenery and effects, 30 frames a second at most,
+  // and nothing drawn while the scene is still. Off, none of it applies. To change it, make a new view.
+  const lite = isLite();
+  let level = 0; // how far lite has stepped down (lite.js MAX_LEVEL): 1 scenery off, 2 and a smaller map
+  const gate = createFrameGate(lite, {
+    busy: () => effects.busy() || !!flight || flash > 0 || view.replayT != null || view.mapLoading || !!view.eye || (view.follow && !!view.drone),
+    pose: (out) => { camera.position.toArray(out, 0); controls.target.toArray(out, 3); out[6] = camera.zoom; out[7] = camera.aspect; },
+    time: () => sim.state.time, onLevel: (next) => setLevel(next),
+  }), wake = gate.wake;
   // logarithmic depth: the camera goes from metres to kilometres away. high-performance: on a laptop with two graphics cards, a hint
   // to use the faster one (a browser may ignore it): London's buildings ran at 18 frames a second on integrated graphics.
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(pixelRatio(lite, devicePixelRatio));
+  renderer.shadowMap.enabled = !lite;
   // A faint studio reflection on the models only: scene.environment stays unset, so the map keeps its true colours.
   const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(renderer);
   const reflection = pmrem.fromScene(room, 0.04);
@@ -76,10 +89,11 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   scene.add(sky);
   const sun = new THREE.DirectionalLight();
   sun.position.copy(SUN_FROM);
-  sun.shadow.mapSize.set(2048, 2048);
+  if (!lite) sun.shadow.mapSize.set(2048, 2048);
   scene.add(sun, sun.target);
   // The sun's shadow box follows what the camera looks at (from a mast, the camera itself), sized to the view.
   function shade() {
+    if (lite) { sun.castShadow = false; return; }
     const half = shadowReach(view.zoom, view.eye);
     sun.castShadow = half > 0;
     if (!half) return;
@@ -106,14 +120,16 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   const buildRing = drapedRing(u(BUILD.maxDist), 1.2, 0x5c7bb0, 0.4);
   scene.add(siteRing.mesh, buildRing.mesh);
   let worldView = null, flash = 0, ownMaterial = null, relief = null, siteOpacity = 0.6;
-  const map = createMapTexture(renderer, () => relief);
+  const map = createMapTexture(renderer, () => relief, mapSizeFor(lite, 0));
   // Paint the chosen picture onto a real world. Resolves with how a live map's tiles went.
   function refreshMap() {
     const data = terrainState.data, source = data.geo && getMapSource(sim.state.terrainSeed);
     if (!source) return Promise.resolve(null);
     if (['satellite', 'hybrid'].includes(view.baseMap) && !source.pictures.some((p) => p.layer === 'satellite')) view.baseMap = 'os'; // the last world had it, this one doesn't
+    if (['os', 'light', 'dark'].includes(view.baseMap) && !source.pictures.some((p) => p.layer === 'osmap')) view.baseMap = source.pictures.some((p) => p.layer === 'satellite') ? 'satellite' : 'topo'; // no national map outside Britain and Estonia
     return map.paint(data, source, { baseMap: view.baseMap, roads: view.mapRoads, grid: view.mapGrid, contours: view.mapContours }).then((result) => {
       if (terrainState.data === data && !result.stale) { view.hillshade = map.small; worldView.mesh.material = map.material; } // back on the ground, if the last paint failed
+      wake();
       return result;
     });
   }
@@ -121,8 +137,8 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
     if (worldView) { worldView.mesh.material = ownMaterial; worldView.dispose(); }
     relief = makeHillshade(terrainState.data);
     view.hillshade = relief;
-    worldView = buildWorldView(scene, terrainState.data, siteMat);
-    for (const m of [worldView.mesh, ...worldView.scenery]) m.receiveShadow = true;
+    worldView = buildWorldView(scene, terrainState.data, siteMat, lite);
+    if (!lite) for (const m of [worldView.mesh, ...worldView.scenery]) m.receiveShadow = true;
     ownMaterial = worldView.mesh.material;
     if (terrainState.data.geo) {
       const { mesh } = worldView;
@@ -135,6 +151,7 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
     siteRing.mesh.position.y = buildRing.mesh.position.y = groundU(0, 0); // a draped ring's heights are from the ground at its centre
     siteOpacity = terrainState.data.geo ? 0.9 : 0.6; // a real map is bright, so these need more to show
     buildRing.mesh.material.opacity = terrainState.data.geo ? 0.9 : 0.4;
+    wake();
   }
   // Plan view is the same camera looking straight down, as the minimap reads its field of view and placement raycasts through it.
   let beforePlan = null;
@@ -237,13 +254,26 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
   const people = createPeopleViews(scene, sim, labels, { camera });
   const drones = createDroneViews(scene, sim, labels, camera, assets);
   const beliefs = createBeliefViews(scene, sim.net, labels);
-  const effects = createEffects(scene, sim, camera, assets, structures.emitterPosition);
+  const effects = createEffects(scene, sim, camera, assets, structures.emitterPosition, lite);
   const eyeView = createEyeView(camera, controls, sim, canvas);
   const zone = createZoneView(scene, sim);
   sim.on('terrain', zone.redraw);
 
+  // From lite's frame-rate watchdog (lite-gate.js): step down one level. 1 hides the scenery (the switch in view.scenery is the player's, and is left alone); 2 paints a smaller map.
+  function setLevel(next) {
+    if (!lite || next === level) return;
+    level = Math.min(Math.max(next, 0), 2);
+    dispatchEvent(new CustomEvent('lite-level', { detail: { level, fps: gate.fps } })); // for anyone who wants to know; the player is told nothing
+    if (level >= 2) {
+      map.resize(mapSizeFor(true, level));
+      if (terrainState.data.geo) refreshMap().catch(() => {});
+    }
+    wake();
+  }
   // Show the live state of the simulation. Replay runs after this and hides what it replaces.
   function update(real) {
+    real = gate.begin(real); // lite skips a frame when nothing has changed (lite-gate.js)
+    if (real === null) return;
     if (sim.state.conditions !== lit) light(sim.state.conditions);
     structures.sync(real);
     effects.update(real);
@@ -254,27 +284,31 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
     drones.updateLabels();
     zone.sync();
     showMe();
-    for (const m of worldView.scenery) m.visible = view.scenery || !terrainState.data.geo; // the switch is only offered on a real map
+    for (const m of worldView.scenery) m.visible = level < 1 && (view.scenery || !terrainState.data.geo); // the switch is only offered on a real map
     if (!view.eye && keys.step(real)) flight = null; // a held key takes over from a glide, as a drag does
     fly(real);
     follow(real);
     flash = Math.max(0, flash - real);
     siteMat.emissiveIntensity = flash > 0 ? flash * 1.5 : 0;
     siteRing.mesh.material.opacity = flash > 0 ? 1 : siteOpacity; // a real site has no station to light up
-    siteRing.mesh.visible = buildRing.mesh.visible = !sim.siteIsFree(); // a drawn area is the site, and you can build anywhere
+    siteRing.mesh.visible = !sim.siteIsFree(); // a drawn area is the site, and you can build anywhere
+    buildRing.mesh.visible = siteRing.mesh.visible && !REACH_RULES.anywhere;
   }
 
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // browser zoom, or another monitor's scale, changes it and fires this
+    renderer.setPixelRatio(pixelRatio(lite, devicePixelRatio)); // browser zoom, or another monitor's scale, changes it and fires this
     renderer.setSize(innerWidth, innerHeight, false);
     sizeWideLines(innerWidth, innerHeight); // beams and tracer are drawn so many pixels wide
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
+    wake();
   }
   addEventListener('resize', resize);
   resize();
 
   return {
+    // lite: { on, level, setLevel(n): step down to a level by hand, fps: the watchdog's smoothed frame rate }
+    lite: { on: lite, get level() { return level; }, setLevel, get fps() { return gate.fps; } },
     scene, camera, controls, labels, structures, people, assets, update, refreshMap, mapPreviews, viewFromAbove, centreOn, keys, northUp, fitLaydown, zoomInOn,
     renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, assets: assets.stats() }),
@@ -285,6 +319,7 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
       controls.update(); view.zoom = camera.position.distanceTo(controls.target);
     },
     draw() {
+      if (!gate.on) return;
       if (eyeView.update()) view.zoom = u(20); // from a mast, what is near is drawn true size
       else { controls.update(); view.zoom = camera.position.distanceTo(controls.target); }
       // the haze starts beyond what the camera is looking at, so zoomed right out the map stays clear and only the horizon fades
@@ -292,6 +327,7 @@ export function createGameView(canvas, labelLayer, sim, getMapSource = () => nul
       shade();
       labels.declutter();
       renderer.render(scene, camera);
+      gate.drawn();
     },
     dispose() {
       renderer.setAnimationLoop(null);
